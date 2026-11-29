@@ -40,18 +40,18 @@ describe("Speak hub", () => {
     expect(chat).toHaveAttribute("href", "/conversation");
   });
 
-  it("IA Live aparece aparte y enlaza a /live cuando Live está disponible", async () => {
+  it("con Live disponible, la llamada con el coach es la protagonista y el chat pasa a la lista", async () => {
     renderSpeak();
-    const live = await screen.findByRole("link", { name: /IA Live/ });
+    const live = await screen.findByRole("link", { name: /Call your AI coach/ });
     expect(live).toHaveAttribute("href", "/live");
-    expect(screen.getByText("beta")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Chat/ })).toHaveAttribute("href", "/conversation");
   });
 
   it("IA Live no aparece si el servidor no tiene Live", async () => {
     h.liveOk = false;
     renderSpeak();
     await waitFor(() => expect(screen.getByRole("link", { name: /Chat/ })).toBeInTheDocument());
-    expect(screen.queryByRole("link", { name: /IA Live/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Call your AI coach/ })).not.toBeInTheDocument();
   });
 
   it("sigue mostrando las otras herramientas de Speak", () => {

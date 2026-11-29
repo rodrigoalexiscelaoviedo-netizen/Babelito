@@ -16,6 +16,6 @@ describe("TutorStage con avatar", () => {
 
   it("al conectar se ve atenuado", () => {
     render(<TutorStage mode="connecting" name="Babelito" label="Connecting" getLevel={() => 0} />);
-    expect(screen.getByTestId("tutor-avatar").getAttribute("class")).toContain("opacity-50");
+    expect(screen.getByTestId("tutor-avatar").getAttribute("class")).toContain("opacity-60");
   });
 });
