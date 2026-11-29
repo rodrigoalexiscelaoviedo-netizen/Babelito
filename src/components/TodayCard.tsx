@@ -189,7 +189,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
   if (lesson.completed) {
     return (
       <section className="hero-block hero-mint" aria-labelledby="hero-title">
-        <HeroShapes />
+        <HeroShapes icon={Check} />
         <p className="hero-eyebrow">{t("planui.todayTitle")}</p>
         <div className="relative flex items-center gap-4">
           <span className="grid h-16 w-16 shrink-0 animate-check-pop place-items-center rounded-full bg-ink-900/90 text-mint">
@@ -216,7 +216,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
   if (p.allChecked || !p.next) {
     return (
       <section className="hero-block hero-gold" aria-labelledby="hero-title">
-        <HeroShapes />
+        <HeroShapes icon={Flame} />
         <p className="hero-eyebrow">{t("home.upNext")}</p>
         <h2 id="hero-title" className="hero-title">
           {t("home.closeTitle")}
@@ -242,7 +242,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
   if (step === "convo_done") {
     return (
       <section className="hero-block hero-coral" aria-labelledby="hero-title">
-        <HeroShapes />
+        <HeroShapes icon={MessageCircle} />
         <p className="hero-eyebrow">
           {t("home.upNext")} · {t("home.convoLabel")}
         </p>
@@ -261,7 +261,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
     const phrase = lesson.chunk?.english;
     return (
       <section className="hero-block hero-coral" aria-labelledby="hero-title">
-        <HeroShapes />
+        <HeroShapes icon={Quote} />
         <p className="hero-eyebrow">
           {t("home.upNext")} · {t("home.chunkLabel")}
         </p>
@@ -295,7 +295,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
   const def = p.wordDef;
   return (
     <section className="hero-block hero-sky" aria-labelledby="hero-title">
-      <HeroShapes />
+      <HeroShapes icon={Type} />
       <p className="hero-eyebrow">
         {t("home.upNext")} · {t("home.wordLabel")}
       </p>
@@ -324,11 +324,13 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
 }
 
 /** Formas grandes de fondo: le dan carácter al bloque sin tapar el texto. */
-function HeroShapes() {
+function HeroShapes({ icon: Icon }: { icon?: LucideIcon }) {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
       <span className="hero-shape absolute -right-16 -top-20 h-64 w-64 rounded-full" />
       <span className="hero-shape hero-shape-2 absolute -bottom-24 right-10 h-48 w-48 rounded-[3rem]" />
+      {/* Ilustración grande del paso, recortada en la esquina */}
+      {Icon && <Icon size={190} strokeWidth={1.25} className="hero-glyph absolute -bottom-10 -right-8 opacity-[0.16]" />}
     </span>
   );
 }
