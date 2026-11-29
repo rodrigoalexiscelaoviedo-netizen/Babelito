@@ -21,7 +21,7 @@ const DAILY_LIMIT = Number(env("COACH_DAILY_LIMIT") || "300");
 
 const MODEL = "gemini-2.5-flash";
 const MODEL_FALLBACK = "gemini-2.5-flash-lite";
-const LIVE_MODEL = "gemini-2.5-flash-native-audio-preview-09-2025";
+const LIVE_MODEL = "gemini-3.8-live";
 
 // Límites de entrada (base64): evitan payloads enormes.
 const MAX_AUDIO_B64 = 2_400_000; // ≈ 1,8 MB de audio
