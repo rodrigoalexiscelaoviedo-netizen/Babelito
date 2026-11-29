@@ -1,3 +1,4 @@
+import { maicaEmit } from "../lib/maicaBus";
 import Confetti, { haptic } from "../components/Confetti";
 import { useCountUp } from "../lib/useCountUp";
 import XpCard from "../components/XpCard";
@@ -150,6 +151,7 @@ export default function Dashboard() {
       setCelebMsg(congrats[Math.floor(Math.random() * congrats.length)]);
       setShowCelebration(true);
       haptic([20, 70, 30]);
+      maicaEmit("celebrate");
       setTimeout(() => setShowCelebration(false), 4500);
 
       checkAchievements(profile.id).then((newly) => {
@@ -206,7 +208,7 @@ export default function Dashboard() {
           <div className="card relative mx-4 w-full max-w-xs animate-pop-in p-8 text-center">
             <Confetti pieces={34} spread={190} />
             <div className="mb-1">
-              <Maica mood="celebrating" size="md" className="mx-auto" />
+              <Maica mood="celebrating" size="lg" className="mx-auto" />
             </div>
             <p className="mb-1 flex items-center justify-center gap-2 font-display text-7xl font-extrabold leading-none text-coral tabular-nums">
               <Flame size={44} className="flame-live text-gold" aria-hidden />
@@ -254,7 +256,7 @@ export default function Dashboard() {
             <span className="text-sm text-paper-muted">{maicaText}</span>
           </div>
         </div>
-        <Maica mood={maicaMood} size="md" className="mt-1 shrink-0" />
+        <Maica mood={maicaMood} size="lg" facing="left" interactive listen className="-mr-2 -mt-2 shrink-0" label={t("maica.label")} />
       </header>
 
       <TodayCard

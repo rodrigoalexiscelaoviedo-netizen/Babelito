@@ -1,3 +1,4 @@
+import Maica from "../components/Maica";
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
@@ -85,6 +86,7 @@ export default function Login() {
             <span className="font-display text-xl font-bold">Babelito</span>
           </div>
 
+          <Maica pose="peek" size={96} facing="left" interactive className="-mb-1 -ml-2" label="Maica" />
           <h2 className="font-display text-2xl font-bold mb-1">
             {mode === "signin" ? "Welcome back" : "Create your account"}
           </h2>

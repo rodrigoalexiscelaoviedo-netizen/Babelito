@@ -36,7 +36,7 @@ export default function AchievementCelebration({ achievements, onClose }: Props)
           {single ? (
             <>
               <div className="mb-2">
-                <Maica mood="celebrating" size="md" className="mx-auto" />
+                <Maica mood="celebrating" size="lg" className="mx-auto" />
               </div>
               <h2 className="font-display text-2xl font-extrabold mb-2">{single.title}</h2>
               <p className="text-sm text-paper-muted leading-relaxed">{single.description}</p>

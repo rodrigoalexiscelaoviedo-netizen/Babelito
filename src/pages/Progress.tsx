@@ -413,7 +413,7 @@ export default function Progress() {
         <p className="text-sm text-paper-muted mb-4">{t("progress.vocabSub")}</p>
         {vocabTotal === 0 ? (
           <div className="empty-state">
-            <Maica mood="curious" size="md" className="mb-1" />
+            <Maica mood="thinking" size="md" facing="left" interactive className="mb-1" />
             <p className="empty-state-title">{t("progress.noWords")}</p>
             <p className="empty-state-sub">{t("progress.noWordsSub")}</p>
             <Link to="/reading" className="btn-mint mt-1 text-sm px-4 py-2">
@@ -452,7 +452,7 @@ export default function Progress() {
         <p className="text-sm text-paper-muted mb-4">{t("progress.reportsSub")}</p>
         {reports.length === 0 ? (
           <div className="empty-state">
-            <Maica mood="curious" size="md" className="mb-1" />
+            <Maica mood="curious" size="md" facing="right" interactive className="mb-1" />
             <p className="empty-state-title">{t("progress.noReports")}</p>
             <p className="empty-state-sub">{t("progress.noReportsSub")}</p>
             <Link to="/conversation" className="btn-coral mt-1 text-sm px-4 py-2">
@@ -534,7 +534,7 @@ export default function Progress() {
         <p className="text-sm text-paper-muted mb-4">{t("progress.workOnSub")}</p>
         {topErrors.length === 0 ? (
           <div className="empty-state">
-            <Maica mood="curious" size="md" className="mb-1" />
+            <Maica mood="happy" size="md" interactive className="mb-1" />
             <p className="empty-state-title">{t("progress.allClear")}</p>
             <p className="empty-state-sub">{t("progress.allClearSub")}</p>
             <Link to="/conversation" className="btn-ghost mt-1 text-sm px-4 py-2">

@@ -22,6 +22,7 @@ import type { WordDefinition } from "../lib/dictionary";
 import { MIN_USER_TURNS } from "../lib/practice";
 import { BrandDots } from "./Loader";
 import { haptic } from "./Confetti";
+import { maicaEmit } from "../lib/maicaBus";
 import { tFor } from "../i18n";
 
 export interface TodayCardProps {
@@ -280,6 +281,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
             className="hero-cta"
             onClick={() => {
               haptic(12);
+              maicaEmit("cheer");
               p.onToggle("chunk_done");
             }}
           >
@@ -313,6 +315,7 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
           className="hero-cta"
           onClick={() => {
             haptic(12);
+            maicaEmit("cheer");
             p.onToggle("word_done");
           }}
         >
@@ -371,7 +374,10 @@ function PathNode({
           aria-pressed={step.done}
           aria-label={t("home.markDone", { item: step.key === "chunk_done" ? t("home.chunkLabel") : t("home.wordLabel") })}
           onClick={() => {
-            if (!step.done) haptic(10);
+            if (!step.done) {
+              haptic(10);
+              maicaEmit("cheer");
+            }
             onToggle(step.key);
           }}
         >

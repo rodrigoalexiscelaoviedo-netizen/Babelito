@@ -116,7 +116,7 @@ export default function Words() {
 
       {counts.all === 0 ? (
         <div className="empty-state card">
-          <Maica mood="curious" size="md" className="mb-1" />
+          <Maica mood="curious" size="lg" facing="right" interactive className="mb-1" />
           <p className="empty-state-title">{t("words.emptyTitle")}</p>
           <p className="empty-state-sub">{t("words.emptySub")}</p>
           <div className="flex flex-wrap justify-center gap-2 mt-1">

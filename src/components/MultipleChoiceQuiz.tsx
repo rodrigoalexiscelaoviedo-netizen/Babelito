@@ -1,3 +1,4 @@
+import { maicaEmit } from "../lib/maicaBus";
 import { useState } from "react";
 import { QUIZ_PASS_PERCENT, quizPercent } from "../lib/situations";
 import type { ExerciseItem } from "../lib/mistakes";
@@ -32,6 +33,7 @@ export default function MultipleChoiceQuiz({
     if (picked !== null) return;
     setPicked(idx);
     if (idx === item.correctIndex) setCorrect((c) => c + 1);
+    maicaEmit(idx === item.correctIndex ? "cheer" : "oops");
   }
 
   function next() {

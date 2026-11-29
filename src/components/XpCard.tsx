@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Confetti, { haptic } from "./Confetti";
 import { useCountUp } from "../lib/useCountUp";
+import { maicaEmit } from "../lib/maicaBus";
 import { Sparkles } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import {
@@ -82,6 +83,7 @@ export default function XpCard({ compact = false }: { compact?: boolean }) {
     if (previous !== null && level > previous) {
       setLevelUp(level);
       haptic([15, 60, 25]);
+      maicaEmit("celebrate");
       const t = window.setTimeout(() => setLevelUp(null), 3200);
       return () => window.clearTimeout(t);
     }

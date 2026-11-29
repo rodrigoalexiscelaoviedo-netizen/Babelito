@@ -1,3 +1,4 @@
+import { maicaEmit } from "../lib/maicaBus";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, BookOpen, CheckCircle2, Library, Volume2, XCircle } from "lucide-react";
@@ -118,7 +119,10 @@ export default function Review() {
 
   const entry = queue[pos] ?? null;
 
-  const onAnswer = useCallback((correct: boolean) => setAnswered({ correct }), []);
+  const onAnswer = useCallback((correct: boolean) => {
+    setAnswered({ correct });
+    maicaEmit(correct ? "cheer" : "oops");
+  }, []);
 
   async function next() {
     if (!entry || !answered || !profile) return;
@@ -167,7 +171,7 @@ export default function Review() {
     return (
       <div className="animate-fade-up mx-auto max-w-md pt-12">
         <div className="card p-8 text-center">
-          <Maica mood="curious" size="md" className="mx-auto mb-2" />
+          <Maica mood="sleeping" size="lg" className="mx-auto mb-2" interactive label="Maica" />
           <h1 className="mb-2 font-display text-2xl font-extrabold">{t("review.caughtTitle")}</h1>
           <p className="mb-6 text-sm text-paper-muted">{t("review.caughtSub")}</p>
           <div className="flex flex-col justify-center gap-3 sm:flex-row">
