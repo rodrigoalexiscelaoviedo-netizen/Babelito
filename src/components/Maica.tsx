@@ -206,7 +206,7 @@ export default function Maica({
     <svg
       ref={ref}
       width={px}
-      height={px}
+      height={peek ? Math.round((px * 110) / 160) : px}
       viewBox={peek ? "0 10 160 110" : "0 0 160 160"}
       className={`maica overflow-visible ${interactive ? "cursor-pointer select-none [-webkit-tap-highlight-color:transparent]" : ""} ${className}`}
       style={vars}

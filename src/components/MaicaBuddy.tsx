@@ -97,7 +97,7 @@ export default function MaicaBuddy() {
   return (
     <div className="pointer-events-none fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] right-2 z-30 flex items-end gap-1 md:bottom-0 md:right-6">
       {bubble && (
-        <div className="maica-bubble pointer-events-auto relative mb-14 max-w-[14rem] rounded-2xl rounded-br-sm bg-ink-700 px-3.5 py-2.5 text-sm font-medium shadow-[var(--card-shadow)] ring-1 ring-ink-600" role="status">
+        <div className="maica-bubble pointer-events-auto relative mb-16 max-w-[14rem] rounded-2xl rounded-br-sm bg-ink-700 px-3.5 py-2.5 text-sm font-medium shadow-[var(--card-shadow)] ring-1 ring-ink-600" role="status">
           {bubble}
           <button
             type="button"
@@ -117,7 +117,7 @@ export default function MaicaBuddy() {
           if (Date.now() - lastSpoke.current > 600) say(pick(lines("tips")), 5200);
         }}
       >
-        <Maica mood={mood} pose="peek" size={84} interactive listen={false} label={t("maica.label")} />
+        <Maica mood={mood} pose="peek" size={112} interactive listen={false} label={t("maica.label")} />
       </div>
     </div>
   );
