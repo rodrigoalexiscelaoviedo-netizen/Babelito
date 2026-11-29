@@ -45,18 +45,19 @@ export const HUBS: HubDef[] = [
     ca: { nav: "Parlar", title: "Parlar", subtitle: "Practica parlant: la manera més ràpida d'aprendre." },
     items: [
       {
-        to: "/conversation",
-        icon: "MessageCircle",
-        featured: true,
-        en: { title: "Chat", desc: "Write with your coach and get corrections as you go." },
-        ca: { title: "Xat", desc: "Escriu amb el coach i rep correccions." },
-      },
-      {
+        // Protagonista: hablar en voz alta. Si el navegador no puede, el chat ocupa su lugar.
         to: "/live",
         icon: "Phone",
         requiresLive: true,
-        badge: "beta",
-        en: { title: "IA Live", desc: "Talk out loud with your AI coach: free chat, real-life situations or a surprise call." },
+        featured: true,
+        en: { title: "Call your AI coach", desc: "Talk out loud, face to face: free chat, real-life situations or a surprise call." },
+        ca: { title: "Truca al teu coach", desc: "Parla en veu alta, cara a cara: xat lliure, situacions reals o una trucada sorpresa." },
+      },
+      {
+        to: "/conversation",
+        icon: "MessageCircle",
+        en: { title: "Chat", desc: "Write with your coach and get corrections as you go." },
+        ca: { title: "Xat", desc: "Escriu amb el coach i rep correccions." },
       },
       {
         to: "/situations",

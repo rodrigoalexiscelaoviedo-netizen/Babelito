@@ -641,6 +641,14 @@ body {
   box-shadow: var(--card-shadow), inset 0 0 0 1px rgb(var(--ink-600));
 }
 
+/* ── IA Live: escenario del coach ───────────────────────────────────────── */
+.scene-twinkle { animation: scene-twinkle 3.2s ease-in-out infinite; }
+@keyframes scene-twinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.scene-glow { animation: scene-glow 6s ease-in-out infinite alternate; }
+@keyframes scene-glow { from { opacity: 0.75; } to { opacity: 1; } }
+.scene-sway { animation: scene-sway 7s ease-in-out infinite alternate; }
+@keyframes scene-sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+
 /* ── Login: barras de la onda que suben y bajan como una voz ─────────────── */
 .login-wave {
   transform-origin: bottom;
@@ -664,6 +672,9 @@ body {
   .press:active { transform: none; }
   .flame-live,
   .login-wave,
+  .scene-twinkle,
+  .scene-glow,
+  .scene-sway,
   .hero-shape,
   .hero-block,
   .bar-sheen::after,

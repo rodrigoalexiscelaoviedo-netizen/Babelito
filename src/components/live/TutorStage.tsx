@@ -1,6 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from "react";
 import { Loader2, MicOff } from "lucide-react";
 import TutorAvatar from "./TutorAvatar";
+import TutorScene from "./TutorScene";
 
 export type TutorMode = "connecting" | "speaking" | "listening" | "thinking" | "muted";
 
@@ -53,17 +54,19 @@ export default function TutorStage({
       className="relative grid w-full flex-1 place-items-center overflow-hidden rounded-3xl border border-ink-600 bg-ink-800 transition-colors duration-500"
       style={{ ["--accent" as string]: accent, ["--voice" as string]: "0", minHeight: "9rem" } as CSSProperties}
     >
+      <TutorScene />
+      {/* Halo de color detrás del coach: late con su voz */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0"
         style={{
-          background: "radial-gradient(70% 60% at 50% 45%, rgb(var(--accent) / 0.22), transparent 72%)",
-          opacity: "calc(0.55 + var(--voice) * 0.45)",
+          background: "radial-gradient(45% 50% at 50% 70%, rgb(var(--accent) / 0.35), transparent 72%)",
+          opacity: "calc(0.35 + var(--voice) * 0.65)",
         }}
       />
 
       {/* El coach, de los hombros para arriba, apoyado en el borde de abajo como en una videollamada. */}
-      <div className="absolute inset-x-0 bottom-0 top-[12%] flex justify-center">
+      <div className="absolute inset-x-0 bottom-0 top-[30%] flex justify-center">
         <TutorAvatar mode={mode} />
       </div>
 
