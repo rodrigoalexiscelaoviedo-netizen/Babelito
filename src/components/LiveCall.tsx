@@ -12,7 +12,7 @@ import LiveStage from "./live/LiveStage";
 import type { TutorMode } from "./live/TutorStage";
 import { forgetMemory, loadMemory, mergeMemory, mistakesFromCorrections, reviewCall, saveCall, saveInsights, toTurns, type CallReviewData } from "../lib/liveReview";
 import { loadLivePrefs, saveLivePrefs, type LivePrefs } from "../lib/liveHelp";
-import { goalsFor } from "../lib/liveGoals";
+import { checkGoals, goalsFor } from "../lib/liveGoals";
 import { loadErrorRows, summarizeErrors } from "../lib/mistakes";
 import { errorLabel } from "../lib/errorTypes";
 import { tFor } from "../i18n";
@@ -166,6 +166,7 @@ function LiveCallView({
     reportRequested.current = false;
     setReview(EMPTY_REVIEW);
     setGoalsDone([]);
+    goalsCheckedAt.current = 0;
     setMuted(false);
     setVoiceOn(true);
     setThinking(false);
@@ -229,6 +230,33 @@ function LiveCallView({
 
   // Al cerrar la pantalla, cortar la sesión.
   useEffect(() => () => sessionRef.current?.stop(), []);
+
+  // Objetivos: cada 20 s, si la conversación avanzó, se revisa qué cumplió la persona
+  // (por texto, fuera de la llamada: así el coach de voz no usa herramientas).
+  const goalsCheckedAt = useRef(0);
+  const goalsDoneRef = useRef<number[]>([]);
+  goalsDoneRef.current = goalsDone;
+  async function refreshGoals() {
+    const learnerText = logRef.current.filter((e) => e.who === "learner").length;
+    if (!goals.length || learnerText === 0 || learnerText === goalsCheckedAt.current) return;
+    if (goalsDoneRef.current.length >= goals.length) return;
+    goalsCheckedAt.current = learnerText;
+    const transcript = logRef.current.map((e) => `${e.who === "learner" ? "L" : "C"}: ${e.text.trim()}`).join("\n");
+    const id = callId.current;
+    const done = await checkGoals(transcript, goals, goalsDoneRef.current).catch(() => null);
+    if (done && callId.current === id) setGoalsDone((cur) => [...new Set([...cur, ...done])].sort((a, b) => a - b));
+  }
+  useEffect(() => {
+    if (state !== "live" || !goals.length) return;
+    const iv = setInterval(() => void refreshGoals(), 20000);
+    return () => clearInterval(iv);
+    // refreshGoals lee refs; solo depende de si la llamada está en curso.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state, goals]);
+  useEffect(() => {
+    if (state === "ended") void refreshGoals();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
 
   // La pista rápida se retira sola a los 9 segundos.
   useEffect(() => {

@@ -3,10 +3,11 @@ import { liveSystemPrompt, describeStartError } from "../lib/liveSession";
 import { SITUATIONS_CA } from "../lib/situationsDataCa";
 
 describe("IA Live en catalán", () => {
-  it("el prompt libre pide hablar catalán y usar log_correction", () => {
+  it("el prompt libre pide hablar catalán y dar consejos sin herramientas", () => {
     const p = liveSystemPrompt({ level: "B1", name: "Ana", topic: null, lang: "ca" });
     expect(p).toContain("Catalan");
-    expect(p).toContain("log_correction");
+    expect(p).toContain("Consell ràpid");
+    expect(p).not.toContain("log_correction");
     expect(p).not.toContain("English conversation partner");
   });
 

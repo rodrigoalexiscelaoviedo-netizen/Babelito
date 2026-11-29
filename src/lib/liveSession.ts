@@ -88,7 +88,7 @@ export interface LivePromptOptions {
   lang?: "en" | "ca";
   /** Por defecto "balanced". */
   correction?: CorrectionStyle;
-  /** Objetivos de la llamada; el coach los marca con mark_goal. */
+  /** Objetivos de la llamada; la app los tilda leyendo la transcripción (checkGoals). */
   goals?: string[];
   /** Cosas que la persona contó en llamadas anteriores. */
   memory?: string[];
@@ -98,11 +98,11 @@ export interface LivePromptOptions {
 
 const CORRECTION_RULES: Record<CorrectionStyle, string> = {
   gentle:
-    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), call the log_correction tool silently. Never say the correction out loud: they will review it after the call. Just answer naturally.",
+    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), keep it to yourself. Never say the correction out loud: they will review it after the call. Just answer naturally.",
   balanced:
-    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), call the log_correction tool. Say a tip out loud only if the mistake could confuse a listener or they have already made it in this call: then start with 'Quick tip:', one simple sentence, and carry on. Otherwise just answer naturally.",
+    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), say a tip out loud only if the mistake could confuse a listener or they have already made it in this call: then start with 'Quick tip:', one simple sentence, and carry on. Otherwise just answer naturally.",
   strict:
-    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), do this in order: first call the log_correction tool with the correction; then say one very short tip out loud, starting with 'Quick tip:' and one simple sentence; then answer what they said and ask one question. At most one tip per turn. Do not explain more unless they ask.",
+    "When the learner makes a clear mistake (grammar, a wrong word, or an unnatural phrase; never pronunciation), first say one very short tip out loud, starting with 'Quick tip:' and one simple sentence; then answer what they said and ask one question. At most one tip per turn. Do not explain more unless they ask.",
 };
 
 /** Cuánto silencio se espera antes de contestar: quien aprende piensa en medio de la frase. */
@@ -152,7 +152,7 @@ export function liveSystemPrompt(opts: LivePromptOptions): string {
 
   if (opts.goals?.length) {
     common.push(
-      `The learner's goals for this call: ${opts.goals.map((g, i) => `${i + 1}) ${g}`).join("; ")}. Give them natural chances to do each one. When they achieve one, call mark_goal with its number and never mention it aloud.`
+      `The learner's goals for this call: ${opts.goals.map((g, i) => `${i + 1}) ${g}`).join("; ")}. Give them natural chances to do each one. Never mention the goals or their numbers aloud.`
     );
   }
   if (opts.focus?.length) {
@@ -194,7 +194,7 @@ function liveSystemPromptCa(opts: { level: string; name: string; topic: string |
   const common = [
     "Speak clearly and a little slowly, in standard Catalan. Keep every turn short (1–3 sentences) and ask only one question at a time.",
     "Use vocabulary and grammar suited to the level. Never lecture.",
-    "When the learner makes a clear mistake (grammar, a wrong word, a Spanish calque, or an unnatural phrase; never pronunciation), do this in order: first call the log_correction tool with the correction; then say one very short tip out loud, starting with 'Consell ràpid:' and one simple sentence; then answer what they said and ask one question. At most one tip per turn. Do not explain more unless they ask.",
+    "When the learner makes a clear mistake (grammar, a wrong word, a Spanish calque, or an unnatural phrase; never pronunciation), first say one very short tip out loud, starting with 'Consell ràpid:' and one simple sentence; then answer what they said and ask one question. At most one tip per turn. Do not explain more unless they ask.",
     support,
   ];
 
@@ -273,7 +273,7 @@ export function buildSetupMessage(
       systemInstruction: { parts: [{ text: systemPrompt }] },
       inputAudioTranscription: {},
       outputAudioTranscription: {},
-      tools: [{ functionDeclarations: tools }],
+      ...(tools.length ? { tools: [{ functionDeclarations: tools }] } : {}),
       ...(silenceMs
         ? { realtimeInputConfig: { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: silenceMs } } }
         : {}),
@@ -421,12 +421,10 @@ export class LiveSession {
 
   private setupMessage(model: string) {
     if (this.examiner) return buildSetupMessage(model, examinerSystemPrompt(this.examiner.lang), "Aoede", [SUBMIT_RATING_TOOL]);
-    // La configuración básica no usa nada que el servicio pueda no admitir.
-    const { type: _type, ...basicProps } = LOG_CORRECTION_TOOL.parameters.properties;
-    const basicLog = { ...LOG_CORRECTION_TOOL, parameters: { ...LOG_CORRECTION_TOOL.parameters, properties: basicProps, required: ["original", "correction", "explanation"] } };
-    const tools: object[] = [this.safeSetup ? basicLog : LOG_CORRECTION_TOOL];
-    if (this.prompt.goals?.length) tools.push(MARK_GOAL_TOOL);
-    return buildSetupMessage(model, liveSystemPrompt(this.prompt), "Aoede", tools, this.safeSetup ? null : patienceMs(this.prompt.level));
+    // Sin herramientas en la conversación: el modelo de voz nativo repite la respuesta
+    // entera cada vez que llama a una (problema conocido de Gemini Live). Los errores
+    // salen de la revisión al colgar y los objetivos se tildan leyendo la transcripción.
+    return buildSetupMessage(model, liveSystemPrompt(this.prompt), "Aoede", [], this.safeSetup ? null : patienceMs(this.prompt.level));
   }
 
   private connect(token: string, model: string) {

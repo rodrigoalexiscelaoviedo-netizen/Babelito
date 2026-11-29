@@ -26,3 +26,35 @@ export const LIVE_GOALS: Record<string, [string, string, string]> = {
 export function goalsFor(situationId: string): string[] {
   return LIVE_GOALS[situationId] ?? [];
 }
+
+/**
+ * Qué objetivos ya se cumplieron, mirando la conversación (por el coach de texto).
+ * Reemplaza a la herramienta mark_goal de la llamada: con herramientas, el modelo de
+ * voz repetía su respuesta entera después de cada llamada a una herramienta.
+ */
+export async function checkGoals(transcript: string, goals: string[], done: number[]): Promise<number[]> {
+  const pending = goals.map((g, i) => ({ g, i })).filter((x) => !done.includes(x.i));
+  if (!pending.length || !transcript.trim()) return done;
+  const { askCoach } = await import("./claude");
+  const { tryParseAiJson } = await import("./json");
+  const raw = await askCoach({
+    json: true,
+    system:
+      "You check a language learner's voice call against their goals. A goal counts only if the LEARNER (lines starting with L:) clearly did it, even with small mistakes. " +
+      'Reply ONLY with JSON: {"done":[numbers of the goals achieved, from the list]}',
+    messages: [
+      {
+        role: "user",
+        content: `Goals:\n${pending.map((x) => `${x.i + 1}) ${x.g}`).join("\n")}\n\nCall:\n${transcript.slice(-6000)}`,
+      },
+    ],
+    maxTokens: 120,
+    temperature: 0,
+  });
+  const parsed = tryParseAiJson(raw) as { done?: unknown } | null;
+  const nums = Array.isArray(parsed?.done) ? parsed!.done : [];
+  const found = nums
+    .map((n) => Number(n) - 1)
+    .filter((i) => Number.isInteger(i) && i >= 0 && i < goals.length);
+  return [...new Set([...done, ...found])].sort((a, b) => a - b);
+}
