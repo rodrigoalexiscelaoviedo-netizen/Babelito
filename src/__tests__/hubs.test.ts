@@ -24,9 +24,12 @@ describe("hubs", () => {
     }
   });
 
-  it("hides English-only tools in Catalan but shows them in English", () => {
+  it("Catalan gets the tools that have Catalan content; English-only ones stay hidden", () => {
     const remember = HUBS.find((h) => h.id === "remember")!;
-    expect(visibleItems(remember, "ca").map((i) => i.to)).not.toContain("/grammar");
+    const learn = HUBS.find((h) => h.id === "learn")!;
+    expect(visibleItems(remember, "ca").map((i) => i.to)).toEqual(expect.arrayContaining(["/grammar", "/mistakes"]));
+    expect(visibleItems(learn, "ca").map((i) => i.to)).toContain("/dictation");
+    expect(visibleItems(learn, "ca").map((i) => i.to)).not.toContain("/news");
     expect(visibleItems(remember, "en").map((i) => i.to)).toContain("/grammar");
   });
 

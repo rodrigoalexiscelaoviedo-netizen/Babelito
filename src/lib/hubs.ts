@@ -63,6 +63,7 @@ export const HUBS: HubDef[] = [
         to: "/situations",
         icon: "Target",
         en: { title: "Situations", desc: "Airport, restaurant, interview… train one real-life situation from every angle." },
+        ca: { title: "Situacions", desc: "Aeroport, restaurant, entrevista… entrena una situació real des de tots els angles." },
       },
       {
         to: "/sounds",
@@ -113,6 +114,7 @@ export const HUBS: HubDef[] = [
         to: "/dictation",
         icon: "Keyboard",
         en: { title: "Dictation", desc: "Listen and type what you hear. The sentences you miss go to Review." },
+        ca: { title: "Dictat", desc: "Escolta i escriu el que sents. Les frases que falles van al repàs." },
       },
       {
         to: "/lens",
@@ -152,11 +154,13 @@ export const HUBS: HubDef[] = [
         to: "/grammar",
         icon: "GraduationCap",
         en: { title: "Grammar", desc: "Short lessons on the mistakes you actually make." },
+        ca: { title: "Gramàtica", desc: "Lliçons curtes sobre els errors que fas de veritat." },
       },
       {
         to: "/mistakes",
         icon: "TrendingDown",
         en: { title: "My mistakes", desc: "The errors your coach spotted when you speak and write, turned into exercises." },
+        ca: { title: "Els meus errors", desc: "Els errors que el coach ha vist quan parles i escrius, convertits en exercicis." },
       },
     ],
   },
