@@ -282,8 +282,6 @@ export default function Progress() {
       {/* ── Lo primero: dónde estás (nivel, objetivo y racha) ─────────────── */}
       <section className="hero-block hero-coral mb-6" aria-label={t("progress.levelHero")}>
         <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-          <span className="hero-shape absolute -right-16 -top-20 h-64 w-64 rounded-full" />
-          <span className="hero-shape hero-shape-2 absolute -bottom-24 right-10 h-48 w-48 rounded-[3rem]" />
         </span>
         <p className="hero-eyebrow">{t("progress.levelHero")}</p>
         <div className="flex items-end gap-4">

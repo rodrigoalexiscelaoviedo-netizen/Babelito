@@ -323,8 +323,6 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
 function HeroShapes({ icon: Icon }: { icon?: LucideIcon }) {
   return (
     <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-      <span className="hero-shape absolute -right-16 -top-20 h-64 w-64 rounded-full" />
-      <span className="hero-shape hero-shape-2 absolute -bottom-24 right-10 h-48 w-48 rounded-[3rem]" />
       {/* Ilustración grande del paso, recortada en la esquina */}
       {Icon && <Icon size={190} strokeWidth={1.25} className="hero-glyph absolute -bottom-10 -right-8 opacity-[0.16]" />}
     </span>

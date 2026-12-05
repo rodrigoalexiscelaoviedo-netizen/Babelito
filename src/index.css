@@ -749,3 +749,5 @@ body {
 }
 .word-brick { box-shadow: var(--brick); animation: brick-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) backwards; }
 @media (prefers-reduced-motion: reduce) { .word-brick { animation: none; } }
+/* Unbounded es ancha: en títulos chicos (tarjetas, chips) va en 600; el 800 queda para los títulos grandes. */
+.font-display.font-bold { font-weight: 600; letter-spacing: -0.01em; }

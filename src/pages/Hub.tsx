@@ -120,8 +120,6 @@ export default function Hub({ id }: { id: HubId }) {
           style={{ ["--hero-rgb" as string]: `var(--${accent.token})` } as CSSProperties}
         >
           <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-            <span className="hero-shape absolute -right-16 -top-20 h-64 w-64 rounded-full" />
-            <span className="hero-shape hero-shape-2 absolute -bottom-24 right-10 h-48 w-48 rounded-[3rem]" />
             <FeaturedIcon size={180} strokeWidth={1.25} className="absolute -bottom-8 -right-6 rotate-[-12deg] opacity-15" />
           </span>
           <span className="hero-eyebrow block">{t("hub.startHere")}</span>
