@@ -250,7 +250,7 @@ export default function Review() {
           <p className="eyebrow mb-1">{entry.retry ? t("review.tryOnce") : t("review.review")}</p>
           <h1 className="font-display text-2xl font-extrabold">{t(KIND_KEY[entry.kind])}</h1>
         </div>
-        <span className="font-display text-sm font-bold tabular-nums text-paper-muted">
+        <span className="shrink-0 whitespace-nowrap font-display text-sm font-bold tabular-nums text-paper-muted">
           {Math.min(pos + 1, queue.length)} / {queue.length}
         </span>
       </header>
