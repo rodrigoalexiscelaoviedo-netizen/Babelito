@@ -143,7 +143,7 @@ export default function XpCard({ compact = false }: { compact?: boolean }) {
         aria-label={`Progress to level ${info.level + 1}`}
       >
         <div
-          className={`bar-grow h-full rounded-full bg-gradient-to-r from-coral to-gold transition-[width] duration-700 ease-out-expo ${today > 0 ? "bar-sheen" : ""}`}
+          className={`bar-grow h-full rounded-full bg-gold-soft transition-[width] duration-700 ease-out-expo ${today > 0 ? "bar-sheen" : ""}`}
           style={{ width: `${Math.round(info.progress * 100)}%` }}
         />
       </div>
