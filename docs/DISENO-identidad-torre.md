@@ -42,6 +42,11 @@ Los nombres son históricos; el valor cambió:
   al completarse (`.brick-set`); el actual late (`.brick-current`).
 - `WordTower.tsx`: torre de frases del login.
 
-## Pendiente
-- `public/icon-192.png` y `icon-512.png` (íconos de la app instalada) siguen con la "B" vieja:
-  hay que exportarlos desde `favicon.svg`.
+## Pantallas internas
+- Repaso: el progreso es una fila de ladrillos (uno por tarjeta; con más de 24, una barra).
+- Lectura e Historias: tarjetas como libros, con un lomo de color por nivel (A = hoja,
+  B = cobalto, C = violeta; historia leída = lomo verde).
+- Chat: burbujas con forma de globo (esquina recta del lado de quien habla) que entran
+  desde ese lado.
+- Íconos de la app instalada (`icon-192.png`, `icon-512.png`): la torre sobre cobalto,
+  dentro de la zona segura de los íconos "maskable".
