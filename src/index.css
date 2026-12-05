@@ -751,3 +751,9 @@ body {
 @media (prefers-reduced-motion: reduce) { .word-brick { animation: none; } }
 /* Unbounded es ancha: en títulos chicos (tarjetas, chips) va en 600; el 800 queda para los títulos grandes. */
 .font-display.font-bold { font-weight: 600; letter-spacing: -0.01em; }
+/* Chat: cada mensaje entra desde el lado de quien habla. */
+.msg-in-left { animation: msg-in-left 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-origin: bottom left; }
+.msg-in-right { animation: msg-in-right 0.3s cubic-bezier(0.16, 1, 0.3, 1) backwards; transform-origin: bottom right; }
+@keyframes msg-in-left { from { opacity: 0; transform: translateX(-12px) scale(0.96); } }
+@keyframes msg-in-right { from { opacity: 0; transform: translateX(12px) scale(0.96); } }
+@media (prefers-reduced-motion: reduce) { .msg-in-left, .msg-in-right { animation: none; } }

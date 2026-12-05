@@ -529,7 +529,7 @@ export default function Conversation() {
           if (turn.role === "user") {
             return (
               <div key={i} className="flex justify-end">
-                <div data-role="user" className="max-w-[85%] rounded-xl2 bg-coral px-4 py-3 text-ink-900">
+                <div data-role="user" className="msg-in-right max-w-[85%] rounded-2xl rounded-br-md bg-coral px-4 py-3 text-ink-900 shadow-[var(--btn-coral-shadow)]">
                   {turn.content}
                 </div>
               </div>
@@ -539,7 +539,7 @@ export default function Conversation() {
           const isLastCoach = i === lastCoachIndex;
           return (
             <div key={i} className="flex flex-col items-start">
-              <div data-role="assistant" className="card max-w-[85%] whitespace-pre-wrap rounded-xl2 px-4 py-3 leading-relaxed">
+              <div data-role="assistant" className="card msg-in-left max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-bl-md px-4 py-3 leading-relaxed">
                 <CoachMessage
                   text={turn.content}
                   variant={profile?.english_variant ?? "British"}
@@ -698,7 +698,7 @@ function TopicTile({
       onClick={onSelect}
       className={`press relative flex gap-3 rounded-xl2 p-4 text-left transition-[background-color,box-shadow,color] duration-200 ${
         wide ? "col-span-2 flex-row items-center" : "min-h-[6.5rem] flex-col items-start justify-between"
-      } ${selected ? "bg-coral text-ink-900 shadow-[0_14px_30px_-16px_rgb(var(--coral)/0.9)]" : "card hover:border-ink-500"}`}
+      } ${selected ? "bg-coral text-ink-900 shadow-[var(--brick)]" : "card hover:border-ink-500"}`}
     >
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl transition-colors ${selected ? "bg-ink-900/15 text-ink-900" : tone}`}>
         <Icon size={20} aria-hidden />
