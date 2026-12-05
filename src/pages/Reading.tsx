@@ -1,6 +1,6 @@
 import { useHistoryBack } from "../lib/useHistoryBack";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookOpen, Volume2, Pause, Play } from "lucide-react";
+import { ArrowLeft, Volume2, Pause, Play } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabaseClient";
 import { READING_TEXTS, READING_TEXTS_CA, type ReadingText } from "../lib/readingTexts";
@@ -14,6 +14,15 @@ import ShadowingBlock from "../components/ShadowingBlock";
 import ReadingFinish, { type SavedWord } from "../components/ReadingFinish";
 import Loader from "../components/Loader";
 import { tFor } from "../i18n";
+
+const LEVEL_SPINE: Record<string, string> = {
+  A1: "bg-mint",
+  A2: "bg-mint",
+  B1: "bg-coral",
+  B2: "bg-coral",
+  C1: "bg-sky",
+  C2: "bg-sky",
+};
 
 const LEVEL_BADGE: Record<string, string> = {
   A2: "bg-mint/20 text-mint",
@@ -75,20 +84,19 @@ export default function Reading() {
           <button
             key={txt.id}
             onClick={() => openText(txt)}
-            className="card-interactive p-5 text-left"
+            className="card-interactive flex overflow-hidden text-left"
           >
-            <div className="flex items-start justify-between gap-2 mb-2">
-              <BookOpen size={18} className="text-coral mt-0.5 shrink-0" />
-              <span className={`text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded ${LEVEL_BADGE[txt.level] ?? ""}`}>
-                {txt.level}
+            {/* Lomo del libro: el color dice el nivel */}
+            <span aria-hidden className={`w-3 shrink-0 ${LEVEL_SPINE[txt.level] ?? "bg-ink-500"}`} />
+            <span className="flex min-w-0 flex-1 flex-col gap-1 p-5">
+              <span className="flex items-start justify-between gap-3">
+                <span className="font-display text-base font-bold leading-snug">{txt.title}</span>
+                <span className={`shrink-0 rounded-md px-1.5 py-0.5 text-[11px] font-bold ${LEVEL_BADGE[txt.level] ?? ""}`}>{txt.level}</span>
               </span>
-            </div>
-            <h3 className="font-display font-bold text-base leading-snug">{txt.title}</h3>
-            <p className="text-xs text-paper-muted mt-0.5">{txt.author}</p>
-            <p className="text-xs text-paper-faint mt-2 line-clamp-2">{txt.content.slice(0, 100)}…</p>
-            <p className="mt-3 font-mono text-[10px] uppercase tracking-widest text-paper-faint">
-              ~{readingMinutes(txt.content)} min · {t("reading.tapWords")} · {t("reading.quickCheck")}
-            </p>
+              <span className="text-xs text-paper-muted">{txt.author}</span>
+              <span className="mt-1 line-clamp-2 text-sm text-paper-muted">{txt.content.slice(0, 110)}…</span>
+              <span className="mt-2 text-xs font-semibold text-paper-faint">{t("reading.minutes", { n: readingMinutes(txt.content) })}</span>
+            </span>
           </button>
         ))}
       </div>

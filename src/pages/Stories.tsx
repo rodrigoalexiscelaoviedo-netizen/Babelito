@@ -1,7 +1,7 @@
 import { useHistoryBack } from "../lib/useHistoryBack";
 import { awardXp, storyXp } from "../lib/xp";
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, BookText, ChevronLeft, ChevronRight, Pause, Play, Volume2 } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Volume2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabaseClient";
 import ShadowingBlock from "../components/ShadowingBlock";
@@ -31,6 +31,15 @@ import { tFor } from "../i18n";
 
 type T = ReturnType<typeof tFor>;
 type View = "library" | "reading" | "quiz";
+
+const LEVEL_SPINE: Record<string, string> = {
+  A1: "bg-mint",
+  A2: "bg-mint",
+  B1: "bg-coral",
+  B2: "bg-coral",
+  C1: "bg-sky",
+  C2: "bg-sky",
+};
 
 const LEVEL_BADGE: Record<string, string> = {
   A1: "bg-mint/20 text-mint",
@@ -276,26 +285,23 @@ export default function Stories() {
               <button
                 key={story.id}
                 onClick={() => openStory(story)}
-                className="card-interactive p-5 text-left"
+                className="card-interactive flex overflow-hidden text-left"
               >
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <BookText size={18} className="text-coral mt-0.5 shrink-0" />
-                  <div className="flex items-center gap-1.5">
-                    {done && (
-                      <span className="text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-mint/20 text-mint">
-                        ✓ {done.score}%
-                      </span>
-                    )}
-                    <span className={`text-[10px] font-mono uppercase tracking-widest px-1.5 py-0.5 rounded ${LEVEL_BADGE[story.level] ?? ""}`}>
-                      {story.level}
+                {/* Lomo del libro: el color dice el nivel; leído = lomo verde lleno de tildes */}
+                <span aria-hidden className={`w-3 shrink-0 ${done ? "bg-mint" : LEVEL_SPINE[story.level] ?? "bg-ink-500"}`} />
+                <span className="flex min-w-0 flex-1 flex-col gap-1 p-5">
+                  <span className="flex items-start justify-between gap-3">
+                    <span className="font-display text-base font-bold leading-snug">{story.title}</span>
+                    <span className="flex shrink-0 items-center gap-1.5">
+                      {done && <span className="rounded-md bg-mint/15 px-1.5 py-0.5 text-[11px] font-bold text-mint">✓ {done.score}%</span>}
+                      <span className={`rounded-md px-1.5 py-0.5 text-[11px] font-bold ${LEVEL_BADGE[story.level] ?? ""}`}>{story.level}</span>
                     </span>
-                  </div>
-                </div>
-                <h3 className="font-display font-bold text-base leading-snug">{story.title}</h3>
-                <p className="text-xs text-paper-muted mt-0.5">
-                  {story.topic} · {readingMinutes(story.content)} {t("stories.min")}
-                </p>
-                <p className="text-xs text-paper-faint mt-2 line-clamp-2">{story.content.slice(0, 100)}…</p>
+                  </span>
+                  <span className="text-xs capitalize text-paper-muted">
+                    {story.topic}, {readingMinutes(story.content)} {t("stories.min")}
+                  </span>
+                  <span className="mt-1 line-clamp-2 text-sm text-paper-muted">{story.content.slice(0, 110)}…</span>
+                </span>
               </button>
             );
           })}

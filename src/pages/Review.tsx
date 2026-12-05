@@ -250,14 +250,28 @@ export default function Review() {
           <p className="eyebrow mb-1">{entry.retry ? t("review.tryOnce") : t("review.review")}</p>
           <h1 className="font-display text-2xl font-extrabold">{t(KIND_KEY[entry.kind])}</h1>
         </div>
-        <span className="font-mono text-sm text-paper-muted">
+        <span className="font-display text-sm font-bold tabular-nums text-paper-muted">
           {Math.min(pos + 1, queue.length)} / {queue.length}
         </span>
       </header>
 
-      <div className="mb-5 h-1.5 overflow-hidden rounded-full bg-ink-600" aria-hidden>
-        <div className="h-full rounded-full bg-coral transition-[width] duration-500 ease-out-expo" style={{ width: `${progress}%` }} />
-      </div>
+      {/* Un ladrillo por tarjeta: los hechos se llenan, el actual late. Si son muchas, una barra. */}
+      {queue.length <= 24 ? (
+        <ol className="mb-5 flex gap-1" aria-label={`${pos} / ${queue.length}`}>
+          {queue.map((_, i) => (
+            <li
+              key={i}
+              className={`h-2.5 flex-1 rounded-[3px] transition-colors duration-300 ${
+                i < pos ? "bg-coral" : i === pos ? "bg-coral/40 motion-safe:animate-pulse" : "bg-ink-600"
+              }`}
+            />
+          ))}
+        </ol>
+      ) : (
+        <div className="mb-5 h-2.5 overflow-hidden rounded-[3px] bg-ink-600" aria-hidden>
+          <div className="h-full rounded-[3px] bg-coral transition-[width] duration-500 ease-out-expo" style={{ width: `${progress}%` }} />
+        </div>
+      )}
 
       <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} answered={answered} t={t} accentFallback={accentFallback} />
 

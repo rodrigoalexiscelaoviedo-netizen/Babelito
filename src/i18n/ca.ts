@@ -180,6 +180,7 @@ export const ca: Shape<typeof en> = {
     ],
   },
   reading: {
+    minutes: "Uns {{n}} min",
     eyebrow: "Lectura",
     title: "Llegeix i crea vocabulari",
     intro: "Clica qualsevol paraula per cercar-la i rastreja-la. Les paraules colorejades estan a la teva llista de vocabulari.",
@@ -316,7 +317,7 @@ export const ca: Shape<typeof en> = {
     allDone: "Això és tot per avui. Fins demà!",
     tryOnce: "Una vegada més",
     review: "Repàs",
-    kindMeet: "Nou · escolta i llegeix",
+    kindMeet: "Nou: escolta i llegeix",
     kindListen: "Escolta i tria",
     kindGap: "Omple el buit",
     kindSay: "Digues-ho en veu alta",

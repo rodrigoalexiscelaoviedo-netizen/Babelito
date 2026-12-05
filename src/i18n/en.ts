@@ -175,6 +175,7 @@ export const en = {
     ],
   },
   reading: {
+    minutes: "About {{n}} min",
     eyebrow: "Reading",
     title: "Read & build vocabulary",
     intro: "1. Read. 2. Tap any word or sentence to hear it and see what it means. 3. Answer a quick check: the words you save come back in Review.",
@@ -311,7 +312,7 @@ export const en = {
     allDone: "That's everything for today. See you tomorrow!",
     tryOnce: "Try once more",
     review: "Review",
-    kindMeet: "New · listen and read",
+    kindMeet: "New: listen and read",
     kindListen: "Listen and choose",
     kindGap: "Fill the gap",
     kindSay: "Say it out loud",
