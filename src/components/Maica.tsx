@@ -432,7 +432,7 @@ function Mouth({ kind }: { kind: string }) {
 function Effects({ state }: { state: string }) {
   if (state === "sleeping")
     return (
-      <g fill="#8e9bd6" fontFamily="Bricolage Grotesque, system-ui, sans-serif" fontWeight="800">
+      <g fill="#8e9bd6" fontFamily="Unbounded, system-ui, sans-serif" fontWeight="800">
         <text x="112" y="40" fontSize="14" className="mc-z" style={{ animationDelay: "0s" }}>z</text>
         <text x="120" y="30" fontSize="18" className="mc-z" style={{ animationDelay: "0.8s" }}>z</text>
         <text x="130" y="18" fontSize="22" className="mc-z" style={{ animationDelay: "1.6s" }}>Z</text>
@@ -474,7 +474,7 @@ function Effects({ state }: { state: string }) {
     );
   if (state === "curious" || state === "thinking" || state === "think")
     return (
-      <text x="120" y="34" fontSize="26" fontWeight="800" fill="#7d6bd1" fontFamily="Bricolage Grotesque, system-ui, sans-serif" className="mc-bob">
+      <text x="120" y="34" fontSize="26" fontWeight="800" fill="#7d6bd1" fontFamily="Unbounded, system-ui, sans-serif" className="mc-bob">
         ?
       </text>
     );
@@ -485,7 +485,7 @@ function Effects({ state }: { state: string }) {
       <g className="mc-pop">
         <rect x="104" y="6" width="54" height="26" rx="12" fill="#fff" stroke="#e2683f" strokeWidth="2" />
         <path d="M112 30 L 108 40 L 120 31 Z" fill="#fff" />
-        <text x="131" y="24" fontSize="13" fontWeight="800" textAnchor="middle" fill="#e2683f" fontFamily="Bricolage Grotesque, system-ui, sans-serif">
+        <text x="131" y="24" fontSize="13" fontWeight="800" textAnchor="middle" fill="#e2683f" fontFamily="Unbounded, system-ui, sans-serif">
           Miau!
         </text>
       </g>

@@ -4,8 +4,8 @@
   "description": "An English coach that adapts to your level, your mistakes and your goals.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0E1320",
-  "theme_color": "#0E1320",
+  "background_color": "#F3F4FA",
+  "theme_color": "#3047E5",
   "version": "0.2.0",
   "scope": "/",
   "icons": [

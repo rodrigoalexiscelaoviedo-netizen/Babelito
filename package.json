@@ -16,9 +16,8 @@
     "docs:cierre": "node scripts/docs/gen-sql.mjs && node scripts/docs/gen-map.mjs && vite-node scripts/docs/gen-content.mts && node scripts/docs/make-pdf.mjs"
   },
   "dependencies": {
-    "@fontsource/bricolage-grotesque": "^5.3.0",
-    "@fontsource/inter": "^5.3.0",
-    "@fontsource/jetbrains-mono": "^5.3.0",
+    "@fontsource/figtree": "^5.3.0",
+    "@fontsource/unbounded": "^5.3.0",
     "@sentry/react": "^11.6.0",
     "@supabase/supabase-js": "^2.45.4",
     "i18next": "^26.4.2",

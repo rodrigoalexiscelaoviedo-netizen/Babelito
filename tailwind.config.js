@@ -39,9 +39,11 @@ export default {
         ongold: "rgb(28 27 24 / <alpha-value>)",
       },
       fontFamily: {
-        display: ['"Bricolage Grotesque"', "system-ui", "sans-serif"],
-        sans: ['"Inter"', "system-ui", "sans-serif"],
-        mono: ['"JetBrains Mono"', "ui-monospace", "monospace"],
+        // Unbounded: títulos y números (ancha y geométrica, como ladrillos). Figtree: texto.
+        display: ['"Unbounded"', "system-ui", "sans-serif"],
+        sans: ['"Figtree"', "system-ui", "sans-serif"],
+        // Ya no hay letra monoespaciada: las cifras usan Figtree con números tabulares.
+        mono: ['"Figtree"', "system-ui", "sans-serif"],
       },
       borderRadius: {
         xl2: "1.25rem",

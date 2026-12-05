@@ -54,7 +54,7 @@ export default function DevGallery() {
       <section className="space-y-3">
         <p className="eyebrow">Buttons</p>
         <div className="flex flex-wrap gap-3">
-          <button className="btn-coral">Start talking →</button>
+          <button className="btn-coral">Start talking</button>
           <button className="btn-mint">Practice now</button>
           <button className="btn-ghost">Back</button>
           <button className="btn-coral" disabled>Disabled</button>

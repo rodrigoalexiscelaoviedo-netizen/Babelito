@@ -1,3 +1,5 @@
+import BrandMark from "../components/BrandMark";
+import WordTower from "../components/WordTower";
 import Maica from "../components/Maica";
 import { useState } from "react";
 import { useNavigate, Navigate } from "react-router-dom";
@@ -47,42 +49,28 @@ export default function Login() {
       {/* Panel de marca */}
       <div className="relative hidden lg:flex flex-col justify-between overflow-hidden bg-ink-800 p-12">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center rounded-xl bg-coral text-ink-900 font-display text-2xl font-extrabold">
-            B
-          </div>
+          <BrandMark size={44} />
           <span className="font-display text-2xl font-bold">Babelito</span>
         </div>
         <div className="page-enter">
-          <p className="eyebrow mb-4">/ˈbæb.əl/ · your english coach</p>
-          <h1 className="font-display text-5xl font-extrabold leading-tight">
-            Talk every day.
-            <br />
-            <span className="text-coral">Sound like you mean it.</span>
+          <p className="eyebrow mb-4">Your English coach</p>
+          <h1 className="max-w-md font-display text-4xl font-extrabold leading-tight">
+            Talk every day. Sound like you mean it.
           </h1>
           <p className="mt-6 max-w-md text-paper-muted">
             A coach that learns how <em>you</em> speak — your level, your mistakes, your goals —
             and adapts every single conversation around them.
           </p>
         </div>
-        {/* Onda de voz que "habla" sola: la marca en movimiento. */}
-        <div className="flex h-14 items-end gap-1.5" aria-hidden>
-          {Array.from({ length: 18 }).map((_, i) => (
-            <div
-              key={i}
-              className="login-wave w-1.5 rounded-full bg-coral/70"
-              style={{ height: `${14 + ((i * 37) % 40)}px`, animationDelay: `${-((i * 173) % 1100)}ms` }}
-            />
-          ))}
-        </div>
+        {/* La torre de frases: el momento de la marca */}
+        <WordTower />
       </div>
 
       {/* Form */}
       <div className="flex items-center justify-center p-6">
         <div className="page-enter w-full max-w-sm">
           <div className="lg:hidden flex items-center gap-2 mb-8">
-            <div className="grid h-9 w-9 place-items-center rounded-xl bg-coral text-ink-900 font-display font-extrabold">
-              B
-            </div>
+            <BrandMark size={36} />
             <span className="font-display text-xl font-bold">Babelito</span>
           </div>
 

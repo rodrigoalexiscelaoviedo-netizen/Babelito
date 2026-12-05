@@ -87,7 +87,6 @@ export default function TodayCard(p: TodayCardProps) {
   const doneCount = items.filter((k) => lesson[k]).length;
   const allChecked = isTriadComplete(lesson);
   const next = steps.find((s) => !s.done) ?? null;
-  const rail = { inset: 50 / steps.length, length: 100 - 100 / steps.length };
 
   const extras = tasks.filter((x) => x.id !== "talk");
   const extraMinutes = extras.filter((x) => !x.done).reduce((a, x) => a + x.minutes, 0);
@@ -105,16 +104,10 @@ export default function TodayCard(p: TodayCardProps) {
             </h2>
             <p className="text-sm tabular-nums text-paper-muted">{t("home.coreCount", { done: doneCount, total: items.length })}</p>
           </div>
-          <ol className="relative flex items-start justify-between">
-            {/* Riel de fondo entre el primer y el último paso, y riel lleno según lo hecho */}
-            <span aria-hidden className="absolute top-6 h-1 rounded-full bg-ink-600" style={{ left: `${rail.inset}%`, right: `${rail.inset}%` }} />
-            <span
-              aria-hidden
-              className="absolute top-6 h-1 rounded-full bg-mint transition-[width] duration-700 ease-out-expo"
-              style={{ left: `${rail.inset}%`, width: `${rail.length * (doneCount / steps.length)}%` }}
-            />
-            {steps.map((s) => (
-              <PathNode key={s.key} step={s} current={next?.key === s.key} t={t} onToggle={p.onToggle} />
+          {/* La torre del día: el primer paso es la base y cada uno suma un ladrillo arriba. */}
+          <ol className="flex flex-col-reverse items-center gap-2" aria-label={t("home.coreTitle")}>
+            {steps.map((s, i) => (
+              <PathNode key={s.key} step={s} index={i} current={next?.key === s.key} t={t} onToggle={p.onToggle} />
             ))}
           </ol>
           {p.itemError && (
@@ -338,39 +331,51 @@ function HeroShapes({ icon: Icon }: { icon?: LucideIcon }) {
   );
 }
 
+/** Color de cada ladrillo cuando está puesto (texto que contrasta en los dos temas). */
+const BRICK_DONE = ["bg-coral text-ink-900", "bg-gold-soft text-ongold", "bg-mint text-ink-900"];
+const BRICK_WIDTH = ["w-full", "w-[84%]", "w-[68%]"];
+
 function PathNode({
   step,
+  index,
   current,
   t,
   onToggle,
 }: {
   step: Step;
+  index: number;
   current: boolean;
   t: ReturnType<typeof tFor>;
   onToggle: (item: LessonItem) => void;
 }) {
   const Icon = step.icon;
-  const circle = `relative grid h-12 w-12 place-items-center rounded-full transition-[background-color,border-color,color,transform] duration-300 ease-spring ${
+  const brick = `brick relative flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left transition-[background-color,border-color,color,transform,box-shadow] duration-300 ease-spring ${
     step.done
-      ? "check-burst bg-mint text-ink-900"
+      ? `brick-set ${BRICK_DONE[index % BRICK_DONE.length]}`
       : current
-      ? "bg-coral text-ink-900 shadow-[0_8px_20px_-8px_rgb(var(--coral)/0.8)]"
-      : "border-2 border-ink-500 bg-ink-800 text-paper-faint"
+      ? "brick-current border-2 border-coral bg-ink-700 text-paper"
+      : "border-2 border-dashed border-ink-500 text-paper-muted"
   }`;
   const inner = (
     <>
-      {current && !step.done && <span aria-hidden className="absolute inset-0 rounded-full bg-coral/40 motion-safe:animate-pulse-ring" />}
-      {step.done ? <Check size={22} strokeWidth={3} className="animate-check-pop" aria-hidden /> : <Icon size={20} className="relative" aria-hidden />}
+      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${step.done ? "bg-ink-900/20" : current ? "bg-coral/15 text-coral" : ""}`}>
+        {step.done ? <Check size={18} strokeWidth={3} className="animate-check-pop" aria-hidden /> : <Icon size={18} aria-hidden />}
+      </span>
+      <span className="min-w-0 flex-1 font-semibold">
+        {step.label}
+        {step.done && <span className="sr-only"> (done)</span>}
+      </span>
+      {current && !step.done && <span className="rounded-full bg-coral px-2.5 py-0.5 text-xs font-bold text-ink-900">{t("home.now")}</span>}
     </>
   );
   // La conversación se tilda sola; frase y palabra las marca la persona.
   const manual = step.key !== "convo_done";
   return (
-    <li className="relative z-[1] flex flex-1 flex-col items-center gap-2 text-center">
+    <li className={BRICK_WIDTH[index % BRICK_WIDTH.length]}>
       {manual ? (
         <button
           type="button"
-          className={`${circle} active:scale-90`}
+          className={`${brick} active:translate-y-[3px]`}
           aria-pressed={step.done}
           aria-label={t("home.markDone", { item: step.key === "chunk_done" ? t("home.chunkLabel") : t("home.wordLabel") })}
           onClick={() => {
@@ -384,14 +389,8 @@ function PathNode({
           {inner}
         </button>
       ) : (
-        <span className={circle} aria-hidden>
-          {inner}
-        </span>
+        <div className={brick}>{inner}</div>
       )}
-      <span className={`text-xs font-semibold ${step.done ? "text-mint" : current ? "text-paper" : "text-paper-muted"}`}>
-        {step.label}
-        {step.done && <span className="sr-only"> (done)</span>}
-      </span>
     </li>
   );
 }

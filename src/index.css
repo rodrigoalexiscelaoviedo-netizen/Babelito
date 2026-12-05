@@ -2,32 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Tema Día (por defecto): papel crema, tinta oscura, tangerina. Noche = el diseño anterior. */
+/* Paleta "Torre de Babel": hielo, tinta índigo, cobalto, sol, hoja, rosa y violeta.
+   Los nombres de los tokens son históricos: coral = primario (cobalto), mint = hoja,
+   gold = sol, sky = violeta (puerta Aprender). Día por defecto; Noche con data-theme. */
 :root {
   color-scheme: light;
-  --ink-900: 247 243 234;
-  --ink-800: 240 234 221;
+  --ink-900: 243 244 250;
+  --ink-800: 233 235 246;
   --ink-700: 255 255 255;
-  --ink-600: 232 225 210;
-  --ink-500: 212 203 184;
-  --paper: 28 27 24;
-  --paper-muted: 104 99 88;
-  --paper-faint: 104 98 86;
-  --coral: 190 56 10;
-  --coral-soft: 255 107 56;
-  --coral-deep: 176 48 6;
-  --mint: 12 112 70;
-  --mint-soft: 52 184 126;
-  --mint-deep: 10 120 72;
-  --gold: 140 88 0;
-  --gold-soft: 250 196 84;
-  --sky: 37 99 235;
-  --sky-soft: 96 150 250;
-  --shadow: 70 45 10;
-  --card-shadow: 0 1px 0 rgb(var(--shadow) / 0.06), 0 14px 30px -22px rgb(var(--shadow) / 0.45);
-  --pop-shadow: 0 -10px 30px -12px rgb(var(--shadow) / 0.4);
-  --btn-coral-shadow: 0 3px 0 rgb(var(--coral-deep));
-  --btn-mint-shadow: 0 3px 0 rgb(var(--mint-deep));
+  --ink-600: 221 224 239;
+  --ink-500: 196 201 225;
+  --paper: 23 26 58;
+  --paper-muted: 84 89 128;
+  --paper-faint: 92 97 134;
+  --coral: 48 71 229;
+  --coral-soft: 110 128 255;
+  --coral-deep: 30 44 160;
+  --mint: 10 133 98;
+  --mint-soft: 18 163 122;
+  --mint-deep: 8 104 77;
+  --gold: 154 98 0;
+  --gold-soft: 255 194 61;
+  --sky: 124 70 240;
+  --sky-soft: 167 130 255;
+  --rose: 222 52 98;
+  --shadow: 23 26 58;
+  --card-shadow: 0 1px 0 rgb(var(--shadow) / 0.06), 0 14px 30px -22px rgb(var(--shadow) / 0.35);
+  --pop-shadow: 0 -10px 30px -12px rgb(var(--shadow) / 0.3);
+  --btn-coral-shadow: 0 4px 0 rgb(var(--coral-deep));
+  --btn-mint-shadow: 0 4px 0 rgb(var(--mint-deep));
+  /* Sombra de ladrillo: sólida y desplazada, del color de la tinta */
+  --brick: 0 5px 0 rgb(var(--paper) / 0.9);
   /* Avatar del coach en Live: el mismo personaje en Día y Noche. */
   --avatar-skin: 224 172 134;
   --avatar-skin-shade: 196 140 104;
@@ -37,29 +42,31 @@
 }
 :root[data-theme="night"] {
   color-scheme: dark;
-  --ink-900: 14 19 32;
-  --ink-800: 19 26 43;
-  --ink-700: 26 34 54;
-  --ink-600: 34 44 68;
-  --ink-500: 44 56 82;
-  --paper: 234 238 247;
-  --paper-muted: 138 147 168;
-  --paper-faint: 130 139 160;
-  --coral: 255 107 94;
-  --coral-soft: 255 138 126;
-  --coral-deep: 225 75 61;
-  --mint: 54 197 168;
-  --mint-soft: 91 214 189;
-  --mint-deep: 31 168 141;
-  --gold: 246 196 69;
-  --gold-soft: 249 215 122;
-  --sky: 96 165 250;
-  --sky-soft: 147 197 253;
+  --ink-900: 15 18 48;
+  --ink-800: 21 25 63;
+  --ink-700: 29 34 80;
+  --ink-600: 41 47 102;
+  --ink-500: 58 65 128;
+  --paper: 238 240 255;
+  --paper-muted: 164 170 214;
+  --paper-faint: 150 157 204;
+  --coral: 125 140 255;
+  --coral-soft: 160 171 255;
+  --coral-deep: 84 100 232;
+  --mint: 61 219 168;
+  --mint-soft: 110 232 192;
+  --mint-deep: 30 170 128;
+  --gold: 255 209 102;
+  --gold-soft: 255 222 140;
+  --sky: 183 156 255;
+  --sky-soft: 207 189 255;
+  --rose: 255 122 152;
   --shadow: 0 0 0;
-  --card-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.04), 0 12px 32px -20px rgb(0 0 0 / 0.7);
+  --card-shadow: inset 0 1px 0 0 rgb(255 255 255 / 0.05), 0 12px 32px -20px rgb(0 0 0 / 0.7);
   --pop-shadow: 0 -12px 40px rgb(0 0 0 / 0.55);
-  --btn-coral-shadow: 0 8px 24px -10px rgb(255 107 94 / 0.65);
-  --btn-mint-shadow: 0 8px 24px -10px rgb(54 197 168 / 0.6);
+  --btn-coral-shadow: 0 4px 0 rgb(var(--coral-deep));
+  --btn-mint-shadow: 0 4px 0 rgb(var(--mint-deep));
+  --brick: 0 5px 0 rgb(0 0 0 / 0.45);
 }
 
 html,
@@ -72,7 +79,7 @@ body {
   margin: 0;
   background-color: rgb(var(--ink-900));
   color: rgb(var(--paper));
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: "Figtree", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -125,8 +132,9 @@ body {
   }
 
   /* ── Typography ─────────────────────────────────────────────────────────── */
+  /* Etiqueta chica sobre un título: en frase, sin mayúsculas ni letra mono. */
   .eyebrow {
-    @apply font-mono text-xs uppercase tracking-[0.2em] text-paper-faint;
+    @apply text-[0.8125rem] font-semibold text-coral;
   }
 
   /* ── Page header pattern (eyebrow + h1 + subtitle) ─────────────────────── */
@@ -134,7 +142,7 @@ body {
     @apply mb-8;
   }
   .page-title {
-    @apply font-display text-3xl md:text-4xl font-extrabold tracking-tight leading-tight;
+    @apply font-display text-[1.7rem] md:text-4xl font-extrabold tracking-tight leading-[1.1];
   }
   .page-sub {
     @apply text-paper-muted mt-1;
@@ -439,22 +447,16 @@ body {
    Sin halos difusos ni etiquetas mono en mayúsculas; botones tipo tecla que se
    hunden y tarjetas con borde de tinta al pasar el mouse. */
 :root:not([data-theme="night"]) .ambient { display: none; }
-:root:not([data-theme="night"]) .eyebrow {
-  font-family: "Inter", system-ui, sans-serif;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: rgb(var(--coral));
-}
-:root:not([data-theme="night"]) .font-mono.uppercase {
-  font-family: "Inter", system-ui, sans-serif;
+/* Etiquetas en mayúsculas con espaciado: fuera en los dos temas (son un tic genérico). */
+.font-mono.uppercase,
+.uppercase.tracking-widest {
+  font-family: "Figtree", system-ui, sans-serif;
   text-transform: none;
   letter-spacing: 0;
   font-weight: 600;
   font-size: 11.5px;
 }
-:root:not([data-theme="night"]) .tracking-widest { letter-spacing: 0.02em; }
+.tracking-widest { letter-spacing: 0.02em; }
 :root:not([data-theme="night"]) .btn-coral:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(var(--coral-deep)); }
 :root:not([data-theme="night"]) .btn-mint:active { transform: translateY(2px); box-shadow: 0 1px 0 rgb(var(--mint-deep)); }
 :root:not([data-theme="night"]) .card-interactive:hover {
@@ -582,7 +584,8 @@ body {
   padding: 1.75rem 1.5rem;
   color: rgb(var(--ink-900));
   background: rgb(var(--hero-rgb));
-  box-shadow: 0 24px 48px -28px rgb(var(--hero-rgb) / 0.9), inset 0 1px 0 rgb(255 255 255 / 0.18);
+  /* Ladrillo: sombra sólida desplazada, no un halo difuso */
+  box-shadow: var(--brick), inset 0 1px 0 rgb(255 255 255 / 0.18);
   animation: hero-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
 }
 @keyframes hero-pop {
@@ -599,15 +602,15 @@ body {
 .hero-eyebrow {
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.85;
-  margin-bottom: 0.6rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  opacity: 0.9;
+  margin-bottom: 0.5rem;
 }
 .hero-title {
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: "Unbounded", system-ui, sans-serif;
   font-weight: 800;
-  font-size: clamp(1.75rem, 6.5vw, 2.6rem);
+  font-size: clamp(1.5rem, 6vw, 2.4rem);
   line-height: 1.05;
   letter-spacing: -0.02em;
   text-wrap: balance;
@@ -662,7 +665,7 @@ body {
   gap: 0.4rem;
   border-radius: 9999px;
   padding: 0.4rem 0.8rem;
-  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-family: "Unbounded", system-ui, sans-serif;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   background: rgb(var(--ink-700));
@@ -721,3 +724,28 @@ body {
 .hero-glyph { transform: rotate(-12deg); animation: hero-glyph-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s backwards; }
 @keyframes hero-glyph-in { from { opacity: 0; transform: rotate(-30deg) scale(0.7); } }
 @media (prefers-reduced-motion: reduce) { .hero-glyph { animation: none; } }
+
+/* ── Torre del día: ladrillos ─────────────────────────────────────────────── */
+.brick-set {
+  box-shadow: var(--brick);
+  animation: brick-drop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+@keyframes brick-drop {
+  0% { transform: translateY(-26px) rotate(-2deg); opacity: 0; }
+  60% { transform: translateY(2px) scale(1.02, 0.96); opacity: 1; }
+  100% { transform: none; }
+}
+.brick-current { box-shadow: 0 4px 0 rgb(var(--coral) / 0.35); animation: brick-glow 2.4s ease-in-out infinite; }
+@keyframes brick-glow {
+  0%, 100% { box-shadow: 0 4px 0 rgb(var(--coral) / 0.35), 0 0 0 0 rgb(var(--coral) / 0.25); }
+  50% { box-shadow: 0 4px 0 rgb(var(--coral) / 0.35), 0 0 0 6px rgb(var(--coral) / 0); }
+}
+/* La marca se arma al cargar: los ladrillos caen de a uno. */
+.brand-brick { animation: brick-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; transform-box: fill-box; }
+.brand-brick-2 { animation-delay: 0.12s; }
+.brand-brick-3 { animation-delay: 0.24s; }
+@media (prefers-reduced-motion: reduce) {
+  .brick-set, .brick-current, .brand-brick { animation: none; }
+}
+.word-brick { box-shadow: var(--brick); animation: brick-drop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d, 0s) backwards; }
+@media (prefers-reduced-motion: reduce) { .word-brick { animation: none; } }

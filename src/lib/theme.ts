@@ -6,11 +6,11 @@
 export type Theme = "day" | "night";
 
 const STORAGE_KEY = "babelito:theme";
-const THEME_COLOR: Record<Theme, string> = { day: "#F7F3EA", night: "#0E1320" };
+const THEME_COLOR: Record<Theme, string> = { day: "#F3F4FA", night: "#0F1230" };
 
 const FALLBACK = {
-  day: { "--coral": "#E8460F", "--mint": "#12965C", "--gold": "#F2A20C", "--ink-900": "#F7F3EA", "--ink-600": "#E8E1D2", "--paper-muted": "#686358" },
-  night: { "--coral": "#FF6B5E", "--mint": "#36C5A8", "--gold": "#F6C445", "--ink-900": "#0E1320", "--ink-600": "#222C44", "--paper-muted": "#8A93A8" },
+  day: { "--coral": "#3047E5", "--mint": "#0A8562", "--gold": "#9A6200", "--ink-900": "#F3F4FA", "--ink-600": "#DDE0EF", "--paper-muted": "#545980" },
+  night: { "--coral": "#7D8CFF", "--mint": "#3DDBA8", "--gold": "#FFD166", "--ink-900": "#0F1230", "--ink-600": "#292F66", "--paper-muted": "#A4AAD6" },
 } as const;
 
 export function currentTheme(): Theme {

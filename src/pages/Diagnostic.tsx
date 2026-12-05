@@ -375,7 +375,7 @@ export default function Diagnostic() {
                 : "Conversations from now on are tuned to this level, and it'll move up as you improve."}
           </p>
           <button className="btn-coral w-full" onClick={() => navigate("/", { replace: true })}>
-            {isCatalan ? "Entra a Babelito →" : "Enter Babelito →"}
+            {isCatalan ? "Entra a Babelito" : "Enter Babelito"}
           </button>
         </div>
       </div>
