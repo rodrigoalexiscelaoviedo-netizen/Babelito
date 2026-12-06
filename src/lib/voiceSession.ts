@@ -187,9 +187,22 @@ function prompt(v: unknown): AnswerPrompt | null {
   return out.question ? out : null;
 }
 
-export function normalizePrep(raw: unknown): SessionPrep {
+/**
+ * La pronunciación respelada tiene que ser la de la frase, ni una palabra más: si
+ * la frase termina en "…", la IA tiende a completarla. Con más de una palabra de
+ * sobra (los enlaces suelen unir palabras, no agregar) se descarta.
+ */
+export function normalizePrep(raw: unknown, phrase = ""): SessionPrep {
   const r = (raw ?? {}) as Record<string, unknown>;
-  return { chunk: prompt(r.chunk), word: prompt(r.word), soundsLike: s(r.sounds_like, 160) };
+  let soundsLike = s(r.sounds_like, 160);
+  const target = tokenize(stripEllipsis(phrase)).length;
+  if (target && tokenize(soundsLike).length > target + 1) soundsLike = "";
+  return { chunk: prompt(r.chunk), word: prompt(r.word), soundsLike };
+}
+
+/** "From my point of view..." → "From my point of view" (los puntos suspensivos no se pronuncian). */
+export function stripEllipsis(phrase: string): string {
+  return phrase.replace(/\s*(\.\.\.|…)\s*$/u, "").trim();
 }
 
 const LANG_NAME = { en: "English", ca: "Catalan" } as const;
@@ -212,10 +225,10 @@ Rules:
 - "question": one short, friendly ${language} question a friend might ask, whose most natural answer uses the target. Never include the target in the question. Simple words for the level.
 - "question_es": the same question in neutral Spanish.
 - "model": one natural ${language} answer (max 14 words) that uses the target exactly.
-- "sounds_like": ${opts.lang === "en" ? "how the phrase really sounds in fast natural speech, respelled with Spanish spelling for a Spanish speaker, with an accent mark on stressed syllables and words joined the way natives link them (e.g. \"How are you doing?\" → \"jáu ar yu dúin\")" : "an empty string"}.`;
-  const user = `Phrase: "${opts.phrase}"${opts.word ? `\nWord: "${opts.word}"` : "\nWord: none (return null for \"word\")"}`;
+- "sounds_like": ${opts.lang === "en" ? "how exactly the given phrase (only its words, never continue it) really sounds in fast natural speech, respelled with Spanish spelling for a Spanish speaker, with an accent mark on stressed syllables and words joined the way natives link them (e.g. \"How are you doing?\" → \"jáu ar yu dúin\")" : "an empty string"}.`;
+  const user = `Phrase: "${stripEllipsis(opts.phrase)}"${opts.word ? `\nWord: "${opts.word}"` : "\nWord: none (return null for \"word\")"}`;
   const raw = await askCoach({ system, messages: [{ role: "user", content: user }], json: true, maxTokens: 500, temperature: 0.6 });
-  return normalizePrep(tryParseAiJson<unknown>(raw));
+  return normalizePrep(tryParseAiJson<unknown>(raw), opts.phrase);
 }
 
 export interface AnswerVerdict {

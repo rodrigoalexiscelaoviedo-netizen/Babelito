@@ -7,6 +7,7 @@ import {
   localVerdict,
   normalizeAnswer,
   normalizePrep,
+  stripEllipsis,
   normalizeVerdict,
   sayPassed,
   seededRandom,
@@ -128,6 +129,13 @@ describe("decirla", () => {
 });
 
 describe("IA", () => {
+  it("normalizePrep descarta una pronunciación que agrega palabras a la frase", () => {
+    const raw = { sounds_like: "frómai póint ov vyú, wi shud recinsíder" };
+    expect(normalizePrep(raw, "From my point of view...").soundsLike).toBe("");
+    expect(normalizePrep({ sounds_like: "frómai póintov vyú" }, "From my point of view...").soundsLike).toBe("frómai póintov vyú");
+    expect(stripEllipsis("From my point of view…")).toBe("From my point of view");
+  });
+
   it("normalizePrep tolera basura y recorta", () => {
     expect(normalizePrep(null)).toEqual({ chunk: null, word: null, soundsLike: "" });
     const p = normalizePrep({ chunk: { question: "How are you?", question_es: "¿Cómo estás?", model: "Fine" }, word: { question: "" }, sounds_like: "jáu ar yu" });
