@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import LiveCall from "../components/LiveCall";
 import Loader from "../components/Loader";
@@ -11,6 +11,8 @@ import { tFor } from "../i18n";
 export default function LivePage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
+  // Desde Inicio llega el tema del día para la llamada.
+  const topic = (useLocation().state as { topic?: string } | null)?.topic ?? null;
   const lang: "en" | "ca" = profile?.learning_language === "ca" ? "ca" : "en";
   const t = tFor(lang);
   // Si el navegador no soporta Live, se sabe al iniciar: no hace falta esperar al servidor.
@@ -46,7 +48,7 @@ export default function LivePage() {
       userId={profile.id}
       level={profile.current_level ?? "A2"}
       name={profile.name ?? ""}
-      topic={null}
+      topic={topic}
       onClose={() => navigate("/speak")}
       lang={lang}
     />

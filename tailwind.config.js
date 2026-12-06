@@ -30,6 +30,10 @@ export default {
           DEFAULT: "rgb(var(--sky) / <alpha-value>)",
           soft: "rgb(var(--sky-soft) / <alpha-value>)",
         },
+        // Errores y cariño (ver docs/DISENO-identidad-torre.md).
+        rose: {
+          DEFAULT: "rgb(var(--rose) / <alpha-value>)",
+        },
         paper: {
           DEFAULT: "rgb(var(--paper) / <alpha-value>)",
           muted: "rgb(var(--paper-muted) / <alpha-value>)",

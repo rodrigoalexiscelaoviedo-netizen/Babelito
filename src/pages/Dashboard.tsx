@@ -19,7 +19,6 @@ import {
   setLessonItem,
   getStreakInfo,
   type DailyLesson,
-  type LessonItem,
 } from "../lib/dailyLesson";
 import { lookupWord, dictLang, type WordDefinition } from "../lib/dictionary";
 import { speak } from "../lib/speech";
@@ -55,7 +54,6 @@ export default function Dashboard() {
   const [activeLast2Days, setActiveLast2Days] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [itemError, setItemError] = useState("");
-  const [savingItem, setSavingItem] = useState<LessonItem | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
 
   const learningLanguage = profile?.learning_language || "en";
@@ -164,21 +162,6 @@ export default function Dashboard() {
     }
   }
 
-  /** Persiste el tilde en daily_lessons; la UI se deriva de la fila fresca. */
-  async function toggleItem(key: LessonItem) {
-    if (!profile || !lesson || savingItem) return;
-    setSavingItem(key);
-    setItemError("");
-    try {
-      const updated = await setLessonItem(profile.id, learningLanguage, key, !lesson[key]);
-      setLesson({ ...updated, chunk: lesson.chunk });
-    } catch (e) {
-      setItemError(e instanceof Error ? e.message : t("home.errSaveChange"));
-    } finally {
-      setSavingItem(null);
-    }
-  }
-
   const firstName = profile?.name?.split(" ")[0] ?? t("home.nameFallback");
   const hour = new Date().getHours();
   const greeting = hour < 12 ? t("home.greetingMorning") : hour < 19 ? t("home.greetingAfternoon") : t("home.greetingEvening");
@@ -274,7 +257,6 @@ export default function Dashboard() {
           setLoadingLesson(true);
           setReloadKey((k) => k + 1);
         }}
-        onToggle={toggleItem}
         onComplete={handleComplete}
         onSpeak={(word) =>
           speak(word, {

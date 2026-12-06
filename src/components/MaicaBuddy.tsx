@@ -43,7 +43,7 @@ export default function MaicaBuddy() {
 
   const onHome = pathname === "/";
   // Pantallas donde se escribe o se habla con el coach: ahí no tapa nada.
-  const busy = /^\/(conversation|roleplay|live|correct|dictation|lens)(\/|$)/.test(pathname) || /^\/situations\/.+/.test(pathname);
+  const busy = /^\/(conversation|roleplay|live|today|correct|dictation|lens)(\/|$)/.test(pathname) || /^\/situations\/.+/.test(pathname);
   const active = !hidden && !onHome && !busy;
 
   function say(text: string, ms = 3600) {

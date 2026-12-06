@@ -2,27 +2,29 @@ import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
+  AudioLines,
+  Blocks,
   Check,
   Clock,
+  Ear,
   Flame,
   Headphones,
+  Keyboard,
   Layers,
   MessageCircle,
+  Mic,
   PenLine,
-  Quote,
+  Phone,
+  Play,
   Sparkles,
   Target,
-  Type,
   Volume2,
   type LucideIcon,
 } from "lucide-react";
-import { activeItems, isTriadComplete, type DailyLesson, type LessonItem } from "../lib/dailyLesson";
+import { isTriadComplete, type DailyLesson } from "../lib/dailyLesson";
 import type { PlanTask } from "../lib/plan";
 import type { WordDefinition } from "../lib/dictionary";
-import { MIN_USER_TURNS } from "../lib/practice";
 import { BrandDots } from "./Loader";
-import { haptic } from "./Confetti";
-import { maicaEmit } from "../lib/maicaBus";
 import { tFor } from "../i18n";
 
 export interface TodayCardProps {
@@ -38,19 +40,25 @@ export interface TodayCardProps {
   freezesLeft: number;
   wordDef: WordDefinition | null;
   onRetry: () => void;
-  onToggle: (item: LessonItem) => void;
   onComplete: () => void;
   onSpeak: (text: string) => void;
   /** Lo que va entre el camino del día y los extras (avisos de Inicio). */
   between?: ReactNode;
 }
 
-type Step = { key: LessonItem; label: string; icon: LucideIcon; done: boolean };
+type StepKey = "session" | "call";
+type Step = { key: StepKey; label: string; minutes: number; icon: LucideIcon; done: boolean; to: string };
+
+/** La sesión de voz cuenta cuando están la frase y (si hay) la palabra. */
+export function sessionDone(lesson: DailyLesson): boolean {
+  return lesson.chunk_done && (!lesson.word || lesson.word_done);
+}
 
 /**
  * El día en tres capas, de arriba abajo:
  *  1. "Lo próximo": UNA sola cosa, grande, con su botón.
- *  2. El camino del día: los pasos que cierran la racha, con el actual latiendo.
+ *  2. La torre del día: sesión de voz (5 min) y llamada con el coach (2 min).
+ *     Las dos se tildan solas al hacerlas: no hay nada que marcar a mano.
  *  3. Si queda tiempo: extras del plan (se tildan solos).
  */
 export default function TodayCard(p: TodayCardProps) {
@@ -78,13 +86,11 @@ export default function TodayCard(p: TodayCardProps) {
     );
   }
 
-  const items = activeItems(lesson);
   const steps: Step[] = [
-    { key: "convo_done", label: t("home.stepTalk"), icon: MessageCircle, done: lesson.convo_done },
-    { key: "chunk_done", label: t("home.stepPhrase"), icon: Quote, done: lesson.chunk_done },
-    ...(lesson.word ? [{ key: "word_done" as const, label: t("home.stepWord"), icon: Type, done: lesson.word_done }] : []),
+    { key: "session", label: t("home.stepSession"), minutes: 5, icon: AudioLines, done: sessionDone(lesson), to: "/today" },
+    { key: "call", label: t("home.stepCall"), minutes: 2, icon: Phone, done: lesson.convo_done, to: "/live" },
   ];
-  const doneCount = items.filter((k) => lesson[k]).length;
+  const doneCount = steps.filter((s) => s.done).length;
   const allChecked = isTriadComplete(lesson);
   const next = steps.find((s) => !s.done) ?? null;
 
@@ -95,19 +101,19 @@ export default function TodayCard(p: TodayCardProps) {
     <div className="mb-8 space-y-8">
       <Hero {...p} next={next} allChecked={allChecked} />
 
-      {/* ── El camino del día ─────────────────────────────────────────── */}
+      {/* ── La torre del día ──────────────────────────────────────────── */}
       {!lesson.completed && (
         <section aria-labelledby="path-title">
           <div className="mb-4 flex items-baseline justify-between gap-3">
             <h2 id="path-title" className="font-display text-xl font-extrabold tracking-tight">
               {t("home.coreTitle")}
             </h2>
-            <p className="text-sm tabular-nums text-paper-muted">{t("home.coreCount", { done: doneCount, total: items.length })}</p>
+            <p className="text-sm tabular-nums text-paper-muted">{t("home.coreCount", { done: doneCount, total: steps.length })}</p>
           </div>
-          {/* La torre del día: el primer paso es la base y cada uno suma un ladrillo arriba. */}
+          {/* El primer paso es la base y cada uno suma un ladrillo arriba. */}
           <ol className="flex flex-col-reverse items-center gap-2" aria-label={t("home.coreTitle")}>
             {steps.map((s, i) => (
-              <PathNode key={s.key} step={s} index={i} current={next?.key === s.key} t={t} onToggle={p.onToggle} />
+              <PathNode key={s.key} step={s} index={i} current={next?.key === s.key} topic={lesson.topic} t={t} />
             ))}
           </ol>
           {p.itemError && (
@@ -115,7 +121,6 @@ export default function TodayCard(p: TodayCardProps) {
               {p.itemError}
             </p>
           )}
-          {!lesson.word && <p className="mt-3 text-center text-xs text-paper-faint">{t("home.wordNotCounted")}</p>}
         </section>
       )}
 
@@ -231,89 +236,68 @@ function Hero(p: TodayCardProps & { next: Step | null; allChecked: boolean }) {
     );
   }
 
-  const step = p.next.key;
-
-  if (step === "convo_done") {
-    return (
-      <section className="hero-block hero-coral" aria-labelledby="hero-title">
-        <HeroShapes icon={MessageCircle} />
-        <p className="hero-eyebrow">
-          {t("home.upNext")} · {t("home.convoLabel")}
-        </p>
-        <h2 id="hero-title" className="hero-title">
-          {lesson.topic ?? t("home.freeChat")}
-        </h2>
-        <p className="relative mt-2 max-w-sm text-sm font-medium opacity-80">{t("home.convoTodo", { n: MIN_USER_TURNS })}</p>
-        <Link to="/conversation" state={{ topic: lesson.topic }} className="hero-cta mt-6">
-          <MessageCircle size={18} aria-hidden /> {t("home.startTalking")} <ArrowRight size={18} aria-hidden />
-        </Link>
-      </section>
-    );
-  }
-
-  if (step === "chunk_done") {
+  if (p.next.key === "session") {
     const phrase = lesson.chunk?.english;
+    const what: Array<[LucideIcon, string]> = [
+      [Ear, t("home.doListen")],
+      [Blocks, t("home.doBuild")],
+      [Mic, t("home.doSay")],
+      [MessageCircle, t("home.doUse")],
+    ];
     return (
-      <section className="hero-block hero-coral" aria-labelledby="hero-title">
-        <HeroShapes icon={Quote} />
+      <section className="hero-block hero-sky" aria-labelledby="hero-title">
+        <HeroShapes icon={AudioLines} />
         <p className="hero-eyebrow">
-          {t("home.upNext")} · {t("home.chunkLabel")}
+          {t("home.upNext")} · {t("home.sessionEyebrow")}
         </p>
         <h2 id="hero-title" className="hero-title">
-          {phrase ? `“${phrase}”` : lesson.chunk_id ? t("home.chunkLoading") : t("home.chunkNone")}
+          {phrase ? `“${phrase}”` : lesson.chunk_id ? t("home.chunkLoading") : t("home.phraseToday")}
         </h2>
         {lesson.chunk?.spanish && <p className="relative mt-1 text-sm italic opacity-80">{lesson.chunk.spanish}</p>}
-        <p className="relative mt-3 text-sm font-medium opacity-80">{t("home.chunkHint")}</p>
+        {/* Qué se va a hacer, en cuatro pasos: así se entiende antes de tocar. */}
+        <ol className="relative mt-4 flex flex-wrap gap-2" aria-label={t("home.sessionWhat")}>
+          {what.map(([Icon, label], i) => (
+            <li key={label} className="inline-flex items-center gap-1.5 rounded-full bg-ink-900/15 px-3 py-1.5 text-sm font-semibold">
+              <span className="sr-only">{i + 1}. </span>
+              <Icon size={15} aria-hidden /> {label}
+            </li>
+          ))}
+        </ol>
+        <p className="relative mt-3 text-sm font-medium opacity-80">{t("home.sessionSub")}</p>
         <div className="relative mt-6 flex flex-wrap gap-3">
+          <Link to="/today" className="hero-cta">
+            <Play size={18} fill="currentColor" aria-hidden /> {t("home.startSession")}
+          </Link>
           {phrase && (
             <button className="hero-cta-ghost" onClick={() => p.onSpeak(phrase)}>
               <Volume2 size={18} aria-hidden /> {t("home.listen")}
             </button>
           )}
-          <button
-            className="hero-cta"
-            onClick={() => {
-              haptic(12);
-              maicaEmit("cheer");
-              p.onToggle("chunk_done");
-            }}
-          >
-            <Check size={18} aria-hidden /> {t("home.saidIt")}
-          </button>
         </div>
       </section>
     );
   }
 
-  // Palabra del día
-  const word = lesson.word!;
-  const def = p.wordDef;
+  // La llamada con el coach: voz, sin escribir. El chat queda como alternativa.
   return (
-    <section className="hero-block hero-sky" aria-labelledby="hero-title">
-      <HeroShapes icon={Type} />
+    <section className="hero-block hero-coral" aria-labelledby="hero-title">
+      <HeroShapes icon={Phone} />
       <p className="hero-eyebrow">
-        {t("home.upNext")} · {t("home.wordLabel")}
+        {t("home.upNext")} · {t("home.callEyebrow")}
       </p>
       <h2 id="hero-title" className="hero-title">
-        {word}
+        {t("home.callTitle")}
       </h2>
-      {def?.phonetic && <p className="relative mt-1 font-mono text-sm opacity-80">/{def.phonetic.replace(/^\/|\/$/g, "")}/</p>}
-      {def?.definition_es && <p className="relative mt-2 max-w-sm text-sm font-medium opacity-90">{def.definition_es}</p>}
-      {def?.example && <p className="relative mt-1 max-w-sm text-sm italic opacity-75">“{def.example}”</p>}
-      <div className="relative mt-6 flex flex-wrap gap-3">
-        <button className="hero-cta-ghost" onClick={() => p.onSpeak(word)} aria-label={t("home.pronounce")}>
-          <Volume2 size={18} aria-hidden /> {t("home.listen")}
-        </button>
-        <button
-          className="hero-cta"
-          onClick={() => {
-            haptic(12);
-            maicaEmit("cheer");
-            p.onToggle("word_done");
-          }}
-        >
-          <Check size={18} aria-hidden /> {t("home.gotIt")}
-        </button>
+      <p className="relative mt-2 max-w-sm text-sm font-medium opacity-85">
+        {lesson.topic ? t("home.callSub", { topic: lesson.topic }) : t("home.callSubFree")}
+      </p>
+      <div className="relative mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+        <Link to="/live" state={{ topic: lesson.topic }} className="hero-cta">
+          <Phone size={18} aria-hidden /> {t("home.startCall")}
+        </Link>
+        <Link to="/conversation" state={{ topic: lesson.topic }} className="inline-flex items-center gap-1.5 text-sm font-semibold underline-offset-4 hover:underline">
+          <Keyboard size={16} aria-hidden /> {t("home.preferType")}
+        </Link>
       </div>
     </section>
   );
@@ -330,65 +314,49 @@ function HeroShapes({ icon: Icon }: { icon?: LucideIcon }) {
 }
 
 /** Color de cada ladrillo cuando está puesto (texto que contrasta en los dos temas). */
-const BRICK_DONE = ["bg-coral text-ink-900", "bg-gold-soft text-ongold", "bg-mint text-ink-900"];
-const BRICK_WIDTH = ["w-full", "w-[84%]", "w-[68%]"];
+const BRICK_DONE = ["bg-sky text-ink-900", "bg-coral text-ink-900"];
+const BRICK_WIDTH = ["w-full", "w-[80%]"];
 
 function PathNode({
   step,
   index,
   current,
+  topic,
   t,
-  onToggle,
 }: {
   step: Step;
   index: number;
   current: boolean;
+  topic: string;
   t: ReturnType<typeof tFor>;
-  onToggle: (item: LessonItem) => void;
 }) {
   const Icon = step.icon;
-  const brick = `brick relative flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left transition-[background-color,border-color,color,transform,box-shadow] duration-300 ease-spring ${
-    step.done
-      ? `brick-set ${BRICK_DONE[index % BRICK_DONE.length]}`
-      : current
-      ? "brick-current border-2 border-coral bg-ink-700 text-paper"
-      : "border-2 border-dashed border-ink-500 text-paper-muted"
-  }`;
-  const inner = (
-    <>
-      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${step.done ? "bg-ink-900/20" : current ? "bg-coral/15 text-coral" : ""}`}>
-        {step.done ? <Check size={18} strokeWidth={3} className="animate-check-pop" aria-hidden /> : <Icon size={18} aria-hidden />}
-      </span>
-      <span className="min-w-0 flex-1 font-semibold">
-        {step.label}
-        {step.done && <span className="sr-only"> (done)</span>}
-      </span>
-      {current && !step.done && <span className="rounded-full bg-coral px-2.5 py-0.5 text-xs font-bold text-ink-900">{t("home.now")}</span>}
-    </>
-  );
-  // La conversación se tilda sola; frase y palabra las marca la persona.
-  const manual = step.key !== "convo_done";
   return (
     <li className={BRICK_WIDTH[index % BRICK_WIDTH.length]}>
-      {manual ? (
-        <button
-          type="button"
-          className={`${brick} active:translate-y-[3px]`}
-          aria-pressed={step.done}
-          aria-label={t("home.markDone", { item: step.key === "chunk_done" ? t("home.chunkLabel") : t("home.wordLabel") })}
-          onClick={() => {
-            if (!step.done) {
-              haptic(10);
-              maicaEmit("cheer");
-            }
-            onToggle(step.key);
-          }}
-        >
-          {inner}
-        </button>
-      ) : (
-        <div className={brick}>{inner}</div>
-      )}
+      <Link
+        to={step.to}
+        state={step.key === "call" ? { topic } : undefined}
+        className={`brick relative flex h-14 w-full items-center gap-3 rounded-2xl px-4 text-left transition-[background-color,border-color,color,transform,box-shadow] duration-300 ease-spring active:translate-y-[3px] ${
+          step.done
+            ? `brick-set ${BRICK_DONE[index % BRICK_DONE.length]}`
+            : current
+            ? "brick-current border-2 border-coral bg-ink-700 text-paper"
+            : "border-2 border-dashed border-ink-500 text-paper-muted"
+        }`}
+      >
+        <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl ${step.done ? "bg-ink-900/20" : current ? "bg-coral/15 text-coral" : ""}`}>
+          {step.done ? <Check size={18} strokeWidth={3} className="animate-check-pop" aria-hidden /> : <Icon size={18} aria-hidden />}
+        </span>
+        <span className="min-w-0 flex-1 font-semibold">
+          {step.label}
+          {step.done && <span className="sr-only"> ({t("home.doneSr")})</span>}
+        </span>
+        {current && !step.done ? (
+          <span className="rounded-full bg-coral px-2.5 py-0.5 text-xs font-bold text-ink-900">{t("home.now")}</span>
+        ) : (
+          !step.done && <span className="text-xs tabular-nums opacity-80">{t("home.stepMinutes", { n: step.minutes })}</span>
+        )}
+      </Link>
     </li>
   );
 }

@@ -41,7 +41,6 @@ function setup(over: Partial<TodayCardProps> = {}) {
     freezesLeft: 0,
     wordDef: null,
     onRetry: vi.fn(),
-    onToggle: vi.fn(),
     onComplete: vi.fn(),
     onSpeak: vi.fn(),
     ...over,
@@ -57,27 +56,35 @@ function setup(over: Partial<TodayCardProps> = {}) {
 describe("TodayCard (una sola lista del día)", () => {
   it("junta práctica y recomendadas sin repetir la conversación", () => {
     setup();
-    expect(screen.getByText("Your last holiday")).toBeInTheDocument();
     expect(screen.queryByText("Have a conversation")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Review 3 items/ })).toHaveAttribute("href", "/review");
-    expect(screen.getByText("0 of 3 done")).toBeInTheDocument();
+    expect(screen.getByText("0 of 2 done")).toBeInTheDocument();
     // Solo suma los minutos de lo pendiente.
     expect(screen.getByText("about 3 min")).toBeInTheDocument();
   });
 
-  it("lo próximo es la conversación; la frase se marca en el camino y no se cierra el día incompleto", () => {
-    const props = setup();
-    expect(screen.getByRole("link", { name: /Start talking/ })).toHaveAttribute("href", "/conversation");
-    fireEvent.click(screen.getByRole("button", { name: "Mark as done: Chunk of the day" }));
-    expect(props.onToggle).toHaveBeenCalledWith("chunk_done");
+  it("lo próximo es la sesión de voz: explica qué se hace y lleva a /today", () => {
+    setup();
+    expect(screen.getByRole("heading", { name: /It slipped my mind/ })).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "What you'll do" })).toHaveTextContent(/Listen.*Build it.*Say it.*Use it/);
+    expect(screen.getByRole("link", { name: /Start/ })).toHaveAttribute("href", "/today");
+    // Nada se marca a mano: los pasos de la torre son enlaces.
+    expect(screen.queryByRole("button", { name: /Mark as done/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Voice session/ })).toHaveAttribute("href", "/today");
     expect(screen.queryByRole("button", { name: /Complete today's practice/ })).not.toBeInTheDocument();
   });
 
-  it("con la conversación hecha, el protagonista es la frase del día", () => {
-    const props = setup({ lesson: { ...lesson, convo_done: true } });
-    expect(screen.getByRole("heading", { name: /It slipped my mind/ })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: /I said it 3 times/ }));
-    expect(props.onToggle).toHaveBeenCalledWith("chunk_done");
+  it("la sesión no cuenta hasta tener frase y palabra", () => {
+    setup({ lesson: { ...lesson, chunk_done: true } });
+    expect(screen.getByRole("link", { name: /Start/ })).toHaveAttribute("href", "/today");
+  });
+
+  it("con la sesión hecha, lo próximo es la llamada (voz) y el chat queda como alternativa", () => {
+    setup({ lesson: { ...lesson, chunk_done: true, word_done: true } });
+    expect(screen.getByRole("heading", { name: "Call your coach" })).toBeInTheDocument();
+    expect(screen.getByText(/Your last holiday/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Start the call/ })).toHaveAttribute("href", "/live");
+    expect(screen.getByRole("link", { name: /Prefer typing/ })).toHaveAttribute("href", "/conversation");
   });
 
   it("con todo tildado, el botón para cerrar el día aparece arriba", () => {
