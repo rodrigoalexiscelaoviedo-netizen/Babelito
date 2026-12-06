@@ -162,6 +162,24 @@ export default function SituationDetail() {
       ) : (
         <SpeakStep pack={pack} t={t} done={stepDone(steps, "roleplay")} />
       )}
+
+      {/* Paso hecho: el siguiente queda a un toque, sin volver a subir a las pestañas. */}
+      {loaded && stepDone(steps, tab) && tab !== "roleplay" && (() => {
+        const order = Object.keys(STEP_KEY) as StepKey[];
+        const next = order[order.indexOf(tab) + 1];
+        return (
+          <button
+            type="button"
+            onClick={() => {
+              setTab(next);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="btn-coral mt-6 w-full py-3"
+          >
+            {t("sitdetail.nextStep", { s: t(STEP_KEY[next]) })}
+          </button>
+        );
+      })()}
     </div>
   );
 }

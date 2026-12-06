@@ -455,7 +455,7 @@ function LiveCallView({
         <div className="card my-auto w-full max-w-lg animate-fade-up p-6">
           <div className="text-center">
             <p className="eyebrow mb-2">{t("live.beta")}</p>
-            <h2 className="font-display text-2xl font-extrabold">{state === "error" ? t("live.couldNot") : t("live.ended")}</h2>
+            <h1 className="font-display text-2xl font-extrabold">{state === "error" ? t("live.couldNot") : t("live.ended")}</h1>
             {state === "error" && <p className="mt-2 text-sm text-coral">{detail}</p>}
             {state === "ended" && (
               <div className="mt-5 grid grid-cols-2 gap-3">

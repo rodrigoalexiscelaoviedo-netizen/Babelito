@@ -366,8 +366,11 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/** Una ronda corta (la que promete el botón): 8 frases al azar. */
+const ROUND_SIZE = 8;
+
 function buildQueue(patterns: LinkingLike[]): LinkingLike[] {
-  return shuffle(patterns);
+  return shuffle(patterns).slice(0, ROUND_SIZE);
 }
 
 type TrainPhase = "listening" | "answered";

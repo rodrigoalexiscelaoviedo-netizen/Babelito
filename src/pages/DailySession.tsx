@@ -272,6 +272,7 @@ function SessionView() {
     <div className="fixed inset-0 z-[100] flex flex-col overflow-y-auto bg-ink-900" role="dialog" aria-modal="true" aria-label={t("session.title")}>
       {/* ── Barra de arriba: cerrar y la torre de la sesión ── */}
       <header className="sticky top-0 z-10 bg-ink-900/95 px-4 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
+        {phase !== "done" && <h1 className="sr-only">{t("session.title")}</h1>}
         <div className="mx-auto flex w-full max-w-xl items-center gap-3">
           <button
             type="button"

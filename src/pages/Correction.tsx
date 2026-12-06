@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Check, Copy, Sparkles } from "lucide-react";
+import { Check, Copy, Mic, Sparkles, Square } from "lucide-react";
 import { sectionText } from "../lib/correctionText";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabaseClient";
 import { askCoach } from "../lib/claude";
 import { buildCorrectionPrompt, parseErrors } from "../lib/buildSystemPrompt";
 import { tFor } from "../i18n";
+import { useSpeechCapture } from "../lib/useSpeechCapture";
 
 export default function Correction() {
   const { profile } = useAuth();
@@ -15,6 +16,18 @@ export default function Correction() {
   const [result, setResult] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  // Dictar en vez de escribir: lo dicho se suma al final del texto.
+  const voice = useSpeechCapture(learningLanguage, profile?.english_variant ?? undefined, { mode: "turn" });
+
+  function dictate() {
+    if (voice.isRecording) {
+      voice.stop();
+      return;
+    }
+    voice.start((said) => {
+      if (said.trim()) setText((cur) => (cur.trim() ? `${cur.trimEnd()} ${said.trim()}` : said.trim()));
+    });
+  }
 
   async function copy(label: string, value: string) {
     try {
@@ -70,13 +83,29 @@ export default function Correction() {
         {t("correction.intro", { variant: profile?.english_variant ?? "British" })}
       </p>
 
-      <textarea
-        aria-label={t("correction.yourText")}
-        className="input min-h-[160px] resize-none mb-3"
-        placeholder={t("correction.placeholder")}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+      <div className="relative mb-3">
+        <textarea
+          aria-label={t("correction.yourText")}
+          className="input min-h-[160px] w-full resize-none pb-14"
+          placeholder={t("correction.placeholder")}
+          value={voice.isRecording && voice.interim ? `${text}${text ? " " : ""}${voice.interim}` : text}
+          onChange={(e) => setText(e.target.value)}
+          readOnly={voice.isRecording}
+        />
+        {voice.supported && (
+          <button
+            type="button"
+            onClick={dictate}
+            aria-pressed={voice.isRecording}
+            className={`absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-coral ${
+              voice.isRecording ? "bg-rose text-ink-900" : "bg-ink-600 text-paper hover:bg-ink-500"
+            }`}
+          >
+            {voice.isRecording ? <Square size={14} fill="currentColor" aria-hidden /> : <Mic size={15} aria-hidden />}
+            {voice.isRecording ? t("correction.stopDictating") : t("correction.dictate")}
+          </button>
+        )}
+      </div>
       <button className="btn-coral w-full mb-8" onClick={correct} disabled={busy || !text.trim()}>
         <Sparkles size={16} /> {busy ? t("correction.checking") : t("correction.check")}
       </button>

@@ -95,7 +95,9 @@ async function fetchAudioUrl(text: string, voice: string): Promise<string | null
   if (!headers) return null;
   const res = await fetch(FUNCTIONS_URL, { method: "POST", headers, body: JSON.stringify({ text, voice }) });
   if (!res.ok) {
-    if (res.status === 501 || res.status === 404) available = false;
+    // 501/404: no está configurado. 502: Azure rechaza la clave o no tiene cuota.
+    // En cualquiera de los tres, no se insiste en esta sesión: se usa la voz del navegador.
+    if (res.status === 501 || res.status === 404 || res.status === 502) available = false;
     return null;
   }
   const url = URL.createObjectURL(await res.blob());

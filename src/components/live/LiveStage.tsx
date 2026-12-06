@@ -92,7 +92,7 @@ export default function LiveStage(p: LiveStageProps) {
 
       <div className="mx-auto flex min-h-0 w-full max-w-2xl flex-1 flex-col gap-3 px-4 pt-3">
         <header className="flex shrink-0 items-baseline justify-between gap-3">
-          <p className="min-w-0 truncate font-display font-bold">{p.title}</p>
+          <h1 className="min-w-0 truncate font-display text-base font-bold">{p.title}</h1>
           {live && <p className={`shrink-0 font-mono text-xs ${p.nearEnd ? "text-gold" : "text-paper-muted"}`}>{p.timer}</p>}
         </header>
 

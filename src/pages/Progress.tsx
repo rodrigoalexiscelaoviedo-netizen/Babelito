@@ -294,7 +294,7 @@ export default function Progress() {
           )}
         </div>
         <div className="mt-5 flex flex-wrap gap-2">
-          <span className="rounded-full bg-ink-900/90 px-3 py-1.5 text-sm font-bold text-paper">🔥 {streak} {t("progress.days")}</span>
+          <span className="rounded-full bg-ink-900/90 px-3 py-1.5 text-sm font-bold text-paper">🔥 {streak} {streak === 1 ? t("home.streakDay") : t("progress.days")}</span>
           <span className="rounded-full bg-ink-900/90 px-3 py-1.5 text-sm font-bold text-paper">{sessions.length} {t("progress.sessions").toLowerCase()}</span>
           <span className="rounded-full bg-ink-900/90 px-3 py-1.5 text-sm font-bold text-paper">{totalMinutes} {t("progress.min")}</span>
         </div>
@@ -313,7 +313,7 @@ export default function Progress() {
           label={t("progress.streak")}
           value={streak}
           max={streakMilestone}
-          unit={t("progress.days")}
+          unit={streak === 1 ? t("home.streakDay") : t("progress.days")}
           sub={freezes > 0 ? `❄️ ${freezes}` : streakSub}
           color={BRAND.coral}
         />

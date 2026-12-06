@@ -57,7 +57,7 @@ export default function LivePicker({
             <X size={14} aria-hidden /> {t("live.cancel")}
           </button>
         </div>
-        <h2 className="page-title mb-1 mt-2">{t("live.pickTitle")}</h2>
+        <h1 className="page-title mb-1 mt-2">{t("live.pickTitle")}</h1>
         <p className="mb-5 text-sm text-paper-muted">{t("live.pickSub")}</p>
 
         <div className="grid gap-3 sm:grid-cols-2">

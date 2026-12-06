@@ -232,7 +232,8 @@ export async function assessPronunciation(wav: Uint8Array, reference: string, lo
       headers,
       body: JSON.stringify({ reference, wav: toBase64(wav), locale }),
     });
-    if (res.status === 501) {
+    // 501: sin clave. 502: Azure la rechaza (vencida) o sin cuota: no se insiste en la sesión.
+    if (res.status === 501 || res.status === 502) {
       notConfigured = true;
       return null;
     }

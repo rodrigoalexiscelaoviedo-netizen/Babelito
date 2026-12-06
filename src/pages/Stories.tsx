@@ -89,13 +89,15 @@ export default function Stories() {
     setView("reading");
   }
 
-  async function handleGenerate() {
-    if (!genTopic.trim() || !profile) return;
+  async function handleGenerate(pick?: string) {
+    const topic = (pick ?? genTopic).trim();
+    if (!topic || !profile) return;
+    if (pick) setGenTopic(pick);
     setGenerating(true);
     setGenError("");
     try {
       const story = await generateStory(
-        genTopic.trim(),
+        topic,
         genLevel,
         (profile.profile_json?.interests as string) ?? undefined,
         isCa ? "ca" : "en"
@@ -198,7 +200,7 @@ export default function Stories() {
             aria-label={t("stories.topicPlaceholder")}
             value={genTopic}
             onChange={(e) => setGenTopic(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
+            onKeyDown={(e) => e.key === "Enter" && void handleGenerate()}
           />
           <select
             aria-label={t("stories.level")}
@@ -211,10 +213,24 @@ export default function Stories() {
             ))}
           </select>
         </div>
+        {/* Ideas para tocar: sin escribir, un toque y se genera. */}
+        <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={t("stories.ideasLabel")}>
+          {(t("stories.ideas", { returnObjects: true }) as unknown as string[]).map((idea) => (
+            <button
+              key={idea}
+              type="button"
+              onClick={() => void handleGenerate(idea)}
+              disabled={generating}
+              className="chip-btn disabled:opacity-50"
+            >
+              {idea}
+            </button>
+          ))}
+        </div>
         {genError && <p className="text-coral text-sm mb-2">{genError}</p>}
         <button
           className="btn-coral w-full flex items-center justify-center gap-2"
-          onClick={handleGenerate}
+          onClick={() => void handleGenerate()}
           disabled={generating || !genTopic.trim()}
         >
           {generating ? (
