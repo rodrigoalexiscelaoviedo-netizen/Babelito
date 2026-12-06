@@ -533,6 +533,22 @@ export const en = {
     best: "Best: {{n}}%",
     tryAgain: "Try again",
   },
+  grammarVoice: {
+    heading: "Practise out loud",
+    introTitle: "Practise it without typing",
+    introSub: "Build two sentences with word tiles, then say three answers out loud. About three minutes.",
+    chipBuild: "Build",
+    chipSay: "Say it",
+    start: "Start practice",
+    oralSub: "Tap the mic and say your answer.",
+    sayItIn: "Decilo en inglés",
+    preparing: "Preparing your drills…",
+    doneTitle: "{{a}} of {{b}} right",
+    doneGreat: "That rule is sticking. Use it in your next call.",
+    doneKeep: "Good effort. Read the examples again and give it another go.",
+    again: "Practise again",
+  },
+
   mistakes: {
     eyebrow: "My mistakes",
     title: "What to work on",

@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { useVoicePrefs } from "../lib/useVoicePrefs";
 import { speak, stopSpeech } from "../lib/speech";
 import MultipleChoiceQuiz from "../components/MultipleChoiceQuiz";
+import GrammarVoicePractice from "../components/GrammarVoicePractice";
 import { getLesson, type GrammarLesson as Lesson } from "../lib/grammarLessons";
 import { getLessonCa } from "../lib/grammarLessonsCa";
 import { loadGrammarScores, saveGrammarScore } from "../lib/grammarProgress";
@@ -102,6 +103,18 @@ export default function GrammarLesson() {
               </li>
             ))}
           </ul>
+        </section>
+
+        <section>
+          <h2 className="mb-2 font-display text-lg font-bold">{t("grammarVoice.heading")}</h2>
+          <GrammarVoicePractice
+            lesson={lesson}
+            lang={isCa ? "ca" : "en"}
+            level={profile?.current_level ?? lesson.level}
+            variant={profile?.english_variant ?? undefined}
+            prefs={prefs}
+            t={t}
+          />
         </section>
 
         <section>

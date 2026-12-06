@@ -47,4 +47,4 @@ componente en `src/components/drills/` que reporta una sola vez `(correcto, feed
 Investigado: video-curso + masterclass en vivo + club de conversación + profesor IA. Lo
 "único" es marketing; lo útil (hablar desde el día 1, shadowing, conversación con IA) ya
 está acá. Lo que sumamos con respaldo: shadowing verificado, pares mínimos, habla
-conectada, output oral guiado; próximas fases: 4/3/2 y retelling en Live, gramática por voz.
+conectada, output oral guiado; gramática por voz (fase 2, en cada lección: armar con fichas + 3 drills orales que prepara la IA y que aceptan cualquier respuesta correcta); 4/3/2 y retelling en Live (fase 3).

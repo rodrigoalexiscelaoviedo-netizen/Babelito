@@ -538,6 +538,22 @@ export const ca: Shape<typeof en> = {
     best: "Millor: {{n}}%",
     tryAgain: "Torna-ho a provar",
   },
+  grammarVoice: {
+    heading: "Practica en veu alta",
+    introTitle: "Practica-ho sense escriure",
+    introSub: "Construeix dues frases amb fitxes i després digues tres respostes en veu alta. Uns tres minuts.",
+    chipBuild: "Construeix",
+    chipSay: "Digues-ho",
+    start: "Comença la pràctica",
+    oralSub: "Toca el micròfon i digues la resposta.",
+    sayItIn: "Decilo en catalán",
+    preparing: "Preparant els exercicis…",
+    doneTitle: "{{a}} de {{b}} correctes",
+    doneGreat: "Aquesta regla ja s'enganxa. Fes-la servir a la propera trucada.",
+    doneKeep: "Bon intent. Torna a llegir els exemples i prova-ho de nou.",
+    again: "Torna a practicar",
+  },
+
   mistakes: {
     eyebrow: "Els meus errors",
     title: "En què treballar",
