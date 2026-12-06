@@ -88,11 +88,11 @@ export async function prepareOral(opts: { lesson: GrammarLesson; lang: "en" | "c
   const rules = lesson.rules.map((r) => `- ${r.title}: ${r.body} e.g. ${r.examples.map((e) => e.en).join(" / ")}`).join("\n");
   const system = `You write quick ORAL grammar drills for a Spanish speaker learning ${language} at CEFR level ${opts.level}. The learner answers OUT LOUD, so every answer must be one short sentence (max 10 words) with a single clearly right answer.
 Respond ONLY with JSON, no markdown: {"items":[{"task_es":"...","cue":"...","cue_spoken":true,"answer":"..."}]}
-Write exactly 4 items that practise the lesson below, mixing types:
-- transformation: "task_es" like "Decilo en negativo" / "Hacé la pregunta" / "Cambialo a pasado"; "cue" is a ${language} sentence; "cue_spoken": true.
+Write exactly 4 items. Each one must hinge on the lesson's rule: the learner gets it right only by applying that rule. Never test other grammar (do not ask to change tense unless the lesson is about tenses). Mix these types:
+- transformation (only when the lesson's rule is about a change, e.g. negatives, questions, tenses): "task_es" like "Decilo en negativo" / "Hacé la pregunta"; "cue" is a ${language} sentence; "cue_spoken": true.
 - complete or fix: "task_es" like "Corregí el error"; "cue" is a ${language} sentence with the typical Spanish-speaker mistake; "cue_spoken": false.
 - say it: "task_es": "Decilo en ${opts.lang === "en" ? "inglés" : "catalán"}"; "cue" is the sentence in neutral Spanish; "cue_spoken": false.
-"task_es" in neutral Spanish, max 6 words. Simple vocabulary for the level. Never reuse the lesson's example sentences.`;
+At least two items must be "complete or fix" or "say it". "task_es" in neutral Spanish, max 6 words. Simple vocabulary for the level. Never reuse the lesson's example sentences.`;
   const user = `Lesson: ${lesson.title}\n${lesson.summary}\n${rules}`;
   const raw = await askCoach({ system, messages: [{ role: "user", content: user }], json: true, maxTokens: 600, temperature: 0.7 });
   return normalizeOral(tryParseAiJson<unknown>(raw));
