@@ -1,9 +1,10 @@
 import { useState, type CSSProperties } from "react";
-import { MessageCircle, Phone, Sparkles, X } from "lucide-react";
+import { BookOpenText, Gauge, MessageCircle, Phone, Sparkles, X } from "lucide-react";
 import { SITUATION_ICONS } from "../situationIcons";
 import { goalsFor } from "../../lib/liveGoals";
 import type { Situation } from "../../lib/situationsData";
 import type { LivePrefs } from "../../lib/liveHelp";
+import type { LiveDrillKind } from "../../lib/liveSession";
 import type { tFor } from "../../i18n";
 
 const STYLES: Array<{ id: LivePrefs["correction"]; label: string; text: string }> = [
@@ -25,6 +26,7 @@ export default function LivePicker({
   onFree,
   onSurprise,
   onSituation,
+  onDrill,
   onClose,
 }: {
   t: ReturnType<typeof tFor>;
@@ -38,6 +40,7 @@ export default function LivePicker({
   onFree: () => void;
   onSurprise: () => void;
   onSituation: (s: Situation) => void;
+  onDrill: (d: LiveDrillKind) => void;
   onClose: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
@@ -73,6 +76,24 @@ export default function LivePicker({
             <span>
               <span className="block font-display text-lg font-bold">{t("live.surpriseTitle")}</span>
               <span className="mt-0.5 block text-sm text-paper-muted">{t("live.surpriseText")}</span>
+            </span>
+          </button>
+        </div>
+
+        <p className="eyebrow mb-3 mt-6">{t("live.drillsTitle")}</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <button onClick={() => onDrill("fluency")} className="card-interactive flex items-start gap-3 p-5 text-left">
+            <Gauge size={22} className="mt-0.5 shrink-0 text-mint" aria-hidden />
+            <span>
+              <span className="block font-display text-lg font-bold">{t("live.fluencyTitle")}</span>
+              <span className="mt-0.5 block text-sm text-paper-muted">{t("live.fluencyText")}</span>
+            </span>
+          </button>
+          <button onClick={() => onDrill("retell")} className="card-interactive flex items-start gap-3 p-5 text-left">
+            <BookOpenText size={22} className="mt-0.5 shrink-0 text-sky" aria-hidden />
+            <span>
+              <span className="block font-display text-lg font-bold">{t("live.retellTitle")}</span>
+              <span className="mt-0.5 block text-sm text-paper-muted">{t("live.retellText")}</span>
             </span>
           </button>
         </div>

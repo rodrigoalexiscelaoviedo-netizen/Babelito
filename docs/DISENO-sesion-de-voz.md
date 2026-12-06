@@ -48,3 +48,26 @@ Investigado: video-curso + masterclass en vivo + club de conversación + profeso
 "único" es marketing; lo útil (hablar desde el día 1, shadowing, conversación con IA) ya
 está acá. Lo que sumamos con respaldo: shadowing verificado, pares mínimos, habla
 conectada, output oral guiado; gramática por voz (fase 2, en cada lección: armar con fichas + 3 drills orales que prepara la IA y que aceptan cualquier respuesta correcta); 4/3/2 y retelling en Live (fase 3).
+
+## Fase 3: fluidez en la llamada (`/live`)
+
+Dos ejercicios nuevos en el selector de la llamada, en inglés y catalán:
+
+- **La misma historia, más rápido (4/3/2 adaptado)**: contar la misma historia tres veces
+  en 90, 60 y 45 s. El reloj vive en la app (`fluencyClock`): al cerrar cada ronda manda
+  una instrucción al coach (`sendInstruction`) y la ronda se tilda como objetivo. El coach
+  se queda callado mientras la persona habla y al final dice qué sonó más fluido.
+- **Escuchar y volver a contar (retell)**: el coach cuenta una historia corta (60–90
+  palabras según el nivel), la persona la vuelve a contar, usa una frase de la historia
+  y contesta dos preguntas.
+
+El tema cambia cada día (`drillTheme`). En los ejercicios no se mandan objetivos de
+situación, memoria ni focos al prompt: el prompt del ejercicio reemplaza al de charla.
+
+El extra "Entrená el oído" del plan ahora va a `/listening` (tocar) en vez de dictado
+(escribir).
+
+Al tocar `LiveCall` el linter de React Compiler pasó a analizarlo entero y marcó patrones
+viejos: refs leídas en el render (`lastWho`, `callId` como key, `goalsDoneRef`) y funciones
+usadas antes de declararse. Se corrigieron (estado en lugar de ref, efecto para sincronizar,
+tope de 15 min dentro del intervalo del cronómetro).

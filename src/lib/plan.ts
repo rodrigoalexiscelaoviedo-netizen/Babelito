@@ -97,7 +97,7 @@ const COPY = {
     lessonRead: "Read the short lesson and pass the quiz.",
     practiseEx: "Practise with exercises made for you.",
     earTitle: "Train your ear",
-    earDetail: "A quick dictation round: listen and write what you hear.",
+    earDetail: "Hear fast, natural speech and tap what was said. No typing.",
   },
   ca: {
     steps: { phrases: "aprèn les frases clau", dialogue: "estudia el diàleg", quiz: "fes el qüestionari", roleplay: "fes el rol en directe" } as Record<StepKey, string>,
@@ -118,7 +118,7 @@ const COPY = {
     lessonRead: "Llegeix la lliçó curta i supera el qüestionari.",
     practiseEx: "Practica amb exercicis fets per a tu.",
     earTitle: "Entrena l'oïda",
-    earDetail: "Una ronda ràpida de dictat: escolta i escriu el que sentis.",
+    earDetail: "Escolta parla ràpida i natural i toca el que s'ha dit. Sense escriure.",
   },
 };
 
@@ -206,7 +206,7 @@ export function buildPlan(input: PlanInput): Plan {
     id: "listen",
     title: C.earTitle,
     detail: C.earDetail,
-    to: "/dictation",
+    to: "/listening",
     minutes: 4,
     done: has("listening"),
   });

@@ -94,6 +94,102 @@ export interface LivePromptOptions {
   memory?: string[];
   /** Errores que viene repitiendo (etiquetas). */
   focus?: string[];
+  /** Ejercicio guiado de fluidez en vez de charla (ver docs/DISENO-sesion-de-voz.md). */
+  drill?: LiveDrill | null;
+}
+
+// ── Ejercicios de fluidez en la llamada ──────────────────────────────────────────
+// 4/3/2 (Maurice; Nation): contar lo mismo tres veces con menos tiempo cada vez.
+// Retell: escuchar una historia corta y volver a contarla con las propias palabras.
+
+export type LiveDrillKind = "fluency" | "retell";
+
+export interface LiveDrill {
+  kind: LiveDrillKind;
+  /** Tema de la historia (4/3/2) o del cuento (retell). */
+  theme: string;
+}
+
+/** Rondas del 4/3/2, adaptadas a una llamada corta: segundos que habla la persona. */
+export const FLUENCY_ROUNDS = [90, 60, 45] as const;
+/** Lo que tarda el coach en presentar el ejercicio antes de la primera ronda. */
+export const FLUENCY_INTRO_SECONDS = 20;
+/** Lo que tarda el coach en pasar de una ronda a la siguiente. */
+export const FLUENCY_GAP_SECONDS = 8;
+
+/** Segundo de la llamada en que termina cada ronda. */
+export function fluencyRoundEnds(): number[] {
+  const ends: number[] = [];
+  let at = FLUENCY_INTRO_SECONDS;
+  FLUENCY_ROUNDS.forEach((len, i) => {
+    at += len + (i > 0 ? FLUENCY_GAP_SECONDS : 0);
+    ends.push(at);
+  });
+  return ends;
+}
+
+/** En qué ronda va (0..2, o 3 si ya terminó) y cuánto le queda a la ronda actual. */
+export function fluencyClock(seconds: number): { round: number; left: number } {
+  const ends = fluencyRoundEnds();
+  const round = ends.findIndex((e) => seconds < e);
+  if (round === -1) return { round: ends.length, left: 0 };
+  return { round, left: Math.max(0, ends[round] - seconds) };
+}
+
+/** Instrucción para el coach al cerrar la ronda `done` (0-based). */
+export function fluencyInstruction(done: number): string {
+  if (done === 0) return "Round 1 is over. Thank them in a few words, then ask them to tell the SAME story again, from the start, in 60 seconds, a bit faster";
+  if (done === 1) return "Round 2 is over. Thank them in a few words, then ask them to tell the same story one last time in 45 seconds: just the key moments, as fluently as they can";
+  return "The drill is over. Congratulate them warmly, say one specific thing that sounded smoother in the last round, give one natural phrase they could add next time, and say goodbye";
+}
+
+export const FLUENCY_THEMES = {
+  en: ["your last weekend", "a trip you remember well", "a typical day at your job or studies", "the best meal you ever had", "a person who helped you a lot", "a time something went wrong"],
+  ca: ["el teu últim cap de setmana", "un viatge que recordes bé", "un dia normal a la feina o als estudis", "el millor àpat de la teva vida", "una persona que t'ha ajudat molt", "un dia en què alguna cosa va sortir malament"],
+} as const;
+
+export const RETELL_THEMES = {
+  en: ["a lost wallet with a happy ending", "a funny mix-up at a restaurant", "a missed train that changed someone's day", "a neighbour's surprising hobby", "a first day at a new job"],
+  ca: ["una cartera perduda amb final feliç", "una confusió divertida en un restaurant", "un tren perdut que canvia el dia d'algú", "l'afició sorprenent d'un veí", "el primer dia en una feina nova"],
+} as const;
+
+/** Tema del día: el mismo durante todo el día, distinto cada día. */
+export function drillTheme(kind: LiveDrillKind, lang: "en" | "ca", date: string): string {
+  const list = kind === "fluency" ? FLUENCY_THEMES[lang] : RETELL_THEMES[lang];
+  let h = 0;
+  for (const ch of `${kind}:${date}`) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
+
+function drillPrompt(opts: LivePromptOptions, drill: LiveDrill): string {
+  const language = opts.lang === "ca" ? "Catalan" : "English";
+  const who = opts.name || "a learner";
+  const support = isBeginnerLevel(opts.level)
+    ? `If they are lost, explain the instruction once in Spanish, then go back to ${language}.`
+    : `Speak ${language} only.`;
+  const base = [
+    `You are Babelito, a warm ${language} speaking coach on a live voice call with ${who}, a Spanish speaker at CEFR level ${opts.level}.`,
+    "Speak clearly and a little slowly, with vocabulary suited to the level.",
+    "Text in [square brackets] comes from the app's timer, not from the learner: do what it asks right away, without mentioning the app.",
+    "Be patient: learners pause to think, so never finish their sentence.",
+    support,
+  ];
+  if (drill.kind === "fluency") {
+    return [
+      ...base,
+      `This call is a fluency drill called 4-3-2: the learner tells the same story three times, each time with less time, so it gets smoother. Story topic: ${drill.theme}.`,
+      "Open the call yourself: greet them, explain in two short sentences that they will tell the same story three times and you will tell them when to start again, give the topic, and say 'Go ahead!'.",
+      "While they tell the story, stay quiet: they need to keep talking. Only if they stop for a long time, say one short encouraging word or ask 'And then?'. Never ask new questions, never correct during the rounds, never tell your own story.",
+    ].join(" ");
+  }
+  return [
+    ...base,
+    `This call is a listen-and-retell drill. Story idea: ${drill.theme}.`,
+    `Open the call yourself: greet them in one sentence and say you will tell a short story, then they will tell it back in their own words. Then tell an original story of about ${isBeginnerLevel(opts.level) ? "60" : "90"} words about the idea, in simple past tense, with 3 or 4 clear events and a few concrete details, slowly.`,
+    "Then ask them to tell it back. While they retell it, stay quiet; if they get stuck, give a one- or two-word hint.",
+    "After the retell: praise one thing, then say one useful phrase from your story they did not use and ask them to say a sentence with it. Then ask two short questions about the story's people (how they felt, what they would do). Finally say goodbye warmly.",
+    "Do not correct grammar during the retell; at the very end you may give one short tip.",
+  ].join(" ");
 }
 
 const CORRECTION_RULES: Record<CorrectionStyle, string> = {
@@ -135,6 +231,7 @@ export function describeStartError(e: unknown, lang: "en" | "ca" = "en"): string
 }
 
 export function liveSystemPrompt(opts: LivePromptOptions): string {
+  if (opts.drill) return drillPrompt(opts, opts.drill);
   if (opts.lang === "ca") return liveSystemPromptCa(opts);
   const who = opts.name || "a learner";
   const support = isBeginnerLevel(opts.level)

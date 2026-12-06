@@ -1,7 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, Loader2, RotateCcw, Sparkles, Clock, Target } from "lucide-react";
-import { LiveSession, LIVE_MAX_SECONDS, type LiveCorrection, type LiveSituation } from "../lib/liveSession";
+import {
+  LiveSession,
+  LIVE_MAX_SECONDS,
+  FLUENCY_ROUNDS,
+  drillTheme,
+  fluencyClock,
+  fluencyInstruction,
+  type LiveCorrection,
+  type LiveDrill,
+  type LiveDrillKind,
+  type LiveSituation,
+} from "../lib/liveSession";
+import { localDateISO } from "../lib/dates";
 import { liveReport, type LiveReport } from "../lib/geminiTools";
 import { SITUATIONS, type Situation } from "../lib/situationsData";
 import { SITUATIONS_CA } from "../lib/situationsDataCa";
@@ -24,7 +36,7 @@ const THINKING_AFTER_MS = 1800;
 /** Cuando queda este tiempo, el coach se despide. */
 const WRAP_UP_SECONDS = 45;
 
-type Choice = { kind: "free" } | { kind: "situation"; situation: Situation } | { kind: "surprise" };
+type Choice = { kind: "free" } | { kind: "situation"; situation: Situation } | { kind: "surprise" } | { kind: "drill"; drill: LiveDrillKind };
 type State = "pick" | "connecting" | "live" | "ended" | "error";
 type T = ReturnType<typeof tFor>;
 
@@ -96,8 +108,14 @@ function LiveCallView({
   const [thinking, setThinking] = useState(false);
   const [stuck, setStuck] = useState(false);
   const [tab, setTab] = useState<"lines" | "report">("lines");
+  /** Quién habló último (para ofrecer ayuda tras un silencio largo). */
+  const [lastWho, setLastWho] = useState<"learner" | "coach" | null>(null);
+  /** Clave de la llamada actual, para reiniciar la revisión al llamar de nuevo. */
+  const [callKey, setCallKey] = useState(0);
   const newCoachTurn = useRef(false);
   const wrappedUp = useRef(false);
+  /** Rondas del 4/3/2 ya cerradas (para mandar cada instrucción una sola vez). */
+  const roundsSent = useRef(0);
   const thinkingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function updatePrefs(patch: Partial<LivePrefs>) {
@@ -143,6 +161,7 @@ function LiveCallView({
     const last = log[log.length - 1];
     const sameTurn = last && last.who === who && !(who === "coach" && newCoachTurn.current);
     if (who === "coach") newCoachTurn.current = false;
+    setLastWho(who);
     if (sameTurn) {
       last.text += text;
       return last.text;
@@ -175,13 +194,18 @@ function LiveCallView({
     newCoachTurn.current = false;
     wrappedUp.current = false;
     callId.current++;
+    setCallKey(callId.current);
+    setLastWho(null);
     startedAt.current = null;
     rewarded.current = false;
     setXp(0);
-    const chosen = c.kind === "free" ? null : c.kind === "situation" ? c.situation : pickSurprise(bank);
+    roundsSent.current = 0;
+    const chosen = c.kind === "situation" ? c.situation : c.kind === "surprise" ? pickSurprise(bank) : null;
     const situation = chosen ? toLiveSituation(chosen) : null;
     const callGoals = english && chosen ? goalsFor(chosen.id) : [];
-    setGoals(callGoals);
+    const { drill, rounds } = drillSetup(c, lang, t);
+    // En el 4/3/2 las rondas se muestran como objetivos y se tildan con el reloj.
+    setGoals(rounds ?? callGoals);
     const session = new LiveSession(
       {
         onState: (s, d) => {
@@ -221,7 +245,8 @@ function LiveCallView({
         topic: c.kind === "free" ? topic : null,
         situation,
         lang,
-        ...(english ? { correction: prefs.correction, goals: callGoals, memory, focus: focusRef.current } : {}),
+        drill,
+        ...(english && !drill ? { correction: prefs.correction, goals: callGoals, memory, focus: focusRef.current } : {}),
       }
     );
     sessionRef.current = session;
@@ -235,9 +260,12 @@ function LiveCallView({
   // (por texto, fuera de la llamada: así el coach de voz no usa herramientas).
   const goalsCheckedAt = useRef(0);
   const goalsDoneRef = useRef<number[]>([]);
-  goalsDoneRef.current = goalsDone;
+  useEffect(() => {
+    goalsDoneRef.current = goalsDone;
+  }, [goalsDone]);
   async function refreshGoals() {
     const learnerText = logRef.current.filter((e) => e.who === "learner").length;
+    if (choice?.kind === "drill") return;
     if (!goals.length || learnerText === 0 || learnerText === goalsCheckedAt.current) return;
     if (goalsDoneRef.current.length >= goals.length) return;
     goalsCheckedAt.current = learnerText;
@@ -284,26 +312,12 @@ function LiveCallView({
       .catch(() => setReportState("error"));
   }, [state, level, lang]);
 
-  // Al terminar (también si se cortó): revisión frase por frase y guardado de la
-  // llamada. Sigue aunque se cierre la pantalla.
-  useEffect(() => {
-    if ((state !== "ended" && state !== "error") || startedAt.current === null) return;
-    const id = callId.current;
-    if (savedCall.current === id) return;
-    const turns = toTurns(logRef.current);
-    if (!turns.some((turn) => turn.role === "user")) return;
-    savedCall.current = id;
-    void finishCall(id, turns, startedAt.current, Date.now());
-    // Solo reacciona al fin de la llamada; finishCall lee lo de ese momento.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state]);
-
   async function finishCall(id: number, turns: ReturnType<typeof toTurns>, started: number, ended: number) {
     const show = (patch: Partial<CallReviewState>) => {
       if (callId.current === id) setReview((r) => ({ ...r, ...patch }));
     };
     const topicTitle =
-      choice?.kind === "situation" ? choice.situation.title : choice?.kind === "surprise" ? t("live.surpriseCall") : (topic ?? t("live.freeTitle"));
+      callTitle(choice, topic, t);
     const fallback = mistakesFromCorrections(correctionsRef.current);
     // La revisión frase por frase está solo en inglés.
     let data: CallReviewData | null = null;
@@ -324,13 +338,49 @@ function LiveCallView({
       if (facts.length) setMemory((m) => mergeMemory(m, facts));
     }
   }
+  // Al terminar (también si se cortó): revisión frase por frase y guardado de la
+  // llamada. Sigue aunque se cierre la pantalla.
+  useEffect(() => {
+    if ((state !== "ended" && state !== "error") || startedAt.current === null) return;
+    const id = callId.current;
+    if (savedCall.current === id) return;
+    const turns = toTurns(logRef.current);
+    if (!turns.some((turn) => turn.role === "user")) return;
+    savedCall.current = id;
+    void finishCall(id, turns, startedAt.current, Date.now());
+    // Solo reacciona al fin de la llamada; finishCall lee lo de ese momento.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state]);
+
+
 
   // Cronómetro mientras la llamada está en vivo.
   useEffect(() => {
     if (state !== "live") return;
-    const tm = setInterval(() => setSeconds(Math.round((Date.now() - (startedAt.current ?? Date.now())) / 1000)), 1000);
+    const tm = setInterval(() => {
+      const secs = Math.round((Date.now() - (startedAt.current ?? Date.now())) / 1000);
+      setSeconds(secs);
+      // Tope de tiempo: al llegar a 15 minutos la llamada se corta sola (y muestra el informe).
+      if (secs >= LIVE_MAX_SECONDS) {
+        sessionRef.current?.stop();
+        setState("ended");
+      }
+    }, 1000);
     return () => clearInterval(tm);
   }, [state]);
+
+  // 4/3/2: al cerrar cada ronda, el coach pide la siguiente (o cierra el ejercicio).
+  const fluency = choice?.kind === "drill" && choice.drill === "fluency";
+  const clock = fluency ? fluencyClock(seconds) : null;
+  const round = clock?.round ?? -1;
+  useEffect(() => {
+    if (state !== "live" || round <= roundsSent.current) return;
+    const done = roundsSent.current;
+    roundsSent.current = done + 1;
+    setGoalsDone((d) => (d.includes(done) ? d : [...d, done]));
+    newCoachTurn.current = true;
+    sessionRef.current?.sendInstruction(fluencyInstruction(done));
+  }, [state, round]);
 
   // Poco antes del tope, el coach se despide en vez de cortarse a mitad de frase.
   useEffect(() => {
@@ -340,17 +390,16 @@ function LiveCallView({
   }, [state, seconds]);
 
   // Silencio largo después del coach: se resalta la ayuda.
-  const lastWho = logRef.current[logRef.current.length - 1]?.who;
   useEffect(() => {
     if (state !== "live" || speaking || muted || lastWho !== "coach") return;
     const tm = setTimeout(() => setStuck(true), STUCK_AFTER_MS);
     return () => clearTimeout(tm);
   }, [state, speaking, muted, lastWho, said]);
 
-  // Tope de tiempo: al llegar a 15 minutos la llamada se corta sola (y muestra el informe).
-  useEffect(() => {
-    if (state === "live" && seconds >= LIVE_MAX_SECONDS) endCall();
-  }, [state, seconds]);
+  function endCall() {
+    sessionRef.current?.stop();
+    setState("ended");
+  }
 
   // Al terminar: XP según los minutos hablados (tope 20, una vez por llamada).
   useEffect(() => {
@@ -364,10 +413,7 @@ function LiveCallView({
     }
   }, [state, userId]);
 
-  function endCall() {
-    sessionRef.current?.stop();
-    setState("ended");
-  }
+
 
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
@@ -394,12 +440,13 @@ function LiveCallView({
         onFree={() => start({ kind: "free" })}
         onSurprise={() => start({ kind: "surprise" })}
         onSituation={(situation) => start({ kind: "situation", situation })}
+        onDrill={(drill) => start({ kind: "drill", drill })}
         onClose={onClose}
       />
     );
   }
 
-  const title = choice?.kind === "situation" ? choice.situation.title : choice?.kind === "surprise" ? t("live.surpriseCall") : (topic ?? t("live.freeTitle"));
+  const title = callTitle(choice, topic, t);
 
   if (state === "ended" || state === "error") {
     const secs = seconds;
@@ -470,7 +517,7 @@ function LiveCallView({
           )}
           {english && (
             <div role="tabpanel" id="call-panel-lines" aria-labelledby="call-tab-lines" hidden={state === "ended" && tab !== "lines"}>
-              <CallReview key={callId.current} userId={userId} level={level} review={review} />
+              <CallReview key={callKey} userId={userId} level={level} review={review} />
             </div>
           )}
           <div className="mt-6 flex flex-col gap-2">
@@ -497,7 +544,10 @@ function LiveCallView({
       title={title}
       mode={mode}
       live={state === "live"}
-      timer={`${mm}:${ss} · ${nearEnd ? t("live.endsIn", { t: remaining }) : t("live.maxMin", { n: Math.round(LIVE_MAX_SECONDS / 60) })}`}
+      timer={
+        clock && clock.round < FLUENCY_ROUNDS.length
+          ? t("live.roundLeft", { n: clock.round + 1, t: `${Math.floor(clock.left / 60)}:${String(clock.left % 60).padStart(2, "0")}` })
+          : `${mm}:${ss} · ${nearEnd ? t("live.endsIn", { t: remaining }) : t("live.maxMin", { n: Math.round(LIVE_MAX_SECONDS / 60) })}`}
       nearEnd={nearEnd}
       progress={progress}
       coachLine={said}
@@ -528,6 +578,21 @@ function LiveCallView({
       onHangUp={endCall}
     />
   );
+}
+
+/** El ejercicio de fluidez elegido (con el tema del día) y, en el 4/3/2, las rondas como objetivos. */
+function drillSetup(c: Choice, lang: "en" | "ca", t: T): { drill: LiveDrill | null; rounds: string[] | null } {
+  if (c.kind !== "drill") return { drill: null, rounds: null };
+  const drill: LiveDrill = { kind: c.drill, theme: drillTheme(c.drill, lang, localDateISO()) };
+  const rounds = c.drill === "fluency" ? FLUENCY_ROUNDS.map((sec, i) => t("live.roundGoal", { n: i + 1, s: sec })) : null;
+  return { drill, rounds };
+}
+
+function callTitle(choice: Choice | null, topic: string | null, t: T): string {
+  if (choice?.kind === "situation") return choice.situation.title;
+  if (choice?.kind === "surprise") return t("live.surpriseCall");
+  if (choice?.kind === "drill") return choice.drill === "fluency" ? t("live.fluencyTitle") : t("live.retellTitle");
+  return topic ?? t("live.freeTitle");
 }
 
 function toLiveSituation(s: Situation): LiveSituation {
