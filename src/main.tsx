@@ -33,6 +33,20 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+// Después de una publicación, una pestaña abierta con la versión anterior pide
+// pantallas (chunks) que ya no existen en el servidor. En vez de mostrar el error,
+// se busca la versión nueva y se recarga una vez (como mucho cada 30 s, sin bucles).
+if (import.meta.env.PROD) {
+  window.addEventListener("vite:preloadError", (event) => {
+    const last = Number(sessionStorage.getItem("chunk-reload-at") || 0);
+    if (Date.now() - last < 30_000) return;
+    event.preventDefault();
+    sessionStorage.setItem("chunk-reload-at", String(Date.now()));
+    const update = navigator.serviceWorker?.getRegistration().then((r) => r?.update()) ?? Promise.resolve();
+    void update.catch(() => undefined).finally(() => window.location.reload());
+  });
+}
+
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
