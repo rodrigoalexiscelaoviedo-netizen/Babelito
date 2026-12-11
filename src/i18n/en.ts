@@ -950,6 +950,12 @@ export const en = {
     seePathBody: "Rooms and stars on every floor",
     quickGame: "Quick game",
     quickGameBody: "Two minutes, real practice",
+    sayStart: "Three bricks today. Shall we start?",
+    sayPartial: "{{done}} of 3 laid. Next: {{next}}.",
+    sayDone: "Day complete! The tower grew a bit.",
+    towerLabel: "Your tower: floor {{level}}, {{pct}}% built. Drag sideways to turn it.",
+    dragHint: "Drag to turn · tap a brick",
+    floorBuilt: "Floor {{level}} · {{pct}}% built",
   },
   games: {
     eyebrow: "Play",

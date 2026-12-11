@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpenText, Check, Flame, Gamepad2, Headphones, Layers, MessageCircle, Sparkles, Star, Target } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -6,6 +6,9 @@ import { useTowerData, type DayBrick } from "../../lib/useTowerData";
 import type { Level } from "../../lib/types";
 import Tower from "../../components/v2/Tower";
 import Maica, { type MaicaMood } from "../../components/Maica";
+import { canWebGL } from "../../components/v2/world/useWorldTheme";
+
+const TowerScene = lazy(() => import("../../components/v2/world/TowerScene"));
 import Confetti from "../../components/Confetti";
 import { maicaEmit } from "../../lib/maicaBus";
 import { playSound } from "../../lib/gameSound";
@@ -74,6 +77,7 @@ export default function TowerHome() {
   const mood: MaicaMood = allDone ? "celebrating" : !loading && !recent && (data?.xp ?? 0) > 0 ? "sleeping" : "happy";
   const level: Level = data?.level ?? "A1";
   const nextLevel = data?.ladder?.next ?? null;
+  const [webgl] = useState(canWebGL);
 
   return (
     <div className="mx-auto max-w-xl">
@@ -94,47 +98,56 @@ export default function TowerHome() {
         </div>
       )}
 
-      <header className="mb-5 flex items-start justify-between gap-3">
+      <header className="mb-1 flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="eyebrow mb-1">
-            {new Date().toLocaleDateString(dateLocale(profile?.learning_language), { weekday: "long", day: "numeric", month: "long" })}
+            {loading ? new Date().toLocaleDateString(dateLocale(profile?.learning_language), { weekday: "long", day: "numeric", month: "long" }) : t("v2.floorBuilt", { level, pct: data?.floorPercent ?? 0 })}
           </p>
           <h1 className="page-title">{t("v2.hello", { name: firstName })}</h1>
-          <div className="mt-3 flex flex-wrap gap-2">
-            <span className={`stat-chip ${streak > 0 ? "text-coral" : "text-paper-muted"}`}>
-              <Flame size={16} className={streak > 0 ? "flame-live text-gold" : ""} aria-hidden />
-              {t("v2.streak", { n: streak })}
-            </span>
-            <span className="stat-chip text-paper-muted">
-              <Star size={15} className="text-gold" aria-hidden />
-              {t("v2.xp", { n: (data?.xp ?? 0).toLocaleString(dateLocale(profile?.learning_language)) })}
-            </span>
-          </div>
         </div>
-        <Maica mood={mood} size="lg" facing="left" interactive listen className="-mr-2 shrink-0" label={t("maica.label")} />
+        <div className="mt-1 flex shrink-0 gap-1.5">
+          <span className={`stat-chip ${streak > 0 ? "text-coral" : "text-paper-muted"}`} aria-label={t("v2.streak", { n: streak })}>
+            <Flame size={16} className={streak > 0 ? "flame-live text-gold" : ""} aria-hidden />
+            {streak}
+          </span>
+          <span className="stat-chip text-paper-muted" aria-label={t("v2.xp", { n: data?.xp ?? 0 })}>
+            <Star size={15} className="text-gold" aria-hidden />
+            {(data?.xp ?? 0).toLocaleString(dateLocale(profile?.learning_language))}
+          </span>
+        </div>
       </header>
 
-      {/* ── La torre ── */}
-      <section aria-labelledby="floor-title" className="card mb-5 grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] items-center gap-4 p-5">
-        <Tower level={level} percent={data?.floorPercent ?? 0} />
-        <div className="min-w-0">
-          <p className="text-xs font-semibold text-paper-muted">{t("v2.yourFloor")}</p>
-          <h2 id="floor-title" className="font-display text-5xl font-extrabold leading-none text-coral">{level}</h2>
-          {loading ? (
-            <div className="skeleton mt-3 h-4 w-32" />
-          ) : nextLevel ? (
-            <>
-              <p className="mt-3 text-sm font-semibold">{t("v2.toNext", { pct: data?.floorPercent ?? 0, next: nextLevel })}</p>
-              <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-ink-600" aria-hidden>
-                <div className="h-full rounded-full bg-gold-soft transition-[width] duration-700 ease-out-expo" style={{ width: `${data?.floorPercent ?? 0}%` }} />
-              </div>
-              <p className="mt-2 text-xs text-paper-muted">{(data?.floorPercent ?? 0) === 0 ? t("v2.noEvidence") : t("v2.climbHint")}</p>
-            </>
-          ) : (
-            <p className="mt-3 text-sm text-paper-muted">{t("v2.topFloor")}</p>
-          )}
-          <Link to="/progress" className="mt-3 inline-block text-xs font-semibold text-coral hover:underline">{t("v2.howToClimb")}</Link>
-        </div>
+      {/* ── La torre en 3D ── */}
+      <section aria-labelledby="floor-title" className="world-sky relative -mx-4 mb-4 overflow-hidden sm:mx-0 sm:rounded-3xl">
+        <h2 id="floor-title" className="sr-only">{t("v2.yourFloor")}: {level}</h2>
+        {webgl ? (
+          <Suspense fallback={<div className="grid h-[380px] place-items-center"><Tower level={level} percent={data?.floorPercent ?? 0} className="w-40" /></div>}>
+            <TowerScene
+              level={level}
+              percent={data?.floorPercent ?? 0}
+              bricks={bricks.map((b) => ({ key: b.id, done: b.task.done }))}
+              mood={mood === "sleeping" ? "sleeping" : mood === "celebrating" ? "celebrating" : "happy"}
+              height={380}
+              label={t("v2.towerLabel", { level, pct: data?.floorPercent ?? 0 })}
+              onBrickTap={(i) => {
+                const b = bricks[i];
+                if (b && !b.task.done) navigate(b.task.to);
+              }}
+              onMaicaTap={() => maicaEmit("love")}
+            />
+          </Suspense>
+        ) : (
+          <div className="grid h-[320px] place-items-center"><Tower level={level} percent={data?.floorPercent ?? 0} className="w-44" /></div>
+        )}
+        <p className="pointer-events-none absolute left-4 top-4 max-w-[60%] rounded-2xl rounded-bl-md bg-ink-700 px-3.5 py-2.5 text-sm font-semibold shadow-lg">
+          {allDone ? t("v2.sayDone") : doneCount === 0 ? t("v2.sayStart") : t("v2.sayPartial", { done: doneCount, next: next?.task.title ?? "" })}
+        </p>
+        {webgl && <p className="pointer-events-none absolute bottom-3 right-4 text-xs font-semibold text-paper-muted">{t("v2.dragHint")}</p>}
+        {nextLevel && (
+          <Link to="/progress" className="absolute bottom-3 left-4 rounded-full bg-ink-700/90 px-3 py-1.5 text-xs font-bold text-coral shadow">
+            {t("v2.howToClimb")}
+          </Link>
+        )}
       </section>
 
       {/* ── Los tres ladrillos de hoy ── */}

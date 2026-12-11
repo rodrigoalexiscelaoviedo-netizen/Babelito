@@ -955,6 +955,12 @@ export const ca: Shape<typeof en> = {
     seePathBody: "Sales i estrelles a cada pis",
     quickGame: "Joc ràpid",
     quickGameBody: "Dos minuts de pràctica real",
+    sayStart: "Tres maons avui. Comencem?",
+    sayPartial: "{{done}} de 3 posats. Ara: {{next}}.",
+    sayDone: "Dia complet! La torre ha crescut una mica.",
+    towerLabel: "La teva torre: pis {{level}}, {{pct}}% construït. Arrossega cap als costats per girar-la.",
+    dragHint: "Arrossega per girar · toca un maó",
+    floorBuilt: "Pis {{level}} · {{pct}}% construït",
   },
   games: {
     eyebrow: "Juga",

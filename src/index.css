@@ -814,3 +814,18 @@ body {
 
 /* Versión nueva (la Torre): fondo liso, sin dibujos. */
 :root[data-ui="v2"] body { background-image: none; }
+
+/* Cielo detrás de las escenas 3D de la v2 (torre y habitaciones). */
+.world-sky {
+  background: linear-gradient(180deg, #c9d3ff 0%, #e4e8fb 70%, rgb(var(--ink-900)) 100%);
+}
+:root[data-theme="night"] .world-sky {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 18%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 32% 8%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 78% 14%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 90% 34%, #fff 60%, transparent),
+    radial-gradient(1px 1px at 56% 22%, #fff 60%, transparent),
+    radial-gradient(1.5px 1.5px at 22% 40%, #fff 60%, transparent),
+    linear-gradient(180deg, #0b0e2a 0%, #29306a 75%, rgb(var(--ink-900)) 100%);
+}
