@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { STEP_ORDER } from "../lib/situations";
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Loader2, Play, Square, Target, Volume2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { useVoicePrefs } from "../lib/useVoicePrefs";
@@ -54,6 +55,8 @@ function useSpeakPhrase() {
 
 export default function SituationDetail() {
   const { id } = useParams();
+  const [search] = useSearchParams();
+  const forced = (STEP_ORDER as readonly string[]).includes(search.get("step") ?? "") ? (search.get("step") as StepKey) : null;
   const { profile } = useAuth();
   const isCa = profile?.learning_language === "ca";
   const t = tFor(profile?.learning_language || "en");
@@ -61,7 +64,7 @@ export default function SituationDetail() {
 
   const [steps, setSteps] = useState<SituationSteps>({});
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<StepKey>("phrases");
+  const [tab, setTab] = useState<StepKey>(forced ?? "phrases");
   const [justCompleted, setJustCompleted] = useState(false);
 
   useEffect(() => {
@@ -71,13 +74,13 @@ export default function SituationDetail() {
       if (cancelled) return;
       const mine = all[pack.id]?.steps ?? {};
       setSteps(mine);
-      setTab(nextStep(mine) ?? "phrases");
+      setTab(forced ?? nextStep(mine) ?? "phrases");
       setLoaded(true);
     });
     return () => {
       cancelled = true;
     };
-  }, [profile, pack]);
+  }, [profile, pack, forced]);
 
   // Cortar el audio al salir de la pantalla.
   useEffect(() => () => stopSpeech(), []);
@@ -103,8 +106,8 @@ export default function SituationDetail() {
 
   return (
     <div className="animate-fade-up max-w-2xl mx-auto">
-      <Link to="/situations" className="mb-4 inline-flex items-center gap-1.5 text-xs text-paper-muted hover:text-paper transition">
-        <ArrowLeft size={14} /> {t("sitdetail.allSituations")}
+      <Link to={forced ? `/situations/${pack.id}` : "/situations"} className="mb-4 inline-flex items-center gap-1.5 text-xs text-paper-muted hover:text-paper transition">
+        <ArrowLeft size={14} /> {forced ? pack.title : t("sitdetail.allSituations")}
       </Link>
 
       <div className="mb-5 flex items-start gap-3">

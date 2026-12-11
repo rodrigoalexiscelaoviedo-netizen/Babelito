@@ -39,6 +39,7 @@ const ProgressLite = lazy(() => import("./pages/v2/ProgressLite"));
 const PathPage = lazy(() => import("./pages/v2/Path"));
 const Play = lazy(() => import("./pages/v2/Play"));
 const Library = lazy(() => import("./pages/v2/Library"));
+const Room = lazy(() => import("./pages/v2/Room"));
 const GAMES = {
   builder: lazy(() => import("./pages/v2/games/Builder")),
   speed: lazy(() => import("./pages/v2/games/Speed")),
@@ -49,6 +50,13 @@ const GAMES = {
 /** Situaciones: en la versión nueva, el camino de la torre por pisos. */
 function SituationsRoute() {
   return useUiVersion() === "v2" ? <PathPage /> : <Situations />;
+}
+
+/** Una situación: en la versión nueva, la habitación 3D; con ?step=, el paso. */
+function SituationDetailRoute() {
+  const v = useUiVersion();
+  const { search } = useLocation();
+  return v === "v2" && !search.includes("step=") ? <Room /> : <SituationDetail />;
 }
 
 /** Un juego por nombre; si no existe, vuelve a la lista. */
@@ -132,7 +140,7 @@ export default function App() {
         <Route path="/play" element={<Shell><Play /></Shell>} />
         <Route path="/play/:game" element={<Shell><GameRoute /></Shell>} />
         <Route path="/library" element={<Shell><Library /></Shell>} />
-        <Route path="/situations/:id" element={<Shell><SituationDetail /></Shell>} />
+        <Route path="/situations/:id" element={<Shell><SituationDetailRoute /></Shell>} />
         <Route path="/progress" element={<Shell><ProgressRoute /></Shell>} />
         <Route path="/profile" element={<Shell><Profile /></Shell>} />
         {/* Galería visual: solo en desarrollo, nunca en producción */}
