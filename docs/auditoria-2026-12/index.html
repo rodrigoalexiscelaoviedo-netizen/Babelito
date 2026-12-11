@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auditoría global de Babelito</title>
+<meta name="claude:search" content="Auditoría completa de una app de aprendizaje de inglés con IA: hallazgos visuales y de producto, rediseño del concepto como una torre que se construye, mejoras de cada función y ejercicios más lúdicos, y un plan por fases. Informe largo con una torre ilustrada como portada, en cobalto y dorado.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#F3F4FA,#0F1230);--card:light-dark(#fff,#181C45);--ink:light-dark(#171A3A,#EEF0FF);--mut:light-dark(#555a7d,#aab0d8);
+--co:light-dark(#3047E5,#7D8CFF);--gold:#FFC23D;--mint:light-dark(#0A8562,#3DDBA8);--rose:light-dark(#DE3462,#FF7A98);--line:light-dark(#dde0ef,#2a2f63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.08;margin:0 0 .5em;text-wrap:balance}
+h1{font-size:clamp(30px,6vw,50px);font-weight:800}
+h2{font-size:clamp(23px,4vw,32px);font-weight:800;margin-top:0}
+h3{font-size:17px;font-weight:600}
+p{margin:0 0 1em;text-wrap:pretty}
+a{color:var(--co)}
+.w{max-width:1100px;margin:0 auto;padding:0 18px}
+header{background:#3047E5;color:#fff;padding:36px 0 0}
+header .g{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:end}
+header p{font-size:18px;max-width:58ch;color:#e3e7ff}
+.kick{font-weight:700;color:var(--gold);margin-bottom:10px}
+.verd{background:var(--gold);color:#171A3A;border-radius:16px;padding:18px 20px;margin:22px 0 30px;font-size:17px}
+.verd b{font-family:Unbounded;font-size:15px;display:block;margin-bottom:4px}
+svg.tower{width:100%;height:auto;display:block}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px 18px;background:var(--card);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 14px;border-radius:99px;background:var(--bg)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5;justify-content:center}}
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section.alt{background:var(--card)}
+.lead{font-size:18px;color:var(--mut);max-width:70ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+section.alt .c{background:var(--bg)}
+.c p:last-child{margin:0}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;margin-bottom:8px}
+.t1{background:var(--rose);color:#fff}.t2{background:var(--gold);color:#171A3A}.t3{background:var(--line);color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:16px;padding:16px 0;border-top:1px solid var(--line)}
+.row h3{margin:0}
+.row ul{margin:0;padding-left:1.1em}.row li{margin-bottom:6px}
+@media(max-width:640px){header .g,.row{grid-template-columns:minmax(0,1fr)}header svg{max-width:260px;margin:0 auto}}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-top:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mut);border-top:0}
+.yes{color:var(--mint);font-weight:700}.no{color:var(--rose);font-weight:700}.mid{color:#b07800;font-weight:700}
+.ph{display:grid;gap:12px}
+.p{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:start}
+.p .n{width:56px;height:56px;border-radius:12px;background:var(--co);color:#fff;font:800 20px Unbounded;display:grid;place-items:center;box-shadow:4px 4px 0 var(--gold)}
+.p ul{margin:.3em 0 0;padding-left:1.1em}
+.ask{background:#171A3A;color:#EEF0FF;border-radius:18px;padding:24px}
+.ask ol{margin:0;padding-left:1.2em}.ask li{margin-bottom:10px}
+footer{padding:28px 0 50px;color:var(--mut);font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header>
+ <div class="w g">
+  <div>
+   <div class="kick">Auditoría global · 11 de diciembre de 2026</div>
+   <h1>Babelito tiene funciones de sobra. Le falta un camino.</h1>
+   <p>He revisado el código completo (30 pantallas, 6 funciones de servidor, 206 pruebas), la documentación de cierre y las capturas de la app funcionando en móvil. Este informe dice qué falla, por qué se nota que está «hecha con código» y cómo convertirla en un juego con un camino claro.</p>
+  </div>
+  <svg class="tower" viewBox="0 0 300 260" role="img" aria-label="Una torre de ladrillos: los pisos de abajo son la base actual, los de arriba las fases del plan">
+   <g font-family="Figtree" font-size="12" font-weight="700">
+    <rect x="40" y="215" width="220" height="38" rx="5" fill="#171A3A"/><text x="150" y="239" fill="#fff" text-anchor="middle">Base: SRS, coach, voz, Supabase</text>
+    <rect x="55" y="173" width="190" height="38" rx="5" fill="#fff"/><text x="150" y="197" fill="#3047E5" text-anchor="middle">1 · Pulido y fallos</text>
+    <rect x="70" y="131" width="160" height="38" rx="5" fill="#fff"/><text x="150" y="155" fill="#3047E5" text-anchor="middle">2 · La Torre (camino)</text>
+    <rect x="85" y="89" width="130" height="38" rx="5" fill="#fff" opacity=".75"/><text x="150" y="113" fill="#3047E5" text-anchor="middle">3 · Juegos</text>
+    <rect x="100" y="47" width="100" height="38" rx="5" fill="#fff" opacity=".5"/><text x="150" y="71" fill="#3047E5" text-anchor="middle">4 · Móvil</text>
+    <rect x="115" y="8" width="70" height="35" rx="5" fill="#FFC23D"/><text x="150" y="30" fill="#171A3A" text-anchor="middle">5 · Social</text>
+   </g>
+  </svg>
+ </div>
+ <div class="w"><div class="verd"><b>Veredicto</b>La base técnica es buena y está por encima de la mayoría de apps hechas con IA: hay repaso espaciado real, un coach que corrige con método, puntuación de pronunciación y llamada en vivo. El problema es de producto y de diseño: hay 30 herramientas sueltas sin un hilo, la pantalla de Inicio está vacía y todo se presenta en tarjetas iguales en listas largas. No hace falta reescribirla en otro framework: hay que darle un camino, un sistema de juego único y una capa de sensaciones (sonido, vibración, animación, personaje).</div></div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+ <a href="#hallazgos">Hallazgos</a><a href="#salto">El salto de calidad</a><a href="#concepto">Concepto: la Torre</a><a href="#funciones">Función por función</a><a href="#juegos">Ejercicios nuevos</a><a href="#brief">Sobre tu brief técnico</a><a href="#plan">Plan por fases</a><a href="#decidir">Qué decidir</a>
+</nav>
+
+<section id="hallazgos"><div class="w">
+ <h2>Hallazgos: lo que se ve hoy en el móvil</h2>
+ <p class="lead">Capturas sacadas a 390 px con una cuenta de prueba nueva (nivel B1, sin actividad), que es justo lo que ve alguien el primer día.</p>
+ <div class="grid">
+  <div class="c"><span class="tag t1">Grave</span><h3>Inicio puede quedar vacío y mostrar un error técnico</h3><p>Si falla la práctica del día, el usuario ve «Cannot set properties of null (setting 'chunk')» y debajo solo hay un «Nivel 1, 0 XP». En <code>dailyLesson.ts</code> el resultado del insert no se comprueba antes de usarlo. Nunca debe verse un mensaje de JavaScript: tiene que haber un plan B que no dependa de la base.</p></div>
+  <div class="c"><span class="tag t1">Grave</span><h3>Maica tapa contenido</h3><p>El gato flotante se pone encima de tarjetas («Fix my writing» en Speak, «Renting a home» en Situaciones) y del botón de la última tarjeta. Al hacer scroll tapa justo lo que vas a tocar.</p></div>
+  <div class="c"><span class="tag t1">Grave</span><h3>Dos niveles que se contradicen</h3><p>Arriba dice «B1» y al lado «Level 1 · Curious · 0 XP». Para el usuario son dos sistemas de nivel que no se entienden entre sí. Es lo primero que hay que unificar.</p></div>
+  <div class="c"><span class="tag t2">Importante</span><h3>Progreso abruma</h3><p>14 bloques en una sola pantalla de casi 5.000 px: seis anillos en 0, tres estados vacíos con el mismo gato, una gráfica vacía y una explicación del algoritmo al final. El primer día comunica «no hiciste nada».</p></div>
+  <div class="c"><span class="tag t2">Importante</span><h3>Listas largas de tarjetas idénticas</h3><p>Situaciones son 18 tarjetas iguales, una debajo de otra, con niveles mezclados (B1, A2, B2, A1) y sin recomendar por dónde empezar. Conversación repite el patrón con 6 escenas más. Es el sello más claro de «plantilla».</p></div>
+  <div class="c"><span class="tag t2">Importante</span><h3>Las cuatro puertas son iguales</h3><p>Speak, Learn, Remember y Me tienen la misma estructura: un bloque grande y una lista. Las puertas organizan herramientas, pero no dicen qué hacer hoy.</p></div>
+  <div class="c"><span class="tag t2">Importante</span><h3>No hay sonido ni vibración</h3><p>No hay ningún efecto de sonido ni respuesta háptica al acertar, fallar, ganar XP o completar algo. Es la mitad de la sensación de «juego» y hoy no existe.</p></div>
+  <div class="c"><span class="tag t3">Menor</span><h3>Fondo de garabatos</h3><p>El patrón de bocadillos, estrellas y aviones ensucia sin aportar. Compite con el contenido, sobre todo en el modo Día.</p></div>
+  <div class="c"><span class="tag t3">Menor</span><h3>Deuda conocida</h3><p>El esquema de producción no coincide con las migraciones, hay <code>select("*")</code> en varios sitios, el error «Algo salió mal» aparece tras cada despliegue, Live usa un modelo en vista previa y la voz real nunca se probó con micrófono (está en <code>10-pendientes.md</code>).</p></div>
+ </div>
+</div></section>
+
+<section id="salto" class="alt"><div class="w">
+ <h2>Por qué se nota «hecha con código» y cómo dar el salto</h2>
+ <p class="lead">Las apps que se sienten de estudio (Duolingo, Speak, Headspace, Finch) no tienen más pantallas. Tienen menos, y cada una está coreografiada. Estas son las diferencias concretas:</p>
+ <table class="stack">
+  <thead><tr><th>Señal de «app genérica»</th><th>Qué hacen las apps de estudio</th><th>Qué haría en Babelito</th></tr></thead>
+  <tbody>
+   <tr><td>Menús de herramientas</td><td>Un camino: abres y sabes qué toca</td><td>La Torre como pantalla principal; las herramientas quedan como «biblioteca»</td></tr>
+   <tr><td>Tarjetas iguales en lista</td><td>Cada tipo de contenido tiene su forma</td><td>Situaciones como pisos con escenas ilustradas; historias como libros; misiones como pergaminos</td></tr>
+   <tr><td>Silencio</td><td>Sonido diseñado para cada acción (acierto, fallo, combo, subir de nivel)</td><td>8 a 10 sonidos propios cortos y vibración en móvil</td></tr>
+   <tr><td>Mascota decorativa</td><td>Personaje que reacciona a lo que haces, animado con Rive o Lottie</td><td>Maica reacciona a aciertos, rachas y errores; deja de flotar encima del contenido</td></tr>
+   <tr><td>Aparece todo a la vez</td><td>Coreografía: lo importante entra primero y el premio llega con pausa y peso</td><td>Pantalla de recompensa con tiempos: XP que cuenta, ladrillo que cae, Maica que festeja</td></tr>
+   <tr><td>Estados vacíos repetidos</td><td>El primer día está diseñado: no hay ceros, hay un primer paso</td><td>Progreso oculto hasta tener datos; en su lugar, «tu primer ladrillo»</td></tr>
+   <tr><td>Texto que explica el algoritmo</td><td>Voz de marca, frases cortas, humor</td><td>Repasar los textos con una voz propia de Maica, en inglés sencillo</td></tr>
+   <tr><td>Íconos de librería en todo</td><td>Ilustración propia en los momentos clave</td><td>Ilustrar las 18 situaciones en un estilo único (Maica en cada escena)</td></tr>
+  </tbody>
+ </table>
+ <p style="margin-top:1em">La regla práctica es que cada pantalla tenga una sola cosa protagonista, una acción principal y un momento de recompensa. Lo demás va un nivel más abajo.</p>
+</div></section>
+
+<section id="concepto"><div class="w">
+ <h2>Concepto: la Torre de Babelito</h2>
+ <p class="lead">La identidad de la torre ya existe (ladrillos, la marca, la tarjeta del día). Propongo llevarla de decoración a mecánica: la torre es el mapa del juego.</p>
+ <div class="grid">
+  <div class="c"><h3>Pisos = niveles reales</h3><p>Cada piso es un nivel MCER (A1, A2, B1, B2, C1). Se acaba el doble nivel: el XP llena el piso y el piso es tu nivel de inglés. «Curious, nivel 1» desaparece.</p></div>
+  <div class="c"><h3>Salas = situaciones</h3><p>Cada piso tiene 4 o 5 salas (aeropuerto, entrevista, médico…) con un recorrido fijo: frases, escucha, juego y roleplay. Se juntan Situaciones, Roleplay y Conversación en un solo recorrido.</p></div>
+  <div class="c"><h3>Jefe de piso</h3><p>Para subir de piso hay una «llamada jefe»: un roleplay en Live con 3 objetivos que la IA evalúa. Así el nivel sube por evidencia hablada y no solo por un algoritmo invisible.</p></div>
+  <div class="c"><h3>3 ladrillos al día</h3><p>El día son 3 ladrillos de unos 5 minutos cada uno: repaso, sala del camino y una conversación corta. Completarlos mantiene la racha. Lo que ya hace la tarjeta del día, pero como centro de la app.</p></div>
+  <div class="c"><h3>Maica como compañera</h3><p>Maica vive en la torre: duerme si no vienes, celebra cada ladrillo y se disfraza por temporada (como el monstruo de Nekai). Da personalidad y contenido para redes.</p></div>
+  <div class="c"><h3>Biblioteca</h3><p>Historias, lectura, escucha, gramática, frases, palabras y foto pasan a una «biblioteca» para explorar libremente. Siguen ahí, pero ya no compiten con el camino.</p></div>
+ </div>
+ <p style="margin-top:1em">La navegación queda en 4 pestañas: <b>Torre</b> (camino y día), <b>Hablar</b> (coach, Live y llamada), <b>Biblioteca</b> y <b>Yo</b> (progreso, logros y ajustes).</p>
+</div></section>
+
+<section id="funciones" class="alt"><div class="w">
+ <h2>Función por función: qué mejorar</h2>
+ <p class="lead">Todas las funciones actuales, con lo que cambiaría para que enseñen más y entretengan más.</p>
+ <div class="row"><h3>Inicio</h3><ul><li>Torre animada con tu piso, los 3 ladrillos del día y un solo botón «Continuar».</li><li>Plan B sin red: si la IA o la base fallan, se ofrece un ejercicio local. Nunca un mensaje de error técnico.</li><li>Saludo de Maica según el contexto (racha en riesgo, vuelta tras días sin entrar, récord).</li></ul></div>
+ <div class="row"><h3>Coach (chat)</h3><ul><li>Correcciones como tarjeta deslizable: «lo que dijiste → más natural», con un botón para guardar en repaso.</li><li>Respuestas sugeridas cuando te trabas (como en Live).</li><li>Mini-retos dentro del chat: «usa “although” en tu próxima frase» con +XP si lo logras.</li></ul></div>
+ <div class="row"><h3>Live y llamada</h3><ul><li>Probar con voz real (sigue pendiente) y pasar a un modelo estable.</li><li>Objetivos visibles que se tachan en directo, con sonido.</li><li>Tras la llamada: un clip con tu mejor frase y otro con la frase a mejorar, para escucharte.</li></ul></div>
+ <div class="row"><h3>Situaciones</h3><ul><li>Una ilustración por situación y orden por tu nivel, con la sala recomendada arriba.</li><li>Recorrido con estrellas (1 a 3) según cómo te fue, para que den ganas de repetir.</li><li>Variante «modo difícil»: el personaje se pone difícil (cliente enfadado, entrevistador seco).</li></ul></div>
+ <div class="row"><h3>Pronunciación</h3><ul><li>Juego de pares mínimos con tiempo: escuchas «ship» o «sheep» y tocas rápido, con combo.</li><li>Karaoke de shadowing: el texto se ilumina al ritmo de la voz nativa y luego te puntúa palabra por palabra.</li><li>Mapa de tus sonidos difíciles, que mejora con la práctica.</li></ul></div>
+ <div class="row"><h3>Corregir texto</h3><ul><li>Plantillas reales: email a tu jefe, mensaje al casero, LinkedIn.</li><li>«Antes y después» resaltado, y cada cambio convertido en tarjeta de repaso con un toque.</li><li>Elegir el tono: formal, cercano o directo.</li></ul></div>
+ <div class="row"><h3>Historias y lectura</h3><ul><li>Historias de «elige tu camino»: decides qué hace el personaje y la historia cambia (generada por IA y guardada).</li><li>Audio con el texto sincronizado.</li><li>Cierre interactivo también en Historias, Palabras y Frases (pendiente en la documentación).</li></ul></div>
+ <div class="row"><h3>Escucha y dictado</h3><ul><li>Dictado en ráfagas de 20 segundos con la velocidad que sube si aciertas.</li><li>«¿Qué ha dicho?»: audio natural rápido y tres opciones.</li><li>Acentos distintos (británico, americano, australiano) como colección que se desbloquea.</li></ul></div>
+ <div class="row"><h3>Repaso</h3><ul><li>Ya es el mejor módulo (4 tipos según dominio). Le falta ritmo: sonido de acierto, combo visible y una pantalla final con tiempos.</li><li>Ronda relámpago opcional de 60 segundos con el mazo.</li></ul></div>
+ <div class="row"><h3>Palabras y frases</h3><ul><li>Las palabras como colección: cartas con rareza según lo difícil que te resultó aprenderlas.</li><li>Agrupar por situación de la vida, no solo por estado.</li></ul></div>
+ <div class="row"><h3>Gramática y errores</h3><ul><li>Juntarlos: «Tus 3 errores de esta semana» como misión con lección corta, ejercicio y reto en conversación.</li><li>Ejercicio «detective»: encuentra el error en una frase tuya real.</li></ul></div>
+ <div class="row"><h3>Progreso</h3><ul><li>Una sola pantalla corta: tu torre, piso actual, racha, «esta semana» y logros. El resto, detrás de «Ver detalle».</li><li>Sin anillos en cero: lo que no tiene datos no se muestra.</li><li>Logros con ilustración propia y más de 8: nuevos por situaciones, sonidos y jefes.</li></ul></div>
+ <div class="row"><h3>Test de nivel</h3><ul><li>Añadir comprensión de lectura y de escucha (pendiente en la documentación).</li><li>Presentarlo como «Maica te conoce» y no como un examen, con resultado ilustrado y compartible.</li></ul></div>
+</div></section>
+
+<section id="juegos"><div class="w">
+ <h2>Ejercicios nuevos más entretenidos</h2>
+ <p class="lead">Formatos cortos que encajan como ladrillos del día o como salas del camino. Todos usan contenido que la app ya tiene.</p>
+ <div class="grid">
+  <div class="c"><h3>Construye la frase</h3><p>Los ladrillos con palabras caen y los ordenas. Con la identidad de la torre, es el ejercicio de marca.</p></div>
+  <div class="c"><h3>60 segundos</h3><p>Ronda contrarreloj de repaso con combo y récord personal.</p></div>
+  <div class="c"><h3>Detective de errores</h3><p>Frases tuyas reales con un error escondido que tienes que encontrar.</p></div>
+  <div class="c"><h3>Pares mínimos</h3><p>Ship o sheep, live o leave: tocas lo que escuchas, cada vez más rápido.</p></div>
+  <div class="c"><h3>Karaoke</h3><p>Shadowing con el texto iluminado al ritmo de la voz y puntuación por palabra.</p></div>
+  <div class="c"><h3>Elige tu historia</h3><p>Lectura con decisiones; cada decisión exige entender el párrafo.</p></div>
+  <div class="c"><h3>Llamada sorpresa</h3><p>Maica «te llama» a una hora aleatoria para una charla de 2 minutos (con notificación).</p></div>
+  <div class="c"><h3>Desafío semanal</h3><p>Un tema por semana (por ejemplo «pedir aumento») con recompensa especial al completarlo.</p></div>
+ </div>
+</div></section>
+
+<section id="brief" class="alt"><div class="w">
+ <h2>Sobre tu brief técnico: qué tomar y qué no</h2>
+ <p class="lead">El brief está pensado para empezar un proyecto desde cero. Babelito ya existe y funciona, así que lo apliqué a lo que hay: lo que suma se toma y lo que obliga a reescribir sin beneficio, no.</p>
+ <table class="stack">
+  <thead><tr><th>Pieza</th><th>Veredicto</th><th>Por qué</th></tr></thead>
+  <tbody>
+   <tr><td>Next.js</td><td class="no">No migrar</td><td>Para empaquetar con Capacitor, Next.js tiene que exportarse como sitio estático, así que pierde lo que lo diferencia (el servidor). Babelito ya es React con Vite, que Capacitor empaqueta directamente. Migrar 30 pantallas serían semanas sin ninguna mejora visible.</td></tr>
+   <tr><td>Capacitor (iOS y Android)</td><td class="yes">Sí</td><td>Funciona sobre la app actual sin reescribir. Da tienda de apps, vibración y notificaciones nativas, sobre todo en iPhone, donde la PWA va limitada.</td></tr>
+   <tr><td>Haptics</td><td class="yes">Sí</td><td><code>@capacitor/haptics</code> en el móvil y <code>navigator.vibrate</code> en Android web, detrás de un único hook.</td></tr>
+   <tr><td>Howler.js</td><td class="yes">Sí</td><td>Pesa poco y resuelve el audio en iPhone, que no deja sonar nada hasta el primer toque. Sirve para los efectos de sonido.</td></tr>
+   <tr><td>Vidstack (vídeo)</td><td class="mid">Más adelante</td><td>Hoy no hay vídeos. Se añade cuando existan lecciones en vídeo; meterlo antes es peso sin uso.</td></tr>
+   <tr><td>shadcn/ui</td><td class="mid">Solo en piezas nuevas</td><td>Útil para diálogos, hojas y menús accesibles. Pero usado tal cual es justo lo que da el aspecto genérico: hay que tematizarlo con la marca.</td></tr>
+   <tr><td>Supabase</td><td class="yes">Ya está</td><td>Se amplía con tablas de misiones, logros y torre (ver plan). Antes hay que reconciliar el esquema de producción con las migraciones.</td></tr>
+   <tr><td>Vercel AI SDK</td><td class="mid">Opcional</td><td>Lo bueno de esta pieza (respuestas en streaming y tarjetas dentro del chat) se puede hacer con el proxy actual de Gemini. Lo valoraría solo si se cambia de proveedor de IA.</td></tr>
+   <tr><td>MCP (memory, sequential-thinking, supabase)</td><td class="mid">Para desarrollar, no para la app</td><td>Los servidores MCP conectan herramientas a un agente como yo; no corren dentro de la app de cada usuario. El <code>supabase-mcp</code> sí me sirve para reconciliar el esquema. La «memoria del alumno» ya existe a medias (memoria de Live y Mis errores) y conviene guardarla como una tabla en Supabase, no como un servidor MCP.</td></tr>
+   <tr><td>Energía y vidas</td><td class="no">No</td><td>Castiga practicar, que es justo lo que queremos fomentar, y es la mecánica más criticada de Duolingo. En su lugar: combos, estrellas y la protección de racha que ya existe.</td></tr>
+   <tr><td>Árbol de habilidades</td><td class="yes">Sí, como la Torre</td><td>Es el mismo concepto con la identidad propia de Babelito.</td></tr>
+  </tbody>
+ </table>
+</div></section>
+
+<section id="plan"><div class="w">
+ <h2>Plan por fases</h2>
+ <p class="lead">Cada fase se puede publicar por separado y deja la app mejor que antes. Las estimaciones son orientativas, en sesiones de trabajo conmigo.</p>
+ <div class="ph">
+  <div class="p"><div class="n">1</div><div><h3>Pulido y fallos (2–3 sesiones)</h3><ul><li>Inicio con plan B, sin errores técnicos visibles. Maica sin tapar contenido.</li><li>Un único nivel visible (MCER) y Progreso reducido a lo esencial.</li><li>Quitar el fondo de garabatos. Recarga automática tras cada despliegue.</li><li>Capa de sensaciones: hook <code>useGameFeedback</code> (sonido y vibración) y pantalla de recompensa coreografiada.</li></ul></div></div>
+  <div class="p"><div class="n">2</div><div><h3>La Torre (4–6 sesiones)</h3><ul><li>Tablas <code>tower_floors</code>, <code>quests</code> y <code>achievements</code>, con políticas RLS y sus tipos en <code>types.ts</code>.</li><li>Pantalla Torre: pisos, salas, 3 ladrillos al día y llamada jefe.</li><li>Navegación de 4 pestañas y Biblioteca.</li><li>Ilustraciones de las situaciones y de Maica animada (requiere encargar o generar el arte).</li></ul></div></div>
+  <div class="p"><div class="n">3</div><div><h3>Juegos (3–4 sesiones)</h3><ul><li>Construye la frase, 60 segundos, Detective y Pares mínimos.</li><li>Estrellas por sala y desafío semanal.</li></ul></div></div>
+  <div class="p"><div class="n">4</div><div><h3>Móvil nativo (2 sesiones más las cuentas de tienda)</h3><ul><li>Capacitor con iOS y Android, haptics y notificaciones nativas.</li><li>Requiere tu PC con Android Studio, un Mac para iOS y las cuentas de desarrollador (Google 25 USD una vez; Apple 99 USD al año).</li></ul></div></div>
+  <div class="p"><div class="n">5</div><div><h3>Social y lanzamiento</h3><ul><li>Resultado compartible, ligas entre amigos y Maica de temporada.</li><li>Aquí entra el método de Nekai: lista de espera, «comenta X» y reels.</li></ul></div></div>
+ </div>
+</div></section>
+
+<section id="decidir" class="alt"><div class="w">
+ <div class="ask">
+  <h2>Qué tenéis que decidir antes de empezar</h2>
+  <ol>
+   <li><b>¿Aprobáis el concepto de la Torre</b> como pantalla principal, con las herramientas pasando a Biblioteca?</li>
+   <li><b>¿Os parece bien no migrar a Next.js</b> y añadir Capacitor sobre la app actual?</li>
+   <li><b>Arte:</b> ¿encargamos las ilustraciones y la animación de Maica a una persona, o las genero yo con IA y las retocamos?</li>
+   <li><b>¿Empiezo ya con la fase 1</b>, que no depende de nada de lo anterior?</li>
+  </ol>
+ </div>
+</div></section>
+
+<footer><div class="w">Basado en el repositorio de Babelito a fecha del commit 8f66251 (6 de diciembre de 2026), su documentación en <code>docs/CIERRE</code> y capturas con datos simulados. Las referencias a otras apps salen de su comunicación pública; no se probaron.</div></footer>
+</body>
+</html>
