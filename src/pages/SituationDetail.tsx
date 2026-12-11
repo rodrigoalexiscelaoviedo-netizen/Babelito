@@ -26,6 +26,10 @@ import {
   type StepKey,
 } from "../lib/situations";
 import { tFor } from "../i18n";
+import { useUiVersion } from "../lib/uiVersion";
+import { playSound } from "../lib/gameSound";
+import BossCall from "../components/v2/BossCall";
+import JuiceZone from "../components/v2/games/JuiceZone";
 
 type T = ReturnType<typeof tFor>;
 
@@ -58,6 +62,9 @@ export default function SituationDetail() {
   const [search] = useSearchParams();
   const forced = (STEP_ORDER as readonly string[]).includes(search.get("step") ?? "") ? (search.get("step") as StepKey) : null;
   const { profile } = useAuth();
+  const navigate = useNavigate();
+  // Versión nueva entrando desde la sala: un solo paso, sin pestañas.
+  const focus = useUiVersion() === "v2" && forced !== null;
   const isCa = profile?.learning_language === "ca";
   const t = tFor(profile?.learning_language || "en");
   const pack = isCa ? SITUATIONS_CA.find((s) => s.id === id) : getSituation(id);
@@ -106,20 +113,33 @@ export default function SituationDetail() {
 
   return (
     <div className="animate-fade-up max-w-2xl mx-auto">
-      <Link to={forced ? `/situations/${pack.id}` : "/situations"} className="mb-4 inline-flex items-center gap-1.5 text-xs text-paper-muted hover:text-paper transition">
-        <ArrowLeft size={14} /> {forced ? pack.title : t("sitdetail.allSituations")}
-      </Link>
-
-      <div className="mb-5 flex items-start gap-3">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-coral/15 text-coral">
-          <Icon size={24} />
-        </span>
-        <div className="min-w-0">
-          <p className="eyebrow">{t("sitdetail.eyebrow", { l: pack.level })}</p>
-          <h1 className="page-title">{pack.title}</h1>
-          <p className="text-sm text-paper-muted">{pack.blurb}</p>
+      {focus ? (
+        <div className="mb-5">
+          <Link to={`/situations/${pack.id}`} className="mb-3 inline-flex items-center gap-1.5 text-xs text-paper-muted transition hover:text-paper">
+            <ArrowLeft size={14} /> {pack.title}
+          </Link>
+          <p className="eyebrow">{t("v2.stepOf", { i: STEP_ORDER.indexOf(tab) + 1 })}</p>
+          <h1 className="page-title">{t(STEP_KEY[tab])}</h1>
         </div>
-      </div>
+      ) : (
+        <>
+        <Link to={forced ? `/situations/${pack.id}` : "/situations"} className="mb-4 inline-flex items-center gap-1.5 text-xs text-paper-muted hover:text-paper transition">
+          <ArrowLeft size={14} /> {forced ? pack.title : t("sitdetail.allSituations")}
+        </Link>
+
+        <div className="mb-5 flex items-start gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-coral/15 text-coral">
+            <Icon size={24} />
+          </span>
+          <div className="min-w-0">
+            <p className="eyebrow">{t("sitdetail.eyebrow", { l: pack.level })}</p>
+            <h1 className="page-title">{pack.title}</h1>
+            <p className="text-sm text-paper-muted">{pack.blurb}</p>
+          </div>
+        </div>
+
+        </>
+      )}
 
       {justCompleted && (
         <div className="card mb-5 border-mint/40 p-4 text-center">
@@ -129,6 +149,7 @@ export default function SituationDetail() {
       )}
 
       {/* Pasos */}
+      {!focus && (<>
       <div className="mb-5 grid grid-cols-4 gap-2" role="tablist" aria-label={t("sitdetail.stepsLabel")}>
         {(Object.keys(STEP_KEY) as StepKey[]).map((k, i) => {
           const ok = stepDone(steps, k);
@@ -151,6 +172,7 @@ export default function SituationDetail() {
         })}
       </div>
       <p className="mb-4 text-[11px] text-paper-faint">{t("sitdetail.stepsDone", { n: done })}</p>
+      </>)}
 
       {!loaded ? (
         <div className="flex justify-center py-10 text-paper-muted">
@@ -161,13 +183,20 @@ export default function SituationDetail() {
       ) : tab === "dialogue" ? (
         <DialogueStep pack={pack} t={t} done={stepDone(steps, "dialogue")} onDone={() => record({ dialogue: true })} />
       ) : tab === "quiz" ? (
-        <QuizStep pack={pack} t={t} best={steps.quiz} onScore={(pct) => record({ quiz: pct })} />
+        <QuizStep pack={pack} t={t} best={steps.quiz} juicy={focus} onScore={(pct) => record({ quiz: pct })} />
+      ) : focus ? (
+        <BossCall pack={pack} done={stepDone(steps, "roleplay")} />
       ) : (
         <SpeakStep pack={pack} t={t} done={stepDone(steps, "roleplay")} />
       )}
 
       {/* Paso hecho: el siguiente queda a un toque, sin volver a subir a las pestañas. */}
-      {loaded && stepDone(steps, tab) && tab !== "roleplay" && (() => {
+      {focus && loaded && stepDone(steps, tab) && tab !== "roleplay" && (
+        <button type="button" onClick={() => navigate(`/situations/${pack.id}`)} className="btn-coral mt-6 w-full py-3.5 text-base">
+          {t("v2.stepBack")}
+        </button>
+      )}
+      {!focus && loaded && stepDone(steps, tab) && tab !== "roleplay" && (() => {
         const order = Object.keys(STEP_KEY) as StepKey[];
         const next = order[order.indexOf(tab) + 1];
         return (
@@ -372,7 +401,9 @@ function DialogueStep({ pack, t, done, onDone }: { pack: Situation; t: T; done: 
 
 // ── Paso 3: quiz ─────────────────────────────────────────────────────────────────
 
-function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: number | undefined; onScore: (pct: number) => void }) {
+function QuizStep({ pack, t, best, juicy = false, onScore }: { pack: Situation; t: T; best: number | undefined; juicy?: boolean; onScore: (pct: number) => void }) {
+  const [results, setResults] = useState<boolean[]>([]);
+  const [combo, setCombo] = useState(0);
   const [round, setRound] = useState(0);
   const quiz = useMemo(() => buildQuiz(pack.quiz), [pack, round]); // eslint-disable-line react-hooks/exhaustive-deps
   const [i, setI] = useState(0);
@@ -385,7 +416,13 @@ function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: num
   function choose(idx: number) {
     if (picked !== null) return;
     setPicked(idx);
-    if (idx === item.correctIndex) setCorrect((c) => c + 1);
+    const ok = idx === item.correctIndex;
+    if (ok) setCorrect((c) => c + 1);
+    if (juicy) {
+      setResults((r) => [...r, ok]);
+      setCombo((c) => (ok ? c + 1 : 0));
+      playSound(ok ? "correct" : "wrong");
+    }
   }
 
   function next() {
@@ -395,6 +432,7 @@ function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: num
       return;
     }
     setFinished(true);
+    if (juicy && quizPercent(correct, quiz.length) >= QUIZ_PASS_PERCENT) playSound("celebrate");
     onScore(quizPercent(correct, quiz.length));
   }
 
@@ -404,6 +442,8 @@ function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: num
     setPicked(null);
     setCorrect(0);
     setFinished(false);
+    setResults([]);
+    setCombo(0);
   }
 
   if (finished) {
@@ -422,7 +462,7 @@ function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: num
   }
 
   return (
-    <div className="space-y-4">
+    <JuiceZone results={results} combo={combo} className="space-y-4">
       <div className="flex items-center justify-between text-xs text-paper-muted">
         <span>{t("sitdetail.questionOf", { i: i + 1, n: quiz.length })}</span>
         {best !== undefined && <span>{t("sitdetail.best", { n: best })}</span>}
@@ -458,7 +498,7 @@ function QuizStep({ pack, t, best, onScore }: { pack: Situation; t: T; best: num
           </button>
         </div>
       )}
-    </div>
+    </JuiceZone>
   );
 }
 

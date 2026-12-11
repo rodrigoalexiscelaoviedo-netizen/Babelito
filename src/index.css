@@ -860,3 +860,11 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .juice-shake, .juice-bit, .juice-float { animation: none; display: none; }
 }
+
+/* ── Llamada del jefe (v2) ──────────────────────────────────────────────────── */
+.boss-call { background: radial-gradient(120% 80% at 50% 0%, rgb(var(--gold-soft) / 0.18), transparent 60%), rgb(var(--ink-700)); box-shadow: inset 0 0 0 1px rgb(var(--ink-600)); }
+.call-ring { animation: call-ring 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite; }
+@keyframes call-ring { from { transform: scale(1); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
+.call-accept { animation: call-accept 1.2s ease-in-out infinite; }
+@keyframes call-accept { 0%, 100% { transform: translateY(0) rotate(0); } 10% { transform: translateY(-3px) rotate(-12deg); } 20% { transform: translateY(-3px) rotate(12deg); } 30% { transform: translateY(0) rotate(0); } }
+@media (prefers-reduced-motion: reduce) { .call-ring, .call-accept { animation: none; } }

@@ -69,6 +69,8 @@ interface Props {
   onSelect: (k: StepKey) => void;
   /** Se dispara cuando se completa el último paso (para la explosión). */
   celebrate?: boolean;
+  /** Cambia cuando se completó un paso nuevo: chispas y salto de Maica. */
+  cheer?: number;
   height?: number;
   label: string;
 }
@@ -243,13 +245,23 @@ function Shell({ p, accent }: { p: WorldPalette; accent: string }) {
   );
 }
 
-export default function RoomScene({ situationId, states, selected, onSelect, celebrate = false, height = 360, label }: Props) {
+export default function RoomScene({ situationId, states, selected, onSelect, celebrate = false, cheer = 0, height = 360, label }: Props) {
   const theme = useWorldTheme();
   const p = PALETTES[theme];
   const kit = KITS[situationId] ?? FALLBACK;
   const accent = p[kit.accent];
   const [hop, setHop] = useState(0);
   const [burst, setBurst] = useState(celebrate);
+  useEffect(() => {
+    if (!cheer) return;
+    const id = window.setTimeout(() => {
+      setBurst(true);
+      setHop((h) => h + 1);
+      playSound("brick");
+      haptic([18, 40, 18]);
+    }, 450);
+    return () => window.clearTimeout(id);
+  }, [cheer]);
   const Quiz = PROPS[kit.quiz];
   const Dialogue = PROPS[kit.dialogue];
   const order: StepKey[] = ["phrases", "dialogue", "quiz", "roleplay"];

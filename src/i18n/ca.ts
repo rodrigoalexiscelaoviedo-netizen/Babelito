@@ -967,6 +967,16 @@ export const ca: Shape<typeof en> = {
     towerLabel: "La teva torre: pis {{level}}, {{pct}}% construït. Arrossega cap als costats per girar-la.",
     dragHint: "Arrossega per girar · toca un maó",
     floorBuilt: "Pis {{level}} · {{pct}}% construït",
+    call: {
+      incoming: "Trucada entrant",
+      again: "Torna a trucar",
+      prep: "Abans de respondre, tingues a mà:",
+      accept: "Respon",
+      decline: "Ara no",
+      note: "Parlaràs en veu alta amb un coach d'IA en aquest paper. Amb uns quants torns n'hi ha prou per completar la sala.",
+    },
+    stepBack: "Torna a la sala",
+    stepOf: "Pas {{i}} de 4",
     room: {
       eyebrow: "Pis {{l}} · Sala",
       progress: "{{n}} de 4",

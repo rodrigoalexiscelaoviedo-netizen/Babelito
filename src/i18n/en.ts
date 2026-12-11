@@ -962,6 +962,16 @@ export const en = {
     towerLabel: "Your tower: floor {{level}}, {{pct}}% built. Drag sideways to turn it.",
     dragHint: "Drag to turn · tap a brick",
     floorBuilt: "Floor {{level}} · {{pct}}% built",
+    call: {
+      incoming: "Incoming call",
+      again: "Calling again",
+      prep: "Before you answer, have these ready:",
+      accept: "Answer",
+      decline: "Not now",
+      note: "You'll talk out loud with an AI coach in this role. A few exchanges are enough to complete the room.",
+    },
+    stepBack: "Back to the room",
+    stepOf: "Step {{i}} of 4",
     room: {
       eyebrow: "Floor {{l}} · Room",
       progress: "{{n}} of 4",

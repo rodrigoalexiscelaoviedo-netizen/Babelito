@@ -3,7 +3,7 @@
  * latencia. Cortos y suaves, para acompañar una acción y no para llamar la atención.
  * Se pueden apagar (se recuerda en el dispositivo).
  */
-export type GameSound = "correct" | "wrong" | "brick" | "celebrate" | "tap";
+export type GameSound = "correct" | "wrong" | "brick" | "celebrate" | "tap" | "ring";
 
 const MUTE_KEY = "babelito:sound";
 let ctx: AudioContext | null = null;
@@ -73,6 +73,9 @@ export function playSound(sound: GameSound) {
         break;
       case "tap":
         note(a, 1200, t, 0.04, { type: "sine", gain: 0.05 });
+        break;
+      case "ring": // timbre de teléfono: dos trinos cortos
+        for (let k = 0; k < 2; k++) for (let j = 0; j < 6; j++) note(a, j % 2 ? 1180 : 940, t + k * 0.5 + j * 0.055, 0.05, { type: "triangle", gain: 0.07 });
         break;
     }
   } catch {

@@ -31,6 +31,7 @@ export default function Room() {
   const [loaded, setLoaded] = useState(false);
   const [selected, setSelected] = useState<StepKey>("phrases");
   const [webgl] = useState(canWebGL);
+  const [cheer, setCheer] = useState(0);
 
   useEffect(() => {
     if (!profile || !pack) return;
@@ -41,6 +42,16 @@ export default function Room() {
         const mine = all[pack.id]?.steps ?? {};
         setSteps(mine);
         setSelected(nextStep(mine) ?? "phrases");
+        // ¿Volvés con un paso nuevo hecho? Se festeja una vez.
+        const key = `babelito:v2:room:${pack.id}`;
+        const now = stepsCount(mine);
+        try {
+          const before = Number(window.sessionStorage.getItem(key) ?? now);
+          if (now > before) setCheer((c) => c + 1);
+          window.sessionStorage.setItem(key, String(now));
+        } catch {
+          /* sin almacenamiento */
+        }
       })
       .catch(() => null)
       .finally(() => alive && setLoaded(true));
@@ -100,7 +111,7 @@ export default function Room() {
       <section className="world-sky relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-3xl">
         {webgl ? (
           <Suspense fallback={<div style={{ height: 340 }} />}>
-            <RoomScene situationId={pack.id} states={states} selected={selected} onSelect={setSelected} celebrate={done === 4} height={340} label={t("v2.room.label", { s: pack.title })} />
+            <RoomScene situationId={pack.id} states={states} selected={selected} onSelect={setSelected} celebrate={done === 4} cheer={cheer} height={340} label={t("v2.room.label", { s: pack.title })} />
           </Suspense>
         ) : (
           <div className="grid h-40 place-items-center">
