@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Babelito, investigación del salto</title>
+<meta name="claude:search" content="Documento de investigación y decisiones para rediseñar Babelito, una app para aprender inglés, como un juego. Compara mecánicas de apps educativas de varias materias, explica el game feel con una demo que se puede tocar, recorre cada módulo de hoy a mañana y propone tres direcciones de arte. Ilustración isométrica de una torre azul de bloques.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f4fa,#0f1230);--card:light-dark(#fff,#1d2250);--line:light-dark(#dde0ef,#29306a);
+--ink:light-dark(#171a3a,#eef0ff);--mut:light-dark(#545980,#a4aad6);
+--co:light-dark(#3047e5,#7d8cff);--cod:light-dark(#1e2ca0,#5464e8);--gold:light-dark(#ffc23d,#ffd166);
+--mint:light-dark(#0a8562,#3ddba8);--rose:light-dark(#de3462,#ff7a98);--sky:light-dark(#dfe5ff,#1a1f4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,system-ui,sans-serif;line-height:1.1;margin:0 0 .5em;font-weight:700}
+h1{font-size:clamp(30px,5vw,50px)}h2{font-size:clamp(22px,3.2vw,32px)}h3{font-size:18px;font-weight:500}
+p{margin:0 0 1em;max-width:70ch}
+a{color:var(--co)}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:var(--co);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero p{font-size:18px}
+.hero .lead{opacity:.92}
+.ask{background:rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;margin-top:20px}
+.ask b{display:block;margin-bottom:4px}
+.ask ol{margin:0;padding-left:20px}
+#tower{width:100%;height:auto;display:block}
+.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.scroll a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px;padding:8px 12px;border-radius:999px;background:var(--bg)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+.card p{margin:0 0 .6em;font-size:15.5px}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px}
+.take{border-top:2px dashed var(--line);padding-top:10px;margin-top:10px;font-size:15.5px}
+.take b{color:var(--co)}
+.sym{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:16px}
+.sym div{background:var(--card);border-left:5px solid var(--rose);border-radius:12px;padding:14px 16px;font-size:15.5px}
+.sym b{display:block}
+.alt{background:var(--sky)}
+.demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-top:16px}
+.pad{background:var(--card);border-radius:18px;padding:24px;text-align:center;position:relative;overflow:hidden;border:1px solid var(--line)}
+.pad .word{font-family:Unbounded,sans-serif;font-size:22px;margin:12px 0 18px}
+.opt{font:600 17px Figtree,sans-serif;min-height:48px;padding:10px 22px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt:focus-visible{outline:3px solid var(--co);outline-offset:3px}
+.opt.ok{background:var(--mint);border-color:var(--mint);color:#fff}
+.juicy .opt{box-shadow:0 5px 0 var(--line);transition:transform .08s}
+.juicy .opt:active{transform:translateY(4px);box-shadow:0 1px 0 var(--line)}
+.juicy .opt.ok{box-shadow:0 5px 0 color-mix(in srgb,var(--mint) 60%,#000)}
+.pop{animation:pop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(1)}25%{transform:scale(.86,1.12)}55%{transform:scale(1.12,.9)}100%{transform:scale(1)}}
+.shake{animation:shk .18s linear}
+@keyframes shk{25%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}75%{transform:translate(2px,1px)}}
+.p{position:absolute;width:10px;height:10px;border-radius:3px;pointer-events:none;animation:fly .7s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
+.xp{position:absolute;left:50%;top:38%;font:700 20px Unbounded,sans-serif;color:var(--gold);pointer-events:none;animation:up .9s ease-out forwards;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+@keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-50px);opacity:0}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:20px}
+.rules div{font-size:15px}
+.rules b{display:block;font-family:Unbounded,sans-serif;font-weight:500;font-size:15px;margin-bottom:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button{font:600 15px Figtree,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.tabs button:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
+.mod .now{background:var(--card);border-radius:18px;padding:18px;border:1px dashed var(--line);color:var(--mut)}
+.mod .next{background:var(--card);border-radius:18px;padding:18px;border:2px solid var(--co)}
+.mod h3{margin-bottom:8px}
+.mod .learn{margin-top:10px;font-weight:600;color:var(--mint)}
+.ex{counter-reset:e}
+.ex .card{position:relative;padding-top:16px}
+.ex .sk{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px;background:var(--sky);color:var(--co);margin-bottom:6px}
+.styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.styles .card svg{width:100%;height:auto;display:block;border-radius:12px;margin-bottom:12px}
+.rec{outline:3px solid var(--gold);outline-offset:-3px}
+.steps{display:grid;gap:10px;margin-top:12px}
+.step{display:grid;grid-template-columns:52px minmax(0,1fr);gap:14px;align-items:start;background:var(--card);border-radius:16px;padding:14px 16px;border:1px solid var(--line)}
+.step i{font-style:normal;font:700 18px Unbounded,sans-serif;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--bg);color:var(--co)}
+.step.on i{background:var(--co);color:#fff}
+.step p{margin:0;font-size:15.5px}
+.tech{width:100%;border-collapse:collapse;font-size:15px}
+.tech th,.tech td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tech th{font-size:14px;color:var(--mut)}
+.src{columns:2 300px;font-size:14px;color:var(--mut)}
+.src li{margin-bottom:4px;break-inside:avoid}
+footer{font-size:14px;color:var(--mut)}
+@media(max-width:760px){.hero .wrap,.mod{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600;color:var(--mut)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+ <div class="wrap">
+  <div>
+   <h1>La v2 cambió la piel. El salto es cambiar el juego.</h1>
+   <p class="lead">Tenías razón: lo que hice en las fases 1 a 3 reordena tarjetas, textos y colores. No hay un mundo que recorrer, Maica no reacciona y los juegos siguen siendo un cuestionario. Para el salto hacen falta tres cosas que hoy no existen: una <b>torre en 3D</b> que se toca, una <b>Maica viva</b> que escucha, habla y reacciona, y <b>ejercicios que se manipulan</b> en vez de elegirse.</p>
+   <p class="lead">He estudiado 12 apps de idiomas, matemáticas, música, bienestar y entrenamiento mental. Este documento recoge qué hace cada una, qué adaptamos al inglés y cómo queda cada módulo.</p>
+   <div class="ask"><b>Lo que necesito que decidas</b>
+    <ol><li>Una de las tres direcciones de arte (sección 6).</li><li>Cómo hacemos a Maica: yo en Rive, un animador o un modelo 3D generado.</li><li>Qué app es «Dunity»: no la encuentro. ¿Me pasas el nombre exacto o una captura?</li></ol>
+   </div>
+  </div>
+  <svg id="tower" viewBox="0 0 420 440" role="img" aria-label="Ilustración de la torre de Babelito como diorama isométrico: plantas de bloques azules, la planta actual en dorado con ladrillos encajando y una bandera en lo alto"></svg>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Secciones">
+ <a href="#diag">Diagnóstico</a><a href="#apps">Qué hacen otras apps</a><a href="#juice">Game feel</a><a href="#mods">Módulo a módulo</a><a href="#ex">Ejercicios nuevos</a><a href="#arte">Dirección de arte</a><a href="#tec">Tecnología</a><a href="#plan">Plan</a><a href="#src">Fuentes</a>
+</nav>
+
+<section class="band" id="diag">
+ <div class="wrap">
+  <h2>Por qué la v2 todavía parece hecha por una IA</h2>
+  <p>He repasado las capturas de la v2 con la misma vara que se usa para juzgar un juego. Fallan las mismas seis cosas en todas las pantallas.</p>
+  <div class="sym" id="sym"></div>
+ </div>
+</section>
+
+<section class="band alt" id="apps">
+ <div class="wrap">
+  <h2>Qué hacen las mejores apps educativas, de cualquier materia</h2>
+  <p>No solo Duolingo. La idea es copiar mecánicas que ya funcionan en otras materias, no código ni dibujos, y llevarlas al inglés. Debajo de cada app está lo que nos llevamos.</p>
+  <div class="grid" id="apps-grid"></div>
+ </div>
+</section>
+
+<section class="band" id="juice">
+ <div class="wrap">
+  <h2>El game feel es la diferencia que notas sin saber explicarla</h2>
+  <p>En diseño de juegos se habla de <i>juice</i>: dar a cada acción una respuesta mayor de la estrictamente necesaria para que se sienta importante. Toca la respuesta correcta en las dos tarjetas: es el mismo ejercicio, cambia solo la respuesta.</p>
+  <div class="demo">
+   <div class="pad" id="padA"><span class="tag">Como la v2 hoy</span><div class="word">«I ___ here since 2020»</div><button class="opt" id="optA">have been</button></div>
+   <div class="pad juicy" id="padB"><span class="tag">Con game feel</span><div class="word">«I ___ here since 2020»</div><button class="opt" id="optB">have been</button></div>
+  </div>
+  <div class="rules">
+   <div><b>Proporcional</b>Un acierto suelta poco; una racha de 5, más; terminar la planta, la celebración grande. Si todo celebra, nada celebra.</div>
+   <div><b>Elástico</b>Los objetos se aplastan y se estiran al tocarlos (<i>squash and stretch</i>), como en la animación clásica.</div>
+   <div><b>Sacudida breve</b>De 0,1 a 0,3 segundos y solo en impactos grandes, como el ladrillo que encaja o el jefe derrotado.</div>
+   <div><b>Sin tapar lo que se aprende</b>La investigación avisa de que el exceso de efectos impide entender el sistema. La frase correcta siempre queda legible.</div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="mods">
+ <div class="wrap">
+  <h2>Módulo a módulo: de hoy a la propuesta</h2>
+  <p>Elige un módulo. A la izquierda, cómo está; a la derecha, cómo queda y qué app nos inspira.</p>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div class="mod" id="mod" role="tabpanel"></div>
+ </div>
+</section>
+
+<section class="band" id="ex">
+ <div class="wrap">
+  <h2>Doce tipos de ejercicio nuevos</h2>
+  <p>Hoy casi todo es elegir una opción. La investigación del ICAP que usa Khan Academy indica que se aprende más construyendo respuestas que eligiéndolas, así que la mayoría de estos ejercicios piden mover, decir o escribir.</p>
+  <div class="grid ex" id="ex-grid"></div>
+ </div>
+</section>
+
+<section class="band alt" id="arte">
+ <div class="wrap">
+  <h2>Tres direcciones de arte para elegir</h2>
+  <p>Estos son bocetos rápidos para ver la idea. El siguiente paso es un lienzo con Inicio y la habitación Aeropuerto dibujados en cada estilo a tamaño móvil. Recomiendo la A.</p>
+  <div class="styles">
+   <div class="card rec">
+    <svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#dfe5ff"/><circle cx="250" cy="34" r="18" fill="#ffc23d"/><g id="isoA"></g></svg>
+    <span class="tag">Recomendada</span><h3>A · Diorama isométrico</h3>
+    <p>La torre como una maqueta de bloques geométricos, luz cálida desde un lado y sombras planas. Es lo que hizo Monument Valley: sus niveles eran cubos encajados.</p>
+    <p><b>A favor:</b> se puede construir con código y geometría simple, pesa poco en móvil y se ve nítido. <b>En contra:</b> Maica tiene que encajar con ese mundo de formas limpias.</p>
+   </div>
+   <div class="card">
+    <svg viewBox="0 0 300 170" aria-hidden="true"><defs><radialGradient id="cl" cx=".35" cy=".3"><stop offset="0" stop-color="#9aa8ff"/><stop offset="1" stop-color="#3047e5"/></radialGradient><radialGradient id="cg" cx=".35" cy=".3"><stop offset="0" stop-color="#ffe29a"/><stop offset="1" stop-color="#e0a321"/></radialGradient></defs><rect width="300" height="170" fill="#ffe8ee"/><ellipse cx="150" cy="152" rx="90" ry="10" fill="#f2c4d0"/><rect x="95" y="104" width="110" height="46" rx="22" fill="url(#cl)"/><rect x="105" y="66" width="90" height="42" rx="20" fill="url(#cg)"/><rect x="116" y="32" width="68" height="38" rx="18" fill="url(#cl)" opacity=".8"/><circle cx="214" cy="120" r="18" fill="#3a3550"/><circle cx="214" cy="96" r="15" fill="#3a3550"/><path d="M203 86l-3-12 9 7zM225 86l3-12-9 7z" fill="#3a3550"/><circle cx="209" cy="95" r="2.4" fill="#ffc23d"/><circle cx="219" cy="95" r="2.4" fill="#ffc23d"/></svg>
+    <h3>B · Arcilla 3D</h3>
+    <p>Formas redondas y blandas, materiales mate como plastilina y Maica como un peluche. Muy cálido, con aspecto de juguete.</p>
+    <p><b>A favor:</b> el más entrañable y el que menos se parece a una web. <b>En contra:</b> necesita modelos de calidad, de un modelador o generados con IA y retocados, y pesa más.</p>
+   </div>
+   <div class="card">
+    <svg viewBox="0 0 300 170" aria-hidden="true"><rect width="300" height="170" fill="#171a3a"/><path d="M0 120 Q60 90 120 112 T300 100 V170 H0Z" fill="#29306a"/><path d="M0 140 Q80 118 160 138 T300 130 V170 H0Z" fill="#3047e5"/><path d="M128 140 L136 34 H164 L172 140Z" fill="#eef0ff"/><path d="M136 34 H164 L160 20 H140Z" fill="#ffc23d"/><rect x="142" y="56" width="16" height="10" fill="#ffc23d"/><rect x="142" y="80" width="16" height="10" fill="#7d8cff"/><rect x="142" y="104" width="16" height="10" fill="#7d8cff"/><circle cx="60" cy="40" r="2" fill="#fff"/><circle cx="230" cy="30" r="1.6" fill="#fff"/><circle cx="260" cy="70" r="2" fill="#fff"/><circle cx="90" cy="70" r="1.4" fill="#fff"/></svg>
+    <h3>C · Ilustración por capas</h3>
+    <p>Sin 3D real: escenas pintadas en capas que se desplazan al inclinar el móvil, como un libro desplegable.</p>
+    <p><b>A favor:</b> lo más ligero y con más personalidad de autor. <b>En contra:</b> no es 3D de verdad y depende de un ilustrador para cada escena.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="tec">
+ <div class="wrap">
+  <h2>Decisiones técnicas</h2>
+  <p>El 3D que se carga mal en un móvil medio es peor que no tenerlo. Estas decisiones salen de la documentación oficial y de casos reales de rendimiento.</p>
+  <div style="overflow-x:auto">
+  <table class="tech stack">
+   <thead><tr><th>Pieza</th><th>Decisión</th><th>Por qué</th></tr></thead>
+   <tbody id="tech"></tbody>
+  </table>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="plan">
+ <div class="wrap">
+  <h2>Plan: primero una pieza perfecta, después escalar</h2>
+  <p>Todo sigue detrás del interruptor v1/v2. No se publica nada en <code>main</code> sin tu visto bueno.</p>
+  <div class="steps" id="steps"></div>
+ </div>
+</section>
+
+<section class="band" id="src">
+ <div class="wrap">
+  <h2>Fuentes</h2>
+  <p>Muchas son páginas de las propias empresas o tiendas de apps: describen lo que anuncian, no resultados independientes. Lo marco donde importa, como en los datos de retención de Finch.</p>
+  <ul class="src" id="srcs"></ul>
+  <footer>Investigación para Babelito · diciembre de 2026 · rama claude/auditoria-global</footer>
+ </div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* Torre isométrica */
+const iso=(x,y,z)=>[210+(x-y)*0.866,300+(x+y)*0.5-z];
+const pt=a=>a.map(p=>p.join(',')).join(' ');
+function box(x,y,z,w,d,h,top,left,right){
+ const A=iso(x,y,z+h),B=iso(x+w,y,z+h),C=iso(x+w,y+d,z+h),D=iso(x,y+d,z+h),E=iso(x+w,y+d,z),F=iso(x,y+d,z),G=iso(x+w,y,z);
+ return `<polygon points="${pt([A,B,C,D])}" fill="${top}"/><polygon points="${pt([D,C,E,F])}" fill="${left}"/><polygon points="${pt([B,G,E,C])}" fill="${right}"/>`;
+}
+const floors=[
+ {s:200,h:44,c:['#6e80ff','#1e2ca0','#3047e5']},
+ {s:176,h:42,c:['#6e80ff','#1e2ca0','#3047e5']},
+ {s:152,h:42,c:['#6e80ff','#1e2ca0','#3047e5']},
+ {s:128,h:40,c:['#ffd77a','#b07800','#e0a321'],cur:1},
+ {s:104,h:38,c:['#eef0ff','#c4c9e1','#dde0ef'],ghost:1}
+];
+let t='<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5468f0"/><stop offset="1" stop-color="#3047e5"/></linearGradient></defs>';
+t+=`<ellipse cx="210" cy="318" rx="190" ry="70" fill="#1e2ca0" opacity=".45"/>`;
+t+=box(-130,-130,-18,260,260,18,'#2a3bc4','#16207a','#1e2ca0');
+let z=0;
+floors.forEach((f,i)=>{
+ const o=-f.s/2;
+ t+=box(o,o,z,f.s,f.s,f.h,f.c[0],f.c[1],f.c[2]);
+ if(!f.ghost){
+  for(let k=0;k<4;k++){const wx=o+18+k*(f.s-36)/3.2;const p=[iso(wx,o+f.s,z+12),iso(wx+12,o+f.s,z+12),iso(wx+12,o+f.s,z+f.h-12),iso(wx,o+f.s,z+f.h-12)];t+=`<polygon points="${pt(p)}" fill="${f.cur?'#fff6d8':'#9fb0ff'}" opacity="${f.cur?1:.75}"/>`;}
+  for(let k=0;k<4;k++){const wy=o+18+k*(f.s-36)/3.2;const p=[iso(o+f.s,wy,z+12),iso(o+f.s,wy+12,z+12),iso(o+f.s,wy+12,z+f.h-12),iso(o+f.s,wy,z+f.h-12)];t+=`<polygon points="${pt(p)}" fill="${f.cur?'#fff2c4':'#7d8cff'}" opacity="${f.cur?1:.7}"/>`;}
+ }
+ z+=f.h;
+});
+/* ladrillos flotando hacia la planta actual */
+[[70,-20,250],[96,10,274],[50,30,296]].forEach(([x,y,zz],i)=>{t+=`<g class="brick" style="animation-delay:${i*.6}s">${box(x,y,zz,26,14,12,'#ffe29a','#b07800','#ffc23d')}</g>`;});
+const top=iso(0,0,z);
+t+=`<line x1="${top[0]}" y1="${top[1]}" x2="${top[0]}" y2="${top[1]-58}" stroke="#171a3a" stroke-width="3"/><path d="M${top[0]} ${top[1]-58} l34 10 l-34 10z" fill="#ffc23d"/>`;
+/* Maica en el balcón */
+const m=iso(-60,64,44*3+42);
+t+=`<g transform="translate(${m[0]-8},${m[1]-6})"><ellipse cx="0" cy="14" rx="12" ry="10" fill="#171a3a"/><circle cx="0" cy="0" r="10" fill="#171a3a"/><path d="M-8 -5 l-2 -10 l7 6z M8 -5 l2 -10 l-7 6z" fill="#171a3a"/><circle cx="-3.5" cy="-1" r="2" fill="#ffc23d"/><circle cx="3.5" cy="-1" r="2" fill="#ffc23d"/><path d="M11 18 q14 -4 10 -16" stroke="#171a3a" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+$('#tower').innerHTML=t;
+const st=document.createElement('style');st.textContent='.brick{animation:bob 2.4s ease-in-out infinite alternate}@keyframes bob{to{transform:translateY(-8px)}}';document.head.appendChild(st);
+
+/* boceto A */
+const isoS=(x,y,z)=>[150+(x-y)*0.866*.42,128+(x+y)*0.5*.42-z*.42];
+const boxS=(x,y,z,w,d,h,c)=>{const A=isoS(x,y,z+h),B=isoS(x+w,y,z+h),C=isoS(x+w,y+d,z+h),D=isoS(x,y+d,z+h),E=isoS(x+w,y+d,z),F=isoS(x,y+d,z),G=isoS(x+w,y,z);return `<polygon points="${pt([A,B,C,D])}" fill="${c[0]}"/><polygon points="${pt([D,C,E,F])}" fill="${c[1]}"/><polygon points="${pt([B,G,E,C])}" fill="${c[2]}"/>`;};
+let a=boxS(-110,-110,-14,220,220,14,['#c4ccff','#8f9be6','#a9b3f2']);
+a+=boxS(-70,-70,0,140,140,50,['#6e80ff','#1e2ca0','#3047e5']);
+a+=boxS(-55,-55,50,110,110,48,['#ffd77a','#b07800','#e0a321']);
+a+=boxS(-40,-40,98,80,80,44,['#6e80ff','#1e2ca0','#3047e5']);
+a+=boxS(60,-100,0,30,30,30,['#3ddba8','#0a6a4e','#0a8562']);
+$('#isoA').innerHTML=a;
+
+/* Diagnóstico */
+const sym=[
+ ['Todo es una tarjeta','Rectángulo redondeado, chip y barra en todas las pantallas. Ninguna tiene un objeto que se pueda tocar y que responda.'],
+ ['No hay un lugar','La torre es un dibujo plano. No se entra en ninguna habitación ni se ve el mundo cambiar contigo.'],
+ ['Maica decora, no actúa','Aparece en una esquina, pero no te escucha, no habla, no tiene boca y no reacciona a lo que dices.'],
+ ['Los juegos son cuestionarios','Tocar una opción y ver verde o rojo. Cambia el envoltorio, no lo que haces con las manos o con la voz.'],
+ ['Sonido de prototipo','Los sonidos salen de osciladores sintetizados. Suenan a pitido de ordenador, no a juego.'],
+ ['Cambias de página, no te mueves','Cada acción abre otra pantalla. En un juego, la cámara se acerca a la habitación y vuelve.']
+];
+$('#sym').innerHTML=sym.map(([b,p])=>`<div><b>${esc(b)}</b>${esc(p)}</div>`).join('');
+
+/* Apps */
+const apps=[
+ ['Duolingo','Idiomas','Sus personajes están hechos en Rive con una máquina de estados: posturas y boca cambian en tiempo real, y la boca sigue los sonidos del audio (visemas). En la videollamada con Lily, el personaje se anima según la conversación.','Maica en Rive con estados: escucha, piensa, celebra, se ríe y duerme. La boca se sincroniza con la voz, porque Azure, que ya usamos para el TTS, devuelve los visemas.'],
+ ['Brilliant','Matemáticas y ciencia','No tiene vídeos: todo se aprende manipulando, con respuesta inmediata y pistas que guían sin dar la solución.','Gramática manipulable: arrastras la acción por una línea del tiempo y la frase cambia de tiempo verbal ante tus ojos.'],
+ ['Prodigy','Matemáticas, juego de rol','Cada combate es práctica. La dificultad se ajusta para que cueste sin frustrar, y las primeras misiones son un examen de nivel encubierto.','La llamada del jefe de planta pasa a ser un encuentro con estrategia, y el examen de nivel se esconde en la primera noche en la torre.'],
+ ['Finch','Bienestar','La mascota crece con tus acciones y se va de aventura con temporizador cuando cumples el día. Un análisis externo estima una retención de 54 % al día 1 y 37 % al día 7, por encima de Duolingo.','Al cerrar los 3 ladrillos, Maica sale de viaje a la habitación siguiente y vuelve al día siguiente con una postal: palabras nuevas con su audio.'],
+ ['Yousician y Simply Piano','Música','Te escuchan por el micrófono mientras tocas y te dicen al momento si la nota fue perfecta o llegó un poco tarde.','Karaoke del ritmo del inglés: la frase avanza a su tempo y cada sílaba fuerte se enciende si la acentúas bien. Casi ninguna app de idiomas trabaja el ritmo.'],
+ ['Drops','Vocabulario','Cada palabra es un dibujo y no una traducción. Sesiones de 5 minutos con gestos y vibración.','Vocabulario dentro de la escena: tocas un objeto del aeropuerto, se nombra y lo guardas.'],
+ ['Elevate','Entrenamiento mental','Más de 40 minijuegos cortos, cada uno para una habilidad concreta, como recordar lo dicho en una conversación o responder verdadero o falso a toda velocidad. La sesión se adapta a ti.','Gimnasio de escucha: juegos de 60 segundos que entrenan una sola cosa, como el habla encadenada o los números y las horas.'],
+ ['Mondly VR','Idiomas en realidad virtual','Escenarios cotidianos, como el restaurante, el hotel o el tren, donde respondes hablando.','Cada habitación de la torre es un escenario con sus puntos de interacción, no una lista de pasos.'],
+ ['Praktika y Speak','Tutores de inglés con IA','Hablas desde la primera lección con un tutor que tiene cara, voz y expresiones. Speak ofrece llamadas de 8 a 10 minutos.','La llamada en vivo deja de ser un chat: es una pantalla de llamada con un personaje animado y una duración cerrada.'],
+ ['Khanmigo','Tutor de Khan Academy','Funciona como un Sócrates virtual: pregunta en vez de dar la respuesta y se apoya en el marco ICAP, que dice que se aprende más construyendo respuestas.','La corrección pregunta primero («¿Cuándo pasó?») y solo después enseña la forma correcta.'],
+ ['Monument Valley','Juego de puzles','Cada fotograma se diseñó para poder colgarse en una pared. La geometría es isométrica y las paletas salen de referencias concretas.','La vara de calidad del Inicio: si una captura no se puede colgar en una pared, no está terminada.'],
+ ['«Dunity»','Pendiente','No he encontrado ninguna app con ese nombre. La más parecida es Unity Learning App, pero puede que no sea la que dices.','Si me pasas el nombre exacto o una captura, la analizo y la añado aquí.']
+];
+$('#apps-grid').innerHTML=apps.map(([n,d,w,k])=>`<article class="card"><span class="tag">${esc(d)}</span><h3>${esc(n)}</h3><p>${esc(w)}</p><div class="take"><b>Para Babelito:</b> ${esc(k)}</div></article>`).join('');
+
+/* Juice demo */
+let AC;
+function blip(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const now=AC.currentTime;[[660,0],[990,.07]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.setValueAtTime(f,now+d);g.gain.setValueAtTime(.0001,now+d);g.gain.exponentialRampToValueAtTime(.18,now+d+.01);g.gain.exponentialRampToValueAtTime(.0001,now+d+.18);o.connect(g).connect(AC.destination);o.start(now+d);o.stop(now+d+.2);});}catch(e){}}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#optA').addEventListener('click',e=>{e.currentTarget.classList.toggle('ok');});
+$('#optB').addEventListener('click',e=>{
+ const b=e.currentTarget,pad=$('#padB');
+ b.classList.add('ok');blip();if(navigator.vibrate)navigator.vibrate(12);
+ if(reduce)return;
+ b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');
+ pad.classList.remove('shake');void pad.offsetWidth;pad.classList.add('shake');
+ const r=b.getBoundingClientRect(),pr=pad.getBoundingClientRect();
+ const cols=['#ffc23d','#3ddba8','#7d8cff','#ff7a98'];
+ for(let i=0;i<14;i++){const s=document.createElement('span');s.className='p';const ang=Math.PI*2*i/14,dist=60+Math.random()*50;s.style.left=(r.left-pr.left+r.width/2)+'px';s.style.top=(r.top-pr.top+r.height/2)+'px';s.style.background=cols[i%4];s.style.setProperty('--x',Math.cos(ang)*dist+'px');s.style.setProperty('--y',Math.sin(ang)*dist+'px');pad.appendChild(s);setTimeout(()=>s.remove(),800);}
+ const x=document.createElement('span');x.className='xp';x.textContent='+5';pad.appendChild(x);setTimeout(()=>x.remove(),950);
+});
+
+/* Módulos */
+const mods=[
+ ['Inicio','Tarjeta con un dibujo plano de la torre, porcentaje de planta y lista de 3 ladrillos.','Diorama 3D de la torre que giras con el dedo. Tu planta está iluminada y Maica espera en el balcón. Los 3 ladrillos del día flotan junto a la planta y, al completar cada tarea, el ladrillo vuela, encaja con sonido y vibración y la planta sube un poco.','Monument Valley y Finch','Ves el progreso del día como algo físico, no como un número.'],
+ ['Habitación','Ficha de situación con una lista de pasos: vocabulario, frases y rol.','La cámara entra en la habitación, por ejemplo el Aeropuerto. Hay 4 puntos que tocar: el mostrador (diálogo), el panel de vuelos (escucha), la cola (vocabulario de objetos) y la puerta de embarque (el jefe). Cada punto completado se enciende en la escena.','Mondly VR y Drops','El vocabulario queda ligado a un lugar y a un objeto, lo que ayuda a recordarlo.'],
+ ['Llamada del jefe','Conversación de voz con la IA en una pantalla de chat.','Pantalla de llamada a pantalla completa con un personaje animado: el agente de la puerta de embarque. En vez de vidas hay un medidor de paciencia que baja si te bloqueas y sube si usas las frases de la habitación. Dura de 3 a 5 minutos y termina con estrellas.','Praktika, Speak y Prodigy','Hablas con presión real pero amable, usando lo que practicaste.'],
+ ['Pronunciación','Lista de sonidos y pares mínimos con un botón para escuchar.','Karaoke del ritmo: la frase avanza a su tempo y la sílaba fuerte se enciende si la marcas bien. Pares mínimos dichos por ti, como ship y sheep: el micrófono decide cuál has dicho.','Yousician y Simply Piano','Ritmo y acento del inglés, que es lo que más delata a un hispanohablante.'],
+ ['Gramática','Lecciones de texto con ejemplos y preguntas de opción múltiple.','Máquina del tiempo: arrastras la acción por una línea temporal (ayer, desde 2020, mañana) y la frase se transforma. Después la dices tú.','Brilliant','Entiendes por qué se usa cada tiempo verbal, en vez de memorizar la regla.'],
+ ['Repaso','Tarjetas de repetición espaciada, con giro y botones de «me lo sé» o «no me lo sé».','La Biblioteca: tus libros cogen polvo si no los repasas. Cada repaso es un minijuego distinto según el tipo de error: imanes para el orden, detective para la precisión y voz para lo que debes decir.','Finch y Elevate','La repetición espaciada se mantiene, pero deja de ser monótona.'],
+ ['Escucha y dictado','Audio con preguntas o texto para escribir.','Gimnasio de escucha con juegos de 60 segundos: «¿Quién lo dijo?», el panel de vuelos con números y horas, y la cadena del habla encadenada (gonna, wanna, «want to» pegado).','Elevate','Entiendes el inglés real y rápido, no solo el de clase.'],
+ ['Historias y lectura','Texto con audio y preguntas al final.','Libro ilustrado por capas que se mueven al inclinar el móvil. Las palabras se tocan para escucharlas y guardarlas, y Maica comenta al final.','Drops y Monument Valley','Lees con gusto y el vocabulario se queda en tu biblioteca.'],
+ ['Progreso','Página con muchos bloques; en la v2, una versión resumida.','El progreso es la propia torre. Además hay una ficha de jugadora o jugador con 5 barras: hablar, escuchar, leer, escribir y vocabulario, cada una con su nivel MCER.','Prodigy','Sabes en qué destreza vas floja y qué la sube.'],
+ ['Primer día','Cuestionario de nivel antes de entrar.','Llegas a la torre de noche y Maica te guía por la planta baja. El examen de nivel va camuflado en tres pequeñas escenas. Al terminar, la torre se ilumina hasta tu planta.','Prodigy','El examen no da miedo y el nivel sale más fiable.']
+];
+let cur=0;
+function drawMod(){
+ $('#tabs').innerHTML=mods.map((m,i)=>`<button role="tab" id="tab${i}" aria-selected="${i===cur}" tabindex="${i===cur?0:-1}">${esc(m[0])}</button>`).join('');
+ const m=mods[cur];
+ $('#mod').setAttribute('aria-labelledby','tab'+cur);
+ $('#mod').innerHTML=`<div class="now"><span class="tag">Hoy</span><p>${esc(m[1])}</p></div><div class="next"><span class="tag">Propuesta · inspirada en ${esc(m[3])}</span><h3>${esc(m[0])}</h3><p>${esc(m[2])}</p><div class="learn">Qué se aprende: ${esc(m[4])}</div></div>`;
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=+b.id.slice(3);drawMod();$('#tab'+cur).focus();});
+$('#tabs').addEventListener('keydown',e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;cur=(cur+(e.key==='ArrowRight'?1:mods.length-1))%mods.length;drawMod();$('#tab'+cur).focus();});
+drawMod();
+
+/* Ejercicios */
+const ex=[
+ ['Máquina del tiempo','Gramática','Arrastras la acción por una línea temporal y la frase cambia de tiempo verbal. Después la dices.'],
+ ['Imanes','Orden de palabras','Palabras con física que se atraen al encajar bien y se repelen si el orden no vale.'],
+ ['Karaoke del ritmo','Pronunciación','La frase avanza a su tempo y aciertas si marcas las sílabas fuertes.'],
+ ['Pares con micrófono','Pronunciación','Dices ship o sheep y el micrófono decide cuál ha oído. Ganas si coincide.'],
+ ['Panel de vuelos','Escucha','Anuncios de aeropuerto con números, horas y puertas que tienes que captar al vuelo.'],
+ ['¿Quién lo dijo?','Escucha y memoria','Escuchas un diálogo corto y luego emparejas cada frase con quien la dijo.'],
+ ['Hueco hablado','Expresión oral','Falta una palabra en la frase y la rellenas en voz alta, no tocando una opción.'],
+ ['Detective','Precisión','Encuentras el error de una frase y lo corriges. Ya existe en la v2 y pasa a jugarse en una escena.'],
+ ['Objeto oculto','Vocabulario','Te piden un objeto en inglés y lo buscas en la escena 3D.'],
+ ['Negociación','Interacción','Un diálogo con un medidor de paciencia: las frases educadas y precisas lo suben.'],
+ ['Cadena encadenada','Escucha real','Separas lo que suena pegado: gonna, wanna, «what do you» dicho deprisa.'],
+ ['Cambio de registro','Escritura','Reescribes un mensaje de informal a formal, por ejemplo un correo al jefe. Útil para inglés de trabajo.']
+];
+$('#ex-grid').innerHTML=ex.map(([n,s,d])=>`<div class="card"><span class="sk">${esc(s)}</span><h3>${esc(n)}</h3><p>${esc(d)}</p></div>`).join('');
+
+/* Tecnología */
+const tech=[
+ ['Torre 3D','React Three Fiber con drei, cargado solo en Inicio y en las habitaciones.','Encaja con React. El resto de la app no carga el 3D.'],
+ ['Rendimiento 3D','Renderizar solo cuando algo se mueve, resolución de píxel máxima 1,5 en móvil, calidad adaptativa e instancias para los ladrillos.','Es lo que recomienda la documentación oficial. Hay casos reales de iPhone que bajan de 60 a 20 fps con etiquetas HTML dentro de la escena, así que irán fuera.'],
+ ['Maica','Rive, con máquina de estados y boca sincronizada con los visemas de Azure.','Es el método de Duolingo, que con Rive redujo 15 veces el tamaño de sus animaciones según Rive.'],
+ ['Efectos sueltos','Lottie solo para animaciones de un uso, como el confeti o el sello de planta terminada.','Para reproducir algo una vez, Lottie es suficiente y tiene más recursos.'],
+ ['Spline','Descartado para producción.','Sirve para bocetar en 3D, pero da menos control y más peso que construir la escena en código.'],
+ ['Maica en 3D (opción)','Meshy o Tripo generan un modelo GLB con esqueleto, que habría que retocar.','Es rápido, pero las fuentes son de los propios fabricantes y hay riesgo de un aspecto genérico de IA.'],
+ ['Sonido','Cambiar los osciladores por un paquete de sonidos diseñado y con licencia, con un ambiente propio para cada habitación.','El sonido es la mitad del game feel.'],
+ ['Vibración','En Android web funciona ya; en iPhone solo en la app nativa con Capacitor.','Safari en iPhone no permite vibrar desde una web.'],
+ ['Vídeo','Sin Vidstack por ahora.','Ningún módulo nuevo depende del vídeo.']
+];
+$('#tech').innerHTML=tech.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('');
+
+/* Plan */
+const steps=[
+ ['Investigación y decisiones','Este documento. Falta que elijas el estilo, cómo hacemos a Maica y qué es Dunity.',1],
+ ['Lienzo de estilos','Inicio y Aeropuerto dibujados en las tres direcciones, a tamaño móvil y en día y noche. Eliges uno.',0],
+ ['Porción vertical','Inicio 3D, habitación Aeropuerto y llamada del jefe funcionando de verdad detrás del interruptor, con sonido, vibración y Maica animada. Te paso un vídeo grabado del móvil.',0],
+ ['Escalar módulo a módulo','Con el estilo validado, una habitación y un módulo por entrega: gramática, pronunciación, repaso, escucha, historias, progreso y primer día.',0]
+];
+$('#steps').innerHTML=steps.map(([h,p,on],i)=>`<div class="step${on?' on':''}"><i>${i+1}</i><div><h3>${esc(h)}</h3><p>${esc(p)}</p></div></div>`).join('');
+
+/* Fuentes */
+const src=[
+ ['Duolingo: visemas de los personajes','https://blog.duolingo.com/world-character-visemes'],
+ ['Rive: la videollamada de Lily en Duolingo','https://rive.app/blog/duolingo-s-ai-powered-video-call-brings-lily-to-life'],
+ ['Rive como alternativa a Lottie','https://rive.app/blog/rive-as-a-lottie-alternative'],
+ ['Callstack: Lottie frente a Rive en móvil','https://callstack.com/blog/lottie-vs-rive-optimizing-mobile-app-animation'],
+ ['Brilliant: aprender haciendo (App Store)','https://apps.apple.com/us/app/-/id913335252'],
+ ['Prodigy: combates','https://prodigygame.zendesk.com/hc/en-us/articles/12910978061844'],
+ ['Prodigy: aprendizaje adaptativo','https://prodigygame.com/es/blog/is-prodigy-math-adaptive'],
+ ['Common Sense Media: Prodigy','https://www.commonsensemedia.org/app-reviews/prodigy-kids-math-game'],
+ ['Deconstructor of Fun: Finch y la retención','https://www.deconstructoroffun.com/blog/x0hd2ssr80y5n7gv0w967pg7hwd7tl'],
+ ['Yu-kai Chou: la mascota en la gamificación','https://yukaichou.com/advanced-gamification/the-pet-companion-design-in-gamification/'],
+ ['Pratt: crítica de diseño de Finch','https://ixd.prattsi.org/2026/02/design-critique-finch-self-care-pet-ios-app/'],
+ ['Yousician: primeros pasos con piano','https://support.yousician.com/hc/en-us/articles/204738372-Get-started-with-Yousician-piano'],
+ ['Pianist: Simply Piano','https://www.pianistmagazine.com/blogs/simply-piano-a-piano-learning-app-for-beginner-pianists-and-above'],
+ ['Appcues: lecciones visuales de Drops','https://goodux.appcues.com/blog/drops-effortless-visual-language-lessons'],
+ ['Elevate: juegos de entrenamiento','https://elevateapp.com/brain-training-games'],
+ ['Mondly VR','https://www.mondly.com/vr'],
+ ['Praktika: financiación y avatares','https://sg.news.yahoo.com/praktika-raises-35-5m-ai-122549635.html'],
+ ['Speak','https://www.speak.com/'],
+ ['Android Authority: llamadas con tutor de Speak','https://androidauthority.com/speak-ai-tutor-call-3725246'],
+ ['Khan Academy: cómo construyeron los tutores con IA','https://blog.khanacademy.org/how-we-built-ai-tutoring-tools'],
+ ['Unity: Monument Valley 3','https://unity.com/en/resources/monument-valley-3-blurring-art-and-design'],
+ ['Milanote: las referencias de Monument Valley 2','https://milanote.com/the-work/the-surprising-inspiration-behind-monument-valleys-most-beautiful-levels'],
+ ['Encuesta sobre el juice en juegos (arXiv)','https://arxiv.org/pdf/2011.09201'],
+ ['Wikipedia: game feel','https://Www.wikipedia.org/wiki/Game_feel'],
+ ['React Three Fiber: rendimiento','https://r3f.docs.pmnd.rs/advanced/scaling-performance'],
+ ['Codrops: escenas eficientes en Three.js','https://tympanus.net/codrops/2025/02/11/building-efficient-three-js-scenes-optimize-performance-while-maintaining-quality/'],
+ ['Foro de three.js: etiquetas HTML y rendimiento','https://discourse.threejs.org/t/html-tag-low-performance-react/48917'],
+ ['Meshy: rigging automático','https://www.meshy.ai/features/ai-auto-rigging'],
+ ['Tripo: generadores de personajes 3D','https://www.tripo3d.ai/blog/3d-character-ai-generator'],
+ ['Unity Learning App (posible «Dunity»)','https://apps.apple.com/app/id6737732640'],
+ ['Yu-kai Chou: apps educativas gamificadas','https://yukaichou.com/gamification-examples/10-best-gamification-education-apps/']
+];
+$('#srcs').innerHTML=src.map(([n,u])=>`<li><a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a></li>`).join('');
+}
+</script>
+</body>
+</html>
