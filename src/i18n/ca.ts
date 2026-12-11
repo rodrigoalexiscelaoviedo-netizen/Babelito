@@ -990,6 +990,14 @@ export const ca: Shape<typeof en> = {
       doneBody: "Desa les {{p}} frases i {{w}} paraules al repàs perquè tornin quan toca.",
       saved: "Desat al repàs",
     },
+    listen: {
+      intro: "Una conversa real amb {{r}}. Escolta i, quan et toqui, tria què diries.",
+      start: "Reprodueix la conversa",
+      yourTurn: "Et toca. Què dius?",
+      doneTitle: "Conversa feta!",
+      doneBody: "L'has seguit fins al final. Torna-la a escoltar per captar cada paraula.",
+      replay: "Torna-la a escoltar",
+    },
     room: {
       eyebrow: "Pis {{l}} · Sala",
       progress: "{{n}} de 4",

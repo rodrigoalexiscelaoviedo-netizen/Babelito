@@ -985,6 +985,14 @@ export const en = {
       doneBody: "Save the {{p}} phrases and {{w}} words to your review so they come back at the right time.",
       saved: "Saved to your review",
     },
+    listen: {
+      intro: "A real conversation with the {{r}}. Listen, and when it's your turn, pick what you'd say.",
+      start: "Play the conversation",
+      yourTurn: "Your turn. What do you say?",
+      doneTitle: "Conversation done!",
+      doneBody: "You followed it to the end. Replay it to catch every word.",
+      replay: "Play it again",
+    },
     room: {
       eyebrow: "Floor {{l}} · Room",
       progress: "{{n}} of 4",

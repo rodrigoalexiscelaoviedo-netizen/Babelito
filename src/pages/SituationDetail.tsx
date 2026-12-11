@@ -31,6 +31,7 @@ import { playSound } from "../lib/gameSound";
 import BossCall from "../components/v2/BossCall";
 import JuiceZone from "../components/v2/games/JuiceZone";
 import LearnDeck from "../components/v2/LearnDeck";
+import ListenScene from "../components/v2/ListenScene";
 
 type T = ReturnType<typeof tFor>;
 
@@ -182,7 +183,7 @@ export default function SituationDetail() {
       ) : tab === "phrases" ? (
         <LearnStep pack={pack} t={t} deck={focus} done={stepDone(steps, "phrases")} onDone={() => record({ phrases: true })} />
       ) : tab === "dialogue" ? (
-        <DialogueStep pack={pack} t={t} done={stepDone(steps, "dialogue")} onDone={() => record({ dialogue: true })} />
+        <DialogueStep pack={pack} t={t} scene={focus} done={stepDone(steps, "dialogue")} onDone={() => record({ dialogue: true })} />
       ) : tab === "quiz" ? (
         <QuizStep pack={pack} t={t} best={steps.quiz} juicy={focus} onScore={(pct) => record({ quiz: pct })} />
       ) : focus ? (
@@ -314,7 +315,7 @@ function LearnStep({ pack, t, deck = false, done, onDone }: { pack: Situation; t
 
 // ── Paso 2: diálogo modelo ───────────────────────────────────────────────────────
 
-function DialogueStep({ pack, t, done, onDone }: { pack: Situation; t: T; done: boolean; onDone: () => void }) {
+function DialogueStep({ pack, t, scene = false, done, onDone }: { pack: Situation; t: T; scene?: boolean; done: boolean; onDone: () => void }) {
   const say = useSpeakPhrase();
   const [playing, setPlaying] = useState<number | null>(null);
   const [open, setOpen] = useState<number | null>(null);
@@ -350,6 +351,8 @@ function DialogueStep({ pack, t, done, onDone }: { pack: Situation; t: T; done: 
     },
     []
   );
+
+  if (scene) return <ListenScene pack={pack} t={t} say={say} done={done} onDone={onDone} />;
 
   return (
     <div className="space-y-4">
