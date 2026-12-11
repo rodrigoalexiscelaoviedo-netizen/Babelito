@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, Star, Target } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -7,6 +7,10 @@ import { SITUATIONS_CA } from "../../lib/situationsDataCa";
 import { loadProgress, isComplete, stepsCount, type SituationProgress } from "../../lib/situations";
 import { SITUATION_ICONS } from "../../components/situationIcons";
 import { tFor } from "../../i18n";
+import { canWebGL } from "../../components/v2/world/useWorldTheme";
+import type { PathRoom } from "../../components/v2/world/PathScene";
+
+const PathScene = lazy(() => import("../../components/v2/world/PathScene"));
 
 const FLOORS = ["A1", "A2", "B1", "B2"] as const;
 
@@ -41,6 +45,23 @@ export default function Path() {
     return [FLOORS[i], ...FLOORS.slice(0, i).reverse(), ...FLOORS.slice(i + 1)];
   }, [myFloor]);
 
+  const [webgl] = useState(canWebGL);
+  const [viewFloor, setViewFloor] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(null);
+  const sceneRooms = useMemo<PathRoom[]>(() => {
+    const mineRooms = ALL.filter((s) => s.level === myFloor);
+    const rec =
+      mineRooms.find((s) => { const n = stepsCount(progress[s.id]?.steps); return n > 0 && n < 4; }) ??
+      mineRooms.find((s) => stepsCount(progress[s.id]?.steps) === 0);
+    return ALL.map((s) => ({ id: s.id, level: s.level, steps: stepsCount(progress[s.id]?.steps), recommended: rec?.id === s.id }));
+  }, [ALL, progress, myFloor]);
+  const floorShown = viewFloor ?? myFloor;
+  const recId = sceneRooms.find((r) => r.recommended && r.level === floorShown)?.id ?? null;
+  const pickedId = picked && ALL.some((s) => s.id === picked && s.level === floorShown) ? picked : recId;
+  const pickedPack = ALL.find((s) => s.id === pickedId);
+  const pickedSteps = pickedPack ? stepsCount(progress[pickedPack.id]?.steps) : 0;
+  const PickedIcon = pickedPack ? SITUATION_ICONS[pickedPack.icon] ?? Target : Target;
+
   const totalStars = ALL.reduce((a, s) => a + roomStars(stepsCount(progress[s.id]?.steps)), 0);
 
   return (
@@ -51,6 +72,50 @@ export default function Path() {
         <Star size={16} className="fill-gold-soft text-gold" aria-hidden />
         {t("v2.pathStars", { n: totalStars, total: ALL.length * 3 })}
       </p>
+
+      {webgl && (
+        <section className="world-sky relative -mx-4 mb-5 overflow-hidden sm:mx-0 sm:rounded-3xl">
+          <div className="absolute inset-x-4 top-3 z-10 flex gap-2" role="tablist" aria-label={t("v2.pathFloorsLabel")}>
+            {FLOORS.map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="tab"
+                aria-selected={floorShown === f}
+                onClick={() => {
+                  setViewFloor(f);
+                  setPicked(null);
+                }}
+                className={`rounded-full px-3.5 py-1.5 font-display text-sm font-bold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral ${
+                  floorShown === f ? "bg-coral text-ink-900 shadow-[2px_2px_0_rgb(var(--coral-deep))]" : "bg-ink-900/70 text-paper backdrop-blur-sm hover:bg-ink-800"
+                }`}
+              >
+                {f}
+                {f === myFloor ? " ★" : ""}
+              </button>
+            ))}
+          </div>
+          <Suspense fallback={<div style={{ height: 380 }} />}>
+            <PathScene floors={FLOORS} myFloor={myFloor} floor={floorShown} rooms={sceneRooms} selected={pickedId} onSelect={setPicked} height={380} label={t("v2.pathSceneLabel")} />
+          </Suspense>
+          {pickedPack ? (
+            <div className="absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-2xl bg-ink-800/95 p-3 shadow-lg ring-1 ring-ink-600 backdrop-blur-sm">
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-lg ${pickedSteps >= 4 ? "bg-mint/15 text-mint" : "bg-coral/10 text-coral"}`} aria-hidden>
+                <PickedIcon size={20} />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-semibold">{pickedPack.title}</span>
+                <span className="block text-xs text-paper-muted">{t("v2.roomSteps", { n: pickedSteps })}</span>
+              </span>
+              <Link to={`/situations/${pickedPack.id}`} className="btn-coral shrink-0 px-4 py-2 text-sm">
+                {t("v2.pathEnter")}
+              </Link>
+            </div>
+          ) : (
+            <p className="pointer-events-none absolute bottom-3 left-4 rounded-full bg-ink-900/70 px-3 py-1 text-xs font-semibold text-paper-muted backdrop-blur-sm">{t("v2.pathSceneHint")}</p>
+          )}
+        </section>
+      )}
 
       {order.map((floor) => {
         const rooms = ALL.filter((s) => s.level === floor);
