@@ -30,6 +30,7 @@ import { useUiVersion } from "../lib/uiVersion";
 import { playSound } from "../lib/gameSound";
 import BossCall from "../components/v2/BossCall";
 import JuiceZone from "../components/v2/games/JuiceZone";
+import LearnDeck from "../components/v2/LearnDeck";
 
 type T = ReturnType<typeof tFor>;
 
@@ -179,7 +180,7 @@ export default function SituationDetail() {
           <Loader2 className="animate-spin" />
         </div>
       ) : tab === "phrases" ? (
-        <LearnStep pack={pack} t={t} done={stepDone(steps, "phrases")} onDone={() => record({ phrases: true })} />
+        <LearnStep pack={pack} t={t} deck={focus} done={stepDone(steps, "phrases")} onDone={() => record({ phrases: true })} />
       ) : tab === "dialogue" ? (
         <DialogueStep pack={pack} t={t} done={stepDone(steps, "dialogue")} onDone={() => record({ dialogue: true })} />
       ) : tab === "quiz" ? (
@@ -218,7 +219,7 @@ export default function SituationDetail() {
 
 // ── Paso 1: frases y vocabulario ─────────────────────────────────────────────────
 
-function LearnStep({ pack, t, done, onDone }: { pack: Situation; t: T; done: boolean; onDone: () => void }) {
+function LearnStep({ pack, t, deck = false, done, onDone }: { pack: Situation; t: T; deck?: boolean; done: boolean; onDone: () => void }) {
   const { profile } = useAuth();
   const say = useSpeakPhrase();
   const [open, setOpen] = useState<number | null>(null);
@@ -239,6 +240,8 @@ function LearnStep({ pack, t, done, onDone }: { pack: Situation; t: T; done: boo
     setSaved({ added: results.filter((r) => r === "added").length, total: results.length });
     if (results.some((r) => r !== "error")) onDone();
   }
+
+  if (deck) return <LearnDeck pack={pack} t={t} say={say} lang={accentFallback} saving={saving} saved={saved !== null} onSave={saveAll} />;
 
   return (
     <div className="space-y-5">

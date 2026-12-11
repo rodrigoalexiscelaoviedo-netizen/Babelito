@@ -868,3 +868,14 @@ body {
 .call-accept { animation: call-accept 1.2s ease-in-out infinite; }
 @keyframes call-accept { 0%, 100% { transform: translateY(0) rotate(0); } 10% { transform: translateY(-3px) rotate(-12deg); } 20% { transform: translateY(-3px) rotate(12deg); } 30% { transform: translateY(0) rotate(0); } }
 @media (prefers-reduced-motion: reduce) { .call-ring, .call-accept { animation: none; } }
+
+/* ── Mazo de frases (v2) ────────────────────────────────────────────────────── */
+.deck-scene { perspective: 1000px; }
+.deck-card { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.34, 1.4, 0.64, 1); }
+.deck-card.is-flipped { transform: rotateY(180deg); }
+.deck-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.deck-back { transform: rotateY(180deg); }
+@media (prefers-reduced-motion: reduce) { .deck-card { transition: none; } }
+.deck-enter { animation: deck-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+@keyframes deck-enter { from { opacity: 0; translate: 24px 0; } }
+@media (prefers-reduced-motion: reduce) { .deck-enter { animation: none; } }
