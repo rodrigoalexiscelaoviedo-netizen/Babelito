@@ -79,3 +79,21 @@ export function playSound(sound: GameSound) {
     /* el audio nunca rompe la app */
   }
 }
+
+/**
+ * Nota de racha: cada acierto seguido suena un semitono más agudo (como en los
+ * juegos de puzzles), hasta una octava. Va encima del sonido de acierto.
+ */
+export function playCombo(combo: number) {
+  if (!soundOn() || combo < 2) return;
+  const a = audio();
+  if (!a) return;
+  const t = a.currentTime + 0.16;
+  const f = 880 * Math.pow(2, Math.min(12, combo - 1) / 12);
+  try {
+    note(a, f, t, 0.14, { type: "triangle", gain: 0.08 });
+    note(a, f * 1.5, t + 0.06, 0.16, { type: "sine", gain: 0.05 });
+  } catch {
+    /* el audio nunca rompe la app */
+  }
+}

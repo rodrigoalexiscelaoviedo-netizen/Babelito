@@ -829,3 +829,34 @@ body {
     radial-gradient(1.5px 1.5px at 22% 40%, #fff 60%, transparent),
     linear-gradient(180deg, #0b0e2a 0%, #29306a 75%, rgb(var(--ink-900)) 100%);
 }
+
+/* ── Juegos v2: partículas, temblor y textos que flotan ─────────────────────── */
+.juice-shake { animation: juice-shake 0.38s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+@keyframes juice-shake {
+  10%, 90% { transform: translateX(-2px); }
+  20%, 80% { transform: translateX(4px); }
+  30%, 50%, 70% { transform: translateX(-7px); }
+  40%, 60% { transform: translateX(7px); }
+}
+.juice-bit {
+  position: fixed; width: 11px; height: 11px; border-radius: 2px; pointer-events: none; z-index: 60;
+  animation: juice-bit 0.7s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes juice-bit {
+  0% { transform: translate(-50%, -50%) scale(1) rotate(0); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3) rotate(var(--rot)); opacity: 0; }
+}
+.juice-float {
+  position: fixed; pointer-events: none; z-index: 61; transform: translate(-50%, -50%);
+  animation: juice-float 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes juice-float {
+  0% { transform: translate(-50%, -30%) scale(0.6); opacity: 0; }
+  20% { transform: translate(-50%, -80%) scale(1.15); opacity: 1; }
+  100% { transform: translate(-50%, -220%) scale(1); opacity: 0; }
+}
+.juice-flash { position: fixed; inset: 0; pointer-events: none; z-index: 59; animation: juice-flash 0.45s ease-out forwards; }
+@keyframes juice-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .juice-shake, .juice-bit, .juice-float { animation: none; display: none; }
+}

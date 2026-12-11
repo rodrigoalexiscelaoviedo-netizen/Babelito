@@ -979,6 +979,7 @@ export const en = {
     },
   },
   games: {
+    comboPop: "Combo ×{{n}}!",
     eyebrow: "Play",
     title: "Quick games",
     subtitle: "Short rounds that train what you've learned. XP counts once a day per game.",

@@ -984,6 +984,7 @@ export const ca: Shape<typeof en> = {
     },
   },
   games: {
+    comboPop: "Combo ×{{n}}!",
     eyebrow: "Juga",
     title: "Jocs ràpids",
     subtitle: "Rondes curtes per entrenar el que has après. L'XP compta un cop al dia per joc.",
