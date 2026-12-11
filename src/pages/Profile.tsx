@@ -1,5 +1,6 @@
 import { buildSwitchUpdate } from "../lib/studyLanguage";
 import ThemeToggle from "../components/ThemeToggle";
+import UiVersionToggle from "../components/UiVersionToggle";
 import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import { LogOut, RefreshCw, Volume2, Bell, BellOff, Download } from "lucide-react";
@@ -194,6 +195,8 @@ export default function Profile() {
     <div className="animate-fade-up max-w-xl mx-auto">
       <p className="eyebrow mb-2">{t("profile.eyebrow")}</p>
       <h1 className="page-title mb-8">{t("profile.title")}</h1>
+
+      <UiVersionToggle className="mb-4" />
 
       <div className="mb-6 flex items-center justify-between rounded-xl2 border border-ink-600 bg-ink-700 px-4 py-3">
         <p className="text-sm font-medium">{t("profile.look")}</p>

@@ -11,9 +11,11 @@ import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { initMonitoring, Sentry } from "./lib/monitoring";
 import "./i18n";
+import { applyUiVersion } from "./lib/uiVersion";
 import "./index.css";
 
 initMonitoring();
+applyUiVersion();
 
 // El service worker atiende los push de recordatorio y los clicks en notificaciones.
 // Solo en producción: en desarrollo vite-plugin-pwa no genera /sw.js.

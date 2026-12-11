@@ -77,8 +77,7 @@ export default function TodayCard(p: TodayCardProps) {
   if (error || !lesson) {
     return (
       <div className="card mb-8 p-6 text-center">
-        <p className="mb-1 text-sm text-coral">{t("home.errLoad")}</p>
-        {error && <p className="mb-3 text-xs text-paper-faint">{error}</p>}
+        <p className="mb-3 text-sm text-coral">{t("home.errLoad")}</p>
         <button className="btn-coral px-4 py-2 text-sm" onClick={p.onRetry}>
           {t("home.tryAgain")}
         </button>

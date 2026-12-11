@@ -121,7 +121,9 @@ export default function Dashboard() {
           lookupWord(lessonToShow.word, dictLang(profile.learning_language)).then(setWordDef).catch(() => null);
         }
       } catch (e) {
-        setLoadError(e instanceof Error ? e.message : t("home.errLoad"));
+        // El detalle técnico va a la consola; a la persona, un mensaje claro.
+        console.warn("[home]", e);
+        setLoadError(t("home.errLoad"));
       } finally {
         // Pase lo que pase, el Home sale del estado "cargando".
         setLoadingLesson(false);

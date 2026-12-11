@@ -811,3 +811,6 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .drill-enter, .stagger-item, .sheet-up, .word-tile-in, .mic-ring, .choice-right, .choice-wrong { animation: none; }
 }
+
+/* Versión nueva (la Torre): fondo liso, sin dibujos. */
+:root[data-ui="v2"] body { background-image: none; }

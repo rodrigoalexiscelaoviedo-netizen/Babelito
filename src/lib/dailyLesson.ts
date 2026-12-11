@@ -167,7 +167,7 @@ export async function getTodayLesson(userId: string, language: string): Promise<
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error || !inserted) throw new Error(error?.message ?? "daily lesson insert returned no row");
 
   const lesson = inserted as DailyLesson;
   lesson.chunk = chunk;

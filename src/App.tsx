@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
 import Loader from "./components/Loader";
+import { useLocation } from "react-router-dom";
+import { useUiVersion } from "./lib/uiVersion";
 
 const Login = lazy(() => import("./pages/Login"));
 const Onboarding = lazy(() => import("./pages/Onboarding"));
@@ -31,6 +33,21 @@ const Dictation = lazy(() => import("./pages/Dictation"));
 const Situations = lazy(() => import("./pages/Situations"));
 const SituationDetail = lazy(() => import("./pages/SituationDetail"));
 const Profile   = lazy(() => import("./pages/Profile"));
+// Versión nueva (la Torre), detrás del interruptor de Perfil. Ver docs/DISENO-v2-torre.md.
+const TowerHome = lazy(() => import("./pages/v2/TowerHome"));
+const ProgressLite = lazy(() => import("./pages/v2/ProgressLite"));
+
+/** Inicio según la versión elegida. */
+function HomeRoute() {
+  return useUiVersion() === "v2" ? <TowerHome /> : <Dashboard />;
+}
+
+/** Progreso: en la versión nueva, corto; el detalle completo con ?detail=1. */
+function ProgressRoute() {
+  const v = useUiVersion();
+  const { search } = useLocation();
+  return v === "v2" && !search.includes("detail=1") ? <ProgressLite /> : <Progress />;
+}
 // Solo en desarrollo: en producción Vite elimina este import y la ruta.
 const DevGallery = import.meta.env.DEV ? lazy(() => import("./pages/DevGallery")) : null;
 
@@ -65,7 +82,7 @@ export default function App() {
           }
         />
 
-        <Route path="/" element={<Shell><Dashboard /></Shell>} />
+        <Route path="/" element={<Shell><HomeRoute /></Shell>} />
         <Route path="/conversation" element={<Shell><Conversation /></Shell>} />
         <Route path="/live" element={<Shell><LivePage /></Shell>} />
         <Route path="/today" element={<Shell><DailySession /></Shell>} />
@@ -92,7 +109,7 @@ export default function App() {
         <Route path="/dictation" element={<Shell><Dictation /></Shell>} />
         <Route path="/situations" element={<Shell><Situations /></Shell>} />
         <Route path="/situations/:id" element={<Shell><SituationDetail /></Shell>} />
-        <Route path="/progress" element={<Shell><Progress /></Shell>} />
+        <Route path="/progress" element={<Shell><ProgressRoute /></Shell>} />
         <Route path="/profile" element={<Shell><Profile /></Shell>} />
         {/* Galería visual: solo en desarrollo, nunca en producción */}
         {DevGallery && <Route path="/dev/ui" element={<Layout><DevGallery /></Layout>} />}

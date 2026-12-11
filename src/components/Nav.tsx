@@ -9,6 +9,7 @@ import i18n, { uiLang } from "../i18n";
 import { HUBS, hubForPath, visibleItems, type HubId } from "../lib/hubs";
 import { HUB_ICONS } from "./hubIcons";
 import ThemeToggle from "./ThemeToggle";
+import UiVersionToggle from "./UiVersionToggle";
 import BrandMark from "./BrandMark";
 
 /**
@@ -108,7 +109,8 @@ export default function Nav() {
             );
           })}
         </nav>
-        <div className="mt-auto pt-4">
+        <div className="mt-auto space-y-2 pt-4">
+          <UiVersionToggle />
           <ThemeToggle className="w-full" />
         </div>
       </aside>

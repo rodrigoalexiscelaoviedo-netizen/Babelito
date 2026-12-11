@@ -1,3 +1,4 @@
+import UiVersionToggle from "../components/UiVersionToggle";
 import { useEffect, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
@@ -90,6 +91,8 @@ export default function Hub({ id }: { id: HubId }) {
     <div className="mx-auto max-w-3xl">
       <h1 className="page-title mb-1">{copy.title}</h1>
       <p className="mb-6 text-paper-muted">{copy.subtitle}</p>
+
+      {id === "me" && <UiVersionToggle className="mb-6" />}
 
       {id === "remember" && (
         <>

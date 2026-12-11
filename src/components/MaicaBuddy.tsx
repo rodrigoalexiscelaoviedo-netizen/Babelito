@@ -40,6 +40,9 @@ export default function MaicaBuddy() {
   const [mood, setMood] = useState<MaicaMood>("happy");
   const bubbleTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSpoke = useRef(0);
+  // Mientras se hace scroll se esconde: así nunca tapa lo que vas a tocar.
+  const [scrolling, setScrolling] = useState(false);
+  const small = typeof window !== "undefined" && window.matchMedia?.("(max-width: 767px)").matches;
 
   const onHome = pathname === "/";
   // Pantallas donde se escribe o se habla con el coach: ahí no tapa nada.
@@ -55,6 +58,20 @@ export default function MaicaBuddy() {
   }
   useEffect(() => () => {
     if (bubbleTimer.current) clearTimeout(bubbleTimer.current);
+  }, []);
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const onScroll = () => {
+      setScrolling(true);
+      clearTimeout(timer);
+      timer = setTimeout(() => setScrolling(false), 900);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      clearTimeout(timer);
+    };
   }, []);
 
   // Al cambiar de pantalla el globo viejo se va.
@@ -95,7 +112,11 @@ export default function MaicaBuddy() {
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] right-2 z-30 flex items-end gap-1 md:bottom-0 md:right-6">
+    <div
+      className={`pointer-events-none fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] right-2 z-30 flex items-end gap-1 transition-[opacity,transform] duration-300 ease-out-expo md:bottom-0 md:right-6 ${
+        scrolling && !bubble ? "translate-y-6 opacity-0" : ""
+      }`}
+    >
       {bubble && (
         <div className="maica-bubble pointer-events-auto relative mb-16 max-w-[14rem] rounded-2xl rounded-br-sm bg-ink-700 px-3.5 py-2.5 text-sm font-medium shadow-[var(--card-shadow)] ring-1 ring-ink-600" role="status">
           {bubble}
@@ -112,12 +133,12 @@ export default function MaicaBuddy() {
         </div>
       )}
       <div
-        className="maica-buddy pointer-events-auto"
+        className={`maica-buddy ${scrolling && !bubble ? "" : "pointer-events-auto"}`}
         onPointerUp={() => {
           if (Date.now() - lastSpoke.current > 600) say(pick(lines("tips")), 5200);
         }}
       >
-        <Maica mood={mood} pose="peek" size={112} interactive listen={false} label={t("maica.label")} />
+        <Maica mood={mood} pose="peek" size={small ? 84 : 112} interactive listen={false} label={t("maica.label")} />
       </div>
     </div>
   );
