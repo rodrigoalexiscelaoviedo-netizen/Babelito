@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Layout from "./components/Layout";
 import Loader from "./components/Loader";
-import { useLocation } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { useUiVersion } from "./lib/uiVersion";
 
 const Login = lazy(() => import("./pages/Login"));
@@ -36,6 +36,27 @@ const Profile   = lazy(() => import("./pages/Profile"));
 // Versión nueva (la Torre), detrás del interruptor de Perfil. Ver docs/DISENO-v2-torre.md.
 const TowerHome = lazy(() => import("./pages/v2/TowerHome"));
 const ProgressLite = lazy(() => import("./pages/v2/ProgressLite"));
+const PathPage = lazy(() => import("./pages/v2/Path"));
+const Play = lazy(() => import("./pages/v2/Play"));
+const Library = lazy(() => import("./pages/v2/Library"));
+const GAMES = {
+  builder: lazy(() => import("./pages/v2/games/Builder")),
+  speed: lazy(() => import("./pages/v2/games/Speed")),
+  pairs: lazy(() => import("./pages/v2/games/Pairs")),
+  detective: lazy(() => import("./pages/v2/games/Detective")),
+};
+
+/** Situaciones: en la versión nueva, el camino de la torre por pisos. */
+function SituationsRoute() {
+  return useUiVersion() === "v2" ? <PathPage /> : <Situations />;
+}
+
+/** Un juego por nombre; si no existe, vuelve a la lista. */
+function GameRoute() {
+  const { game } = useParams();
+  const Game = GAMES[game as keyof typeof GAMES];
+  return Game ? <Game key={game} /> : <Navigate to="/play" replace />;
+}
 
 /** Inicio según la versión elegida. */
 function HomeRoute() {
@@ -107,7 +128,10 @@ export default function App() {
         <Route path="/grammar/:id" element={<Shell><GrammarLesson /></Shell>} />
         <Route path="/mistakes" element={<Shell><Mistakes /></Shell>} />
         <Route path="/dictation" element={<Shell><Dictation /></Shell>} />
-        <Route path="/situations" element={<Shell><Situations /></Shell>} />
+        <Route path="/situations" element={<Shell><SituationsRoute /></Shell>} />
+        <Route path="/play" element={<Shell><Play /></Shell>} />
+        <Route path="/play/:game" element={<Shell><GameRoute /></Shell>} />
+        <Route path="/library" element={<Shell><Library /></Shell>} />
         <Route path="/situations/:id" element={<Shell><SituationDetail /></Shell>} />
         <Route path="/progress" element={<Shell><ProgressRoute /></Shell>} />
         <Route path="/profile" element={<Shell><Profile /></Shell>} />

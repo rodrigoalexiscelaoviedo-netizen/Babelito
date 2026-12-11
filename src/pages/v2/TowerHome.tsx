@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { BookOpenText, Check, Flame, Headphones, Layers, MessageCircle, Sparkles, Star, Target } from "lucide-react";
+import { BookOpenText, Check, Flame, Gamepad2, Headphones, Layers, MessageCircle, Sparkles, Star, Target } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useTowerData, type DayBrick } from "../../lib/useTowerData";
 import type { Level } from "../../lib/types";
@@ -205,7 +205,20 @@ export default function TowerHome() {
         </div>
       )}
 
-      <Link to="/learn" className="flex items-center justify-center gap-2 text-sm font-medium text-paper-muted hover:text-paper">
+      <div className="mb-5 grid grid-cols-2 gap-3">
+        <Link to="/situations" className="card card-interactive p-4">
+          <Target size={22} className="mb-2 text-coral" aria-hidden />
+          <span className="block font-display text-sm font-bold">{t("v2.seePath")}</span>
+          <span className="block text-xs text-paper-muted">{t("v2.seePathBody")}</span>
+        </Link>
+        <Link to="/play" className="card card-interactive p-4">
+          <Gamepad2 size={22} className="mb-2 text-coral" aria-hidden />
+          <span className="block font-display text-sm font-bold">{t("v2.quickGame")}</span>
+          <span className="block text-xs text-paper-muted">{t("v2.quickGameBody")}</span>
+        </Link>
+      </div>
+
+      <Link to="/library" className="flex items-center justify-center gap-2 text-sm font-medium text-paper-muted hover:text-paper">
         <BookOpenText size={15} aria-hidden />
         {t("v2.library")}
       </Link>

@@ -1,7 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { LayoutDashboard } from "lucide-react";
+import { Gamepad2, LayoutDashboard, Library as LibraryIcon } from "lucide-react";
+import { useUiVersion } from "../lib/uiVersion";
 import { useAuth } from "../context/AuthContext";
 import { countDue } from "../lib/srs";
 import { warmNaturalVoice } from "../lib/naturalVoice";
@@ -41,6 +42,7 @@ export default function Nav() {
   }, [profile]);
 
   const activeHub = hubForPath(location.pathname);
+  const ui = useUiVersion();
 
   const dueBadge = (id: HubId, small = false) =>
     id === "remember" && reviewCount > 0 ? (
@@ -77,7 +79,9 @@ export default function Nav() {
             <span className="flex-1">{t("nav.home")}</span>
           </NavLink>
 
-          {HUBS.map((hub) => {
+          {ui === "v2" ? (
+            <V2Tabs pathname={location.pathname} activeHub={activeHub?.id ?? null} tabClass={tabClass} dueBadge={dueBadge} ca={ca} />
+          ) : HUBS.map((hub) => {
             const Icon = HUB_ICONS[hub.icon];
             const active = activeHub?.id === hub.id;
             const items = visibleItems(hub, language);
@@ -128,7 +132,9 @@ export default function Nav() {
             </span>
             <span className="relative">{t("nav.home")}</span>
           </NavLink>
-          {HUBS.map((hub) => {
+          {ui === "v2" ? (
+            <V2Tabs pathname={location.pathname} activeHub={activeHub?.id ?? null} tabClass={tabClass} dueBadge={dueBadge} ca={ca} />
+          ) : HUBS.map((hub) => {
             const Icon = HUB_ICONS[hub.icon];
             const active = activeHub?.id === hub.id;
             return (
@@ -150,6 +156,50 @@ export default function Nav() {
           })}
         </div>
       </nav>
+    </>
+  );
+}
+
+/**
+ * Pestañas de la versión nueva: Torre (Inicio), Hablar, Jugar, Biblioteca y Yo.
+ * Biblioteca junta Learn y Remember.
+ */
+function V2Tabs({
+  pathname,
+  activeHub,
+  tabClass,
+  dueBadge,
+  ca,
+}: {
+  pathname: string;
+  activeHub: HubId | null;
+  tabClass: (active: boolean) => string;
+  dueBadge: (id: HubId, small?: boolean) => JSX.Element | null;
+  ca: boolean;
+}) {
+  const speak = HUBS.find((h) => h.id === "speak")!;
+  const me = HUBS.find((h) => h.id === "me")!;
+  const tabs = [
+    { to: speak.path, label: (ca ? speak.ca : speak.en).nav, icon: HUB_ICONS[speak.icon], active: activeHub === "speak" && !pathname.startsWith("/situations") },
+    { to: "/play", label: ca ? "Jugar" : "Play", icon: Gamepad2, active: pathname.startsWith("/play") },
+    { to: "/library", label: ca ? "Biblioteca" : "Library", icon: LibraryIcon, active: pathname === "/library" || activeHub === "learn" || activeHub === "remember", badge: "remember" as HubId },
+    { to: me.path, label: (ca ? me.ca : me.en).nav, icon: HUB_ICONS[me.icon], active: activeHub === "me" },
+  ];
+  return (
+    <>
+      {tabs.map((tab) => {
+        const Icon = tab.icon;
+        return (
+          <Link key={tab.to} to={tab.to} aria-current={tab.active ? "true" : undefined} data-active={tab.active} className={tabClass(tab.active)}>
+            <span className="tab-pill" aria-hidden />
+            <span className="tab-icon">
+              {Icon && <Icon size={20} />}
+              {tab.badge && dueBadge(tab.badge, true)}
+            </span>
+            <span className="relative">{tab.label}</span>
+          </Link>
+        );
+      })}
     </>
   );
 }
