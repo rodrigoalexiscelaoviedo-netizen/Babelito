@@ -1,9 +1,13 @@
-import { Link } from "react-router-dom";
+import { lazy, Suspense, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { Blocks, Ear, Search, Timer, Trophy } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { bestScore, type GameId } from "../../lib/games";
 import { playSound } from "../../lib/gameSound";
 import { tFor } from "../../i18n";
+import { canWebGL } from "../../components/v2/world/useWorldTheme";
+
+const ArcadeScene = lazy(() => import("../../components/v2/world/WorldScenes").then((m) => ({ default: m.ArcadeScene })));
 
 const GAMES: Array<{ id: GameId; icon: typeof Blocks; tone: string; minutes: number }> = [
   { id: "builder", icon: Blocks, tone: "bg-coral text-ink-900", minutes: 3 },
@@ -17,12 +21,23 @@ export default function Play() {
   const { profile } = useAuth();
   const t = tFor(profile?.learning_language);
   const [first, ...rest] = GAMES;
+  const navigate = useNavigate();
+  const [webgl] = useState(canWebGL);
 
   return (
     <div className="mx-auto max-w-xl">
       <p className="eyebrow mb-1">{t("games.eyebrow")}</p>
       <h1 className="page-title mb-1">{t("games.title")}</h1>
-      <p className="mb-6 text-paper-muted">{t("games.subtitle")}</p>
+      <p className="mb-4 text-paper-muted">{t("games.subtitle")}</p>
+
+      {webgl && (
+        <section className="world-sky relative -mx-4 mb-5 overflow-hidden sm:mx-0 sm:rounded-3xl">
+          <Suspense fallback={<div style={{ height: 300 }} />}>
+            <ArcadeScene games={GAMES.map((g) => g.id)} onOpen={(id) => navigate(`/play/${id}`)} height={300} label={t("games.arcadeLabel")} />
+          </Suspense>
+          <p className="pointer-events-none absolute bottom-3 left-4 rounded-full bg-ink-900/70 px-3 py-1 text-xs font-semibold text-paper-muted backdrop-blur-sm">{t("games.arcadeHint")}</p>
+        </section>
+      )}
 
       <Link
         to={`/play/${first.id}`}

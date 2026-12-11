@@ -941,6 +941,8 @@ export const en = {
     pathSceneHint: "Tap a room to see it",
     pathFloorsLabel: "Floors",
     pathEnter: "Enter",
+    librarySceneLabel: "A small library island with shelves, a reading table and Maica.",
+    meSceneLabel: "Maica's corner, with a trophy for your level {{level}}.",
     floorMine: "Your floor",
     floorName: "Floor {{level}}",
     floorRooms: "{{done}} of {{total}} rooms complete",
@@ -980,6 +982,8 @@ export const en = {
   },
   games: {
     comboPop: "Combo ×{{n}}!",
+    arcadeLabel: "Arcade island with four game machines. Tap one to play.",
+    arcadeHint: "Tap a machine to play",
     eyebrow: "Play",
     title: "Quick games",
     subtitle: "Short rounds that train what you've learned. XP counts once a day per game.",

@@ -946,6 +946,8 @@ export const ca: Shape<typeof en> = {
     pathSceneHint: "Toca una sala per veure-la",
     pathFloorsLabel: "Pisos",
     pathEnter: "Entra",
+    librarySceneLabel: "Una illa-biblioteca amb prestatges, una taula de lectura i la Maica.",
+    meSceneLabel: "El racó de la Maica, amb un trofeu del teu nivell {{level}}.",
     floorMine: "El teu pis",
     floorName: "Pis {{level}}",
     floorRooms: "{{done}} de {{total}} sales completes",
@@ -985,6 +987,8 @@ export const ca: Shape<typeof en> = {
   },
   games: {
     comboPop: "Combo ×{{n}}!",
+    arcadeLabel: "Illa recreativa amb quatre màquines de joc. Toca'n una per jugar.",
+    arcadeHint: "Toca una màquina per jugar",
     eyebrow: "Juga",
     title: "Jocs ràpids",
     subtitle: "Rondes curtes per entrenar el que has après. L'XP compta un cop al dia per joc.",

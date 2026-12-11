@@ -1,10 +1,13 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { hubById, visibleItems, type HubId } from "../../lib/hubs";
 import { HUB_ICONS } from "../../components/hubIcons";
 import { countDue } from "../../lib/srs";
 import { tFor } from "../../i18n";
+import { canWebGL } from "../../components/v2/world/useWorldTheme";
+
+const LibraryScene = lazy(() => import("../../components/v2/world/WorldScenes").then((m) => ({ default: m.LibraryScene })));
 
 /**
  * Biblioteca de la versión nueva: todo lo que no es el camino del día, para
@@ -16,6 +19,7 @@ export default function Library() {
   const language = profile?.learning_language || "en";
   const ca = language === "ca";
   const [due, setDue] = useState(0);
+  const [webgl] = useState(canWebGL);
 
   useEffect(() => {
     if (profile) void countDue(profile.id, language).then(setDue).catch(() => 0);
@@ -52,7 +56,14 @@ export default function Library() {
   return (
     <div className="mx-auto max-w-3xl">
       <p className="eyebrow mb-1">{t("v2.libraryEyebrow")}</p>
-      <h1 className="page-title mb-6">{t("v2.libraryTitle")}</h1>
+      <h1 className="page-title mb-4">{t("v2.libraryTitle")}</h1>
+      {webgl && (
+        <section className="world-sky -mx-4 mb-6 overflow-hidden sm:mx-0 sm:rounded-3xl">
+          <Suspense fallback={<div style={{ height: 240 }} />}>
+            <LibraryScene height={240} label={t("v2.librarySceneLabel")} />
+          </Suspense>
+        </section>
+      )}
       {shelf("learn", hubById("learn")[ca ? "ca" : "en"].title, "bg-sky/15 text-sky")}
       {shelf("remember", hubById("remember")[ca ? "ca" : "en"].title, "bg-mint/15 text-mint")}
     </div>

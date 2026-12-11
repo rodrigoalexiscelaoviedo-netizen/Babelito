@@ -40,6 +40,7 @@ const PathPage = lazy(() => import("./pages/v2/Path"));
 const Play = lazy(() => import("./pages/v2/Play"));
 const Library = lazy(() => import("./pages/v2/Library"));
 const Room = lazy(() => import("./pages/v2/Room"));
+const MeV2 = lazy(() => import("./pages/v2/Me"));
 const GAMES = {
   builder: lazy(() => import("./pages/v2/games/Builder")),
   speed: lazy(() => import("./pages/v2/games/Speed")),
@@ -57,6 +58,11 @@ function SituationDetailRoute() {
   const v = useUiVersion();
   const { search } = useLocation();
   return v === "v2" && !search.includes("step=") ? <Room /> : <SituationDetail />;
+}
+
+/** Me: en la versión nueva, con el rincón de Maica arriba. */
+function MeRoute() {
+  return useUiVersion() === "v2" ? <MeV2 /> : <Hub id="me" />;
 }
 
 /** Un juego por nombre; si no existe, vuelve a la lista. */
@@ -128,7 +134,7 @@ export default function App() {
         <Route path="/speak" element={<Shell><Hub id="speak" /></Shell>} />
         <Route path="/learn" element={<Shell><Hub id="learn" /></Shell>} />
         <Route path="/remember" element={<Shell><Hub id="remember" /></Shell>} />
-        <Route path="/me" element={<Shell><Hub id="me" /></Shell>} />
+        <Route path="/me" element={<Shell><MeRoute /></Shell>} />
         <Route path="/lens" element={<Shell><Lens /></Shell>} />
         {/* El plan se fusionó: hoy está en Inicio y la semana en Progreso. */}
         <Route path="/plan" element={<Navigate to="/progress" replace />} />
