@@ -369,6 +369,11 @@ export const en = {
     sayNow: "Say it now",
   },
   review: {
+    corridorLabel: "Review corridor with {{n}} doors. Answer to open each one.",
+    exit: "Leave review",
+    doorOpen: "Correct! The door opens.",
+    doorLocked: "Not this time. It comes back at the end.",
+    walkOn: "Walk on",
     loadingPrep: "Preparing your review…",
     caughtTitle: "You're all caught up",
     caughtSub: "Nothing to review today. Learn new phrases from a situation, a story or the phrase library.",

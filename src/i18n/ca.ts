@@ -374,6 +374,11 @@ export const ca: Shape<typeof en> = {
     sayNow: "Digues-ho ara",
   },
   review: {
+    corridorLabel: "Passadís de repàs amb {{n}} portes. Respon per obrir-les.",
+    exit: "Surt del repàs",
+    doorOpen: "Correcte! La porta s'obre.",
+    doorLocked: "Aquesta vegada no. Tornarà al final.",
+    walkOn: "Endavant",
     loadingPrep: "Preparant el repàs…",
     caughtTitle: "Ja ho tens tot al dia",
     caughtSub: "Avui no hi ha res per repassar. Aprèn frases noves d'una situació, una història o la biblioteca d'expressions.",

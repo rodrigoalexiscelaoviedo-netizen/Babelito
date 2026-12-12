@@ -1,7 +1,10 @@
 import { maicaEmit } from "../lib/maicaBus";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRight, BookOpen, CheckCircle2, Library, Volume2, XCircle } from "lucide-react";
+import { ArrowRight, BookOpen, CheckCircle2, Library, Volume2, X, XCircle } from "lucide-react";
+import { useUiVersion } from "../lib/uiVersion";
+import { canWebGL } from "../components/v2/world/useWorldTheme";
+import type { DoorResult } from "../components/v2/world/CorridorScene";
 import { useAuth } from "../context/AuthContext";
 import { awardXp, reviewXp } from "../lib/xp";
 import { localDateISO } from "../lib/dates";
@@ -30,6 +33,8 @@ import AchievementCelebration from "../components/AchievementCelebration";
 import { tFor } from "../i18n";
 
 type T = ReturnType<typeof tFor>;
+
+const CorridorScene = lazy(() => import("../components/v2/world/CorridorScene"));
 
 interface Entry {
   item: ReviewItem;
@@ -80,6 +85,11 @@ export default function Review() {
   const [stats, setStats] = useState({ firstTry: 0, firstTryRight: 0, learned: 0 });
   const [missed, setMissed] = useState<ReviewItem[]>([]);
   const [newAchievements, setNewAchievements] = useState<AchievementDef[]>([]);
+  const [results, setResults] = useState<DoorResult[]>([]);
+  // Versión nueva con 3D: el repaso es un pasillo de puertas en primera persona.
+  const v2 = useUiVersion() === "v2";
+  const [webgl] = useState(canWebGL);
+  const immersive = v2 && webgl;
   const poolRef = useRef<Pool>({ chunks: [], words: [] });
   const metaRef = useRef<Record<string, ReviewMeta>>({});
 
@@ -107,6 +117,7 @@ export default function Review() {
     setPos(0);
     setAnswered(null);
     setMissed([]);
+    setResults([]);
     setStats({ firstTry: 0, firstTryRight: 0, learned: 0 });
     setPhase("session");
   }, [profile]);
@@ -147,6 +158,11 @@ export default function Review() {
     }
 
     const newQueue = [...queue, ...next];
+    setResults((r) => {
+      const out = [...r];
+      out[pos] = answered.correct ? "right" : "wrong";
+      return out;
+    });
     setQueue(newQueue);
     setAnswered(null);
     if (pos + 1 >= newQueue.length) {
@@ -243,6 +259,49 @@ export default function Review() {
 
   if (!entry) return null;
 
+  if (immersive) {
+    return (
+      <div className="world-sky fixed inset-0 z-[60] overflow-hidden">
+        <Suspense fallback={null}>
+          <CorridorScene
+            total={queue.length}
+            pos={pos}
+            results={results}
+            retries={queue.map((q) => q.retry)}
+            answered={answered}
+            label={t("review.corridorLabel", { n: queue.length })}
+          />
+        </Suspense>
+        <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+          <Link to="/" className="hud-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full" aria-label={t("review.exit")}>
+            <X size={20} aria-hidden />
+          </Link>
+          <div className="hud-chip pointer-events-auto min-w-0 flex-1 rounded-2xl px-3 py-1.5">
+            <p className="truncate text-[11px] font-semibold text-paper-muted">{entry.retry ? t("review.tryOnce") : t("review.review")}</p>
+            <h1 className="truncate font-display text-base font-extrabold text-paper">{t(KIND_KEY[entry.kind])}</h1>
+          </div>
+          <span className="hud-chip pointer-events-auto shrink-0 rounded-full px-3 py-2 font-display text-sm font-bold tabular-nums text-paper" aria-label={`${pos + 1} / ${queue.length}`}>
+            {pos + 1}/{queue.length}
+          </span>
+        </header>
+        <section className="hud-panel pointer-events-auto absolute inset-x-0 bottom-0 z-20 mx-auto max-h-[64dvh] max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" aria-label={t("review.review")}>
+          <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} answered={answered} t={t} accentFallback={accentFallback} bare />
+          {answered && (
+            <div className="mt-3 animate-fade-up space-y-3">
+              <div role="status" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ${answered.correct ? "bg-mint/10 text-mint" : "bg-coral/10 text-coral"}`}>
+                {answered.correct ? <CheckCircle2 size={16} aria-hidden /> : <XCircle size={16} aria-hidden />}
+                {answered.correct ? (entry.retry ? t("review.gotItNow") : t("review.doorOpen")) : t("review.doorLocked")}
+              </div>
+              <button className="btn-mint w-full py-3 text-base" onClick={() => void next()}>
+                {pos + 1 < queue.length ? t("review.walkOn") : t("review.finish")}
+              </button>
+            </div>
+          )}
+        </section>
+      </div>
+    );
+  }
+
   return (
     <div className="animate-fade-up mx-auto max-w-lg">
       <header className="mb-4 flex items-end justify-between">
@@ -325,7 +384,9 @@ function CardBody({
   answered,
   t,
   accentFallback,
+  bare = false,
 }: {
+  bare?: boolean;
   entry: Entry;
   say: (t: string) => void;
   onAnswer: (correct: boolean) => void;
@@ -347,7 +408,7 @@ function CardBody({
 
   if (kind === "meet") {
     return (
-      <div className="card p-6">
+      <div className={bare ? "" : "card p-6"}>
         <div className="flex items-start gap-4">
           <SpeakerButton onClick={() => say(item.content)} label={t("review.listen")} />
           <div className="min-w-0">
@@ -379,7 +440,7 @@ function CardBody({
   if (kind === "listen" && entry.listen) {
     const { options, correctIndex } = entry.listen;
     return (
-      <div className="card p-6">
+      <div className={bare ? "" : "card p-6"}>
         <div className="mb-5 flex items-center gap-4">
           <SpeakerButton onClick={() => say(item.content)} label={t("review.playAgain")} />
           <p className="text-paper-muted">{t("review.listenWhich")}</p>
@@ -421,7 +482,7 @@ function CardBody({
   if (kind === "gap" && entry.gap) {
     const g = entry.gap;
     return (
-      <div className="card p-6">
+      <div className={bare ? "" : "card p-6"}>
         <p className="mb-5 font-display text-xl font-semibold leading-relaxed">
           {g.before}
           <span className={`mx-1 inline-block min-w-[3.5rem] border-b-2 text-center ${picked === null ? "border-coral text-transparent" : answered?.correct ? "border-mint text-mint" : "border-coral text-coral"}`}>
@@ -465,7 +526,7 @@ function CardBody({
 
   // say
   return (
-    <div className="card p-5">
+    <div className={bare ? "" : "card p-5"}>
       <p className="mb-1 eyebrow">{typeLabel}</p>
       <p className="mb-4 font-display text-2xl font-semibold leading-snug">{item.content}</p>
       <ShadowingBlock text={item.content} lang={accentFallback} label={t("review.listenThenSay")} onResult={(r) => onAnswer(r.ok || (r.score ?? 0) >= 70)} />
