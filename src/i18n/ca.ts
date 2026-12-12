@@ -1047,6 +1047,7 @@ export const ca: Shape<typeof en> = {
     },
   },
   games: {
+    cabinetLabel: "Màquina recreativa de {{g}}. El joc és a la pantalla.",
     comboPop: "Combo ×{{n}}!",
     arcadeLabel: "Illa recreativa amb quatre màquines de joc. Toca'n una per jugar.",
     arcadeHint: "Toca una màquina per jugar",

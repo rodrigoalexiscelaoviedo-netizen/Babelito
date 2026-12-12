@@ -1042,6 +1042,7 @@ export const en = {
     },
   },
   games: {
+    cabinetLabel: "Arcade machine for {{g}}. The game is on its screen.",
     comboPop: "Combo ×{{n}}!",
     arcadeLabel: "Arcade island with four game machines. Tap one to play.",
     arcadeHint: "Tap a machine to play",

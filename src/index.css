@@ -887,3 +887,15 @@ body {
 .hud-chip { background: rgb(var(--ink-900) / 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(var(--ink-600)); color: rgb(var(--paper)); }
 /* Pantalla de juego: sin rebote ni selección al arrastrar en móvil/PWA. */
 .world-sky.fixed { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; height: 100dvh; }
+
+/* Pantalla de la máquina del arcade: se enciende cuando llegas a ella. */
+@keyframes screen-on {
+  0% { opacity: 0; transform: scaleY(0.02); filter: brightness(3); }
+  60% { opacity: 1; transform: scaleY(1.02); filter: brightness(1.4); }
+  100% { opacity: 1; transform: scaleY(1); filter: none; }
+}
+.animate-screen-on { animation: screen-on 0.45s ease-out 1.1s both; }
+.arcade-screen { box-shadow: 0 0 0 3px rgb(var(--ink-600)), 0 0 28px rgb(var(--coral) / 0.25); }
+@media (prefers-reduced-motion: reduce) {
+  .animate-screen-on { animation: none; }
+}
