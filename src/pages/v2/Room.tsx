@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, Star } from "lucide-react";
+import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, ScanEye, Star } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { SITUATIONS_CA } from "../../lib/situationsDataCa";
 import { getSituation, loadProgress, nextStep, saveStep, stepDone, stepsCount, type SituationSteps, type StepKey } from "../../lib/situations";
@@ -14,6 +14,7 @@ import type { PinState } from "../../components/v2/world/RoomScene";
 import type { Card3DData, RoomMode } from "../../components/v2/world/ImmersiveRoom";
 import type { NpcReaction } from "../../components/v2/world/Npc";
 import { CallHud, HudPanel, PhrasesHud, QuizHud, TalkHud } from "../../components/v2/room/StepHuds";
+import { ExploreHud, useExplore } from "../../components/v2/room/ExploreHud";
 import { roomStars } from "./Path";
 import { tFor } from "../../i18n";
 import SituationDetail from "../SituationDetail";
@@ -68,6 +69,17 @@ export default function Room() {
     (text: string, onEnd?: () => void, alt = false) => speak(text, { voiceName: prefs.voiceName ?? undefined, rate: prefs.voiceRate, lang: prefs.voiceAccent || lang, alt, onEnd }),
     [prefs.voiceName, prefs.voiceRate, prefs.voiceAccent, lang]
   );
+  const ex = useExplore(pack?.id ?? "", profile?.learning_language, say);
+  const [exSaving, setExSaving] = useState(false);
+  const [exSaved, setExSaved] = useState(false);
+  const saveObjects = async () => {
+    if (!profile || !pack) return;
+    setExSaving(true);
+    const l = profile.learning_language || "en";
+    await Promise.all(ex.finds.map((f) => addToReview(profile.id, { item_type: "word", content: ex.word(f), prompt: f.word.es, source_ref: `room:${pack.id}` }, l)));
+    setExSaving(false);
+    setExSaved(true);
+  };
   const react = useCallback((kind: NpcReaction["kind"]) => setReaction((r) => ({ kind, n: (r?.n ?? 0) + 1 })), []);
 
   const record = useCallback(
@@ -125,6 +137,7 @@ export default function Room() {
     <div className="world-sky fixed inset-0 z-[60] overflow-hidden">
       <Suspense fallback={null}>
         <ImmersiveRoom
+          explore={mode === "explore" ? ex.view : null}
           situationId={pack.id}
           mode={mode}
           states={states}
@@ -153,9 +166,9 @@ export default function Room() {
         )}
         <div className="hud-chip pointer-events-auto min-w-0 flex-1 rounded-2xl px-3 py-1.5">
           <p className="truncate text-[11px] font-semibold text-paper-muted">
-            {mode === "overview" ? t("v2.room.eyebrow", { l: pack.level }) : `${pack.title} · ${t("v2.stepOf", { i: ORDER.indexOf(mode) + 1 })}`}
+            {mode === "overview" ? t("v2.room.eyebrow", { l: pack.level }) : mode === "explore" ? pack.title : `${pack.title} · ${t("v2.stepOf", { i: ORDER.indexOf(mode) + 1 })}`}
           </p>
-          <h1 className="truncate font-display text-base font-extrabold text-paper">{mode === "overview" ? pack.title : t(STEP_TITLE[mode])}</h1>
+          <h1 className="truncate font-display text-base font-extrabold text-paper">{mode === "overview" ? pack.title : mode === "explore" ? t("v2.explore.title") : t(STEP_TITLE[mode])}</h1>
         </div>
         <span className="hud-chip pointer-events-auto flex shrink-0 items-center gap-0.5 rounded-full px-2.5 py-2" aria-label={t("v2.room.progress", { n: done })}>
           {[0, 1, 2].map((i) => (
@@ -198,10 +211,22 @@ export default function Room() {
           <button type="button" onClick={() => enter(suggested)} disabled={!loaded} className="btn-coral w-full py-3.5 text-base">
             <SugIcon size={18} aria-hidden /> {t("v2.room.enter", { s: t(STEP_TITLE[suggested]) })}
           </button>
+          <button
+            type="button"
+            onClick={() => {
+              playSound("tap");
+              ex.reset();
+              setMode("explore");
+            }}
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-paper ring-1 ring-ink-600 transition hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral"
+          >
+            <ScanEye size={16} className="text-gold-soft" aria-hidden /> {t("v2.explore.open")} <span className="font-normal text-paper-faint">· {t("v2.explore.openHint")}</span>
+          </button>
           <p className="mt-2 text-center text-[11px] text-paper-faint">{t("v2.room.colorHint")}</p>
         </HudPanel>
       )}
 
+      {mode === "explore" && <ExploreHud ex={ex} t={t} say={say} onSave={() => void saveObjects()} saving={exSaving} saved={exSaved} onExit={() => setMode("overview")} />}
       {mode === "phrases" && (
         <PhrasesHud
           pack={pack}

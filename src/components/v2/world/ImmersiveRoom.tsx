@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { DragContext } from "./Stage";
@@ -10,9 +10,15 @@ import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
 import { PROPS } from "./props";
 import { FALLBACK, KITS, Pin, Ring, STATIONS, Shell, Station, type PinState } from "./RoomScene";
 import type { StepKey } from "../../../lib/situations";
+import type { RoomFind } from "../../../lib/roomObjects";
 
 type V3 = [number, number, number];
-export type RoomMode = "overview" | StepKey;
+export type RoomMode = "overview" | "explore" | StepKey;
+
+/** «Mirar alrededor»: de pie en la alfombra, giras 360°. */
+const EXPLORE = { eye: [0.4, 1.3, 2.4] as V3, look: [0.3, 0.8, -1.0] as V3 };
+/** Giro máximo al mirar: de la puerta (izquierda) a la ventana (derecha); detrás solo hay pared. */
+const EXPLORE_YAW = 1.9;
 
 /** Dónde te paras en cada puesto (ojos) y a qué miras. */
 const POSES: Record<StepKey, { eye: V3; look: V3 }> = {
@@ -70,11 +76,11 @@ function Rig({ mode, yaw }: { mode: RoomMode; yaw: React.MutableRefObject<number
       tLook = new THREE.Vector3(0, portrait ? -1.3 : 0.1, 0);
       tEye = new THREE.Vector3(Math.cos(el) * Math.sin(az) * dist, Math.sin(el) * dist + 0.5, Math.cos(el) * Math.cos(az) * dist);
     } else {
-      const pose = POSES[mode];
+      const pose = mode === "explore" ? EXPLORE : POSES[mode];
       tFov = aspect < 0.8 ? 70 : 52;
       tEye = new THREE.Vector3(...pose.eye);
       const dir = new THREE.Vector3(...pose.look).sub(tEye);
-      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.clamp(yaw.current, -0.75, 0.75));
+      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.clamp(yaw.current, mode === "explore" ? -EXPLORE_YAW : -0.75, mode === "explore" ? EXPLORE_YAW : 0.75));
       tLook = tEye.clone().add(dir);
     }
     const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
@@ -209,7 +215,115 @@ function Card3D({ p, card, flipped, onTap }: { p: WorldPalette; card: Card3DData
   );
 }
 
+function labelTexture(word: string, sub: string, bg: string, fg: string) {
+  const c = document.createElement("canvas");
+  c.width = 512;
+  c.height = 200;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = bg;
+    g.beginPath();
+    g.roundRect(6, 6, 500, 150, 40);
+    g.fill();
+    // Piquito hacia el objeto
+    g.beginPath();
+    g.moveTo(230, 154);
+    g.lineTo(256, 194);
+    g.lineTo(282, 154);
+    g.fill();
+    g.fillStyle = fg;
+    g.textAlign = "center";
+    let size = 76;
+    do {
+      g.font = `800 ${size}px Unbounded, Figtree, system-ui, sans-serif`;
+      size -= 4;
+    } while (g.measureText(word).width > 450 && size > 28);
+    g.fillText(word, 256, sub ? 92 : 108);
+    if (sub) {
+      g.globalAlpha = 0.7;
+      g.font = "600 36px Figtree, system-ui, sans-serif";
+      g.fillText(sub, 256, 138);
+    }
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** Etiqueta flotante con el nombre del objeto; entra con un saltito. */
+function FindLabel({ at, word, sub, bg, fg }: { at: V3; word: string; sub: string; bg: string; fg: string }) {
+  const tex = useMemo(() => labelTexture(word, sub, bg, fg), [word, sub, bg, fg]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  const ref = useRef<THREE.Sprite>(null);
+  const t0 = useRef(0);
+  useFrame((st, dt) => {
+    const sp = ref.current;
+    if (!sp) return;
+    t0.current = Math.min(1, t0.current + dt * 4);
+    const e = 1 - Math.pow(1 - t0.current, 3);
+    const k = 0.2 + e * 0.8 + Math.sin(t0.current * Math.PI) * 0.15;
+    // Tamaño casi constante en pantalla: lejos crece, cerca no tapa la vista.
+    const h = THREE.MathUtils.clamp(st.camera.position.distanceTo(sp.position) * 0.12, 0.16, 0.55) * k;
+    sp.scale.set(h * 2.56, h, 1);
+    sp.position.set(at[0], at[1] + Math.sin(st.clock.elapsedTime * 1.6) * 0.03, at[2]);
+  });
+  return (
+    <sprite ref={ref} position={at} renderOrder={10}>
+      <spriteMaterial map={tex} transparent depthTest={false} />
+    </sprite>
+  );
+}
+
+/** Destello sobre lo que aún no has descubierto. */
+function Sparkle({ at, color }: { at: V3; color: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((st) => {
+    const m = ref.current;
+    if (!m) return;
+    const t = st.clock.elapsedTime;
+    m.rotation.y = t * 1.8;
+    m.position.y = at[1] - 0.25 + Math.sin(t * 2.4 + at[0]) * 0.06;
+    const s = 1 + Math.sin(t * 4 + at[2]) * 0.18;
+    m.scale.setScalar(s);
+  });
+  return (
+    <mesh ref={ref} position={[at[0], at[1] - 0.25, at[2]]}>
+      <octahedronGeometry args={[0.09, 0]} />
+      <meshBasicMaterial color={color} />
+    </mesh>
+  );
+}
+
+/** Zona invisible que se toca para nombrar un objeto. */
+function FindZone({ f, onFind }: { f: RoomFind; onFind: (key: string) => void }) {
+  const dragged = useContext(DragContext);
+  return (
+    <mesh
+      position={f.at}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!dragged?.current) onFind(f.key);
+      }}
+      onPointerOver={() => (document.body.style.cursor = "pointer")}
+      onPointerOut={() => (document.body.style.cursor = "")}
+    >
+      <boxGeometry args={f.size} />
+      <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+    </mesh>
+  );
+}
+
+export interface ExploreView {
+  finds: RoomFind[];
+  /** Objetos con la etiqueta visible: clave → [palabra, ayuda]. */
+  labels: Record<string, [string, string]>;
+  /** Objetos con destello (aún por descubrir). */
+  sparkles: string[];
+  onFind: (key: string) => void;
+}
+
 interface Props {
+  explore?: ExploreView | null;
   situationId: string;
   mode: RoomMode;
   states: Record<StepKey, PinState>;
@@ -230,7 +344,7 @@ interface Props {
  * puesto; la cámara entra y quedas en primera persona frente al personaje o
  * la pizarra. Arrastrar gira la sala (o la mirada, dentro de un puesto).
  */
-export default function ImmersiveRoom({ situationId, mode, states, progress, onSelect, speaking = null, reaction, card, cardFlipped = false, onCardTap, cheer = 0, label }: Props) {
+export default function ImmersiveRoom({ explore = null, situationId, mode, states, progress, onSelect, speaking = null, reaction, card, cardFlipped = false, onCardTap, cheer = 0, label }: Props) {
   const theme = useWorldTheme();
   const base = PALETTES[theme];
   const color = 0.18 + (Math.min(4, progress) / 4) * 0.82;
@@ -253,6 +367,8 @@ export default function ImmersiveRoom({ situationId, mode, states, progress, onS
     return () => document.removeEventListener("visibilitychange", on);
   }, []);
   const fp = mode !== "overview";
+  const exploring = mode === "explore";
+  const pick = exploring ? () => undefined : onSelect;
 
   useEffect(() => {
     yaw.current = 0;
@@ -286,7 +402,8 @@ export default function ImmersiveRoom({ situationId, mode, states, progress, onS
         if (!start.current) return;
         const dx = e.clientX - start.current.x;
         if (Math.abs(dx) > 6) dragged.current = true;
-        yaw.current = start.current.yaw - dx * (fp ? 0.004 : 0.008);
+        const y = start.current.yaw - dx * (fp && !exploring ? 0.004 : 0.008);
+        yaw.current = exploring ? THREE.MathUtils.clamp(y, -EXPLORE_YAW, EXPLORE_YAW) : fp ? THREE.MathUtils.clamp(y, -0.75, 0.75) : y;
       }}
       onPointerUp={() => {
         start.current = null;
@@ -331,20 +448,22 @@ export default function ImmersiveRoom({ situationId, mode, states, progress, onS
             </group>
           )}
 
-          <Station k="phrases" onSelect={onSelect}>
+          <Station k="phrases" onSelect={pick}>
             <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
           </Station>
-          <Station k="quiz" onSelect={onSelect}>
+          <Station k="quiz" onSelect={pick}>
             <Quiz p={p} position={STATIONS.quiz.at} rotationY={STATIONS.quiz.r} accent={accent} />
             <Npc p={p} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.cobaltDeep} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
           </Station>
-          <Station k="dialogue" onSelect={onSelect}>
+          <Station k="dialogue" onSelect={pick}>
             <Dialogue p={p} position={STATIONS.dialogue.at} rotationY={STATIONS.dialogue.r} accent={accent} />
             <Npc p={p} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
           </Station>
+          {!exploring && (
           <Station k="roleplay" onSelect={onSelect}>
             <Npc p={p} boss position={NPC_AT.roleplay} faceTo={eyeOf("roleplay")} accent={p.ink} talking={npcTalk("roleplay")} reaction={npcReact("roleplay")} />
           </Station>
+          )}
           {kit.decor.map((d, i) => {
             const C = PROPS[d.k];
             return <C key={i} p={p} position={d.at} rotationY={d.r ?? 0} accent={accent} />;
@@ -359,9 +478,24 @@ export default function ImmersiveRoom({ situationId, mode, states, progress, onS
             </>
           )}
 
+          {exploring && explore && (
+            <group>
+              {explore.finds.map((f) => (
+                <FindZone key={f.key} f={f} onFind={explore.onFind} />
+              ))}
+              {explore.finds.map((f) =>
+                explore.labels[f.key] ? (
+                  <FindLabel key={`l${f.key}`} at={f.label} word={explore.labels[f.key][0]} sub={explore.labels[f.key][1]} bg={base.paper} fg={base.ink} />
+                ) : explore.sparkles.includes(f.key) ? (
+                  <Sparkle key={`s${f.key}`} at={f.label} color={base.gold} />
+                ) : null
+              )}
+            </group>
+          )}
+
           {mode === "phrases" && card && onCardTap && <Card3D p={base} card={card} flipped={cardFlipped} onTap={onCardTap} />}
 
-          <Maica3D palette={base} position={fp ? [0.9, 0, 2.3] : [0.4, 0, 2.2]} rotationY={-0.5} scale={1.2} hopSignal={hop} mood={progress >= 4 ? "celebrating" : "happy"} />
+          <Maica3D palette={base} position={exploring ? [-1.1, 0, 0.6] : fp ? [0.9, 0, 2.3] : [0.4, 0, 2.2]} rotationY={exploring ? 0.69 : -0.5} scale={exploring ? 0.9 : 1.2} hopSignal={hop} mood={progress >= 4 ? "celebrating" : "happy"} />
           {burst && <Burst at={[0.4, 1.2, 2.2]} colors={[base.gold, base.mint, base.cobaltLight, base.rose]} onDone={() => setBurst(false)} />}
         </DragContext.Provider>
       </Canvas>
