@@ -5,7 +5,7 @@ import type { WorldPalette } from "./palette";
 import { prefersReducedMotion } from "./useWorldTheme";
 
 /** true mientras la persona arrastra (para no confundir un giro con un toque). */
-const DragContext = createContext<{ current: boolean }>({ current: false });
+export const DragContext = createContext<{ current: boolean }>({ current: false });
 export const useDragged = () => useContext(DragContext);
 
 interface StageProps {

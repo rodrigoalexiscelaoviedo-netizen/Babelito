@@ -879,3 +879,11 @@ body {
 .deck-enter { animation: deck-enter 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
 @keyframes deck-enter { from { opacity: 0; translate: 24px 0; } }
 @media (prefers-reduced-motion: reduce) { .deck-enter { animation: none; } }
+
+/* ── Sala inmersiva (v2): capas sobre la escena ─────────────────────────────── */
+.hud-panel { background: rgb(var(--ink-900) / 0.86); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 -10px 40px -18px rgb(var(--shadow) / 0.5), inset 0 1px 0 rgb(var(--ink-600)); }
+.hud-bubble { background: rgb(var(--ink-800) / 0.94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 30px -14px rgb(var(--shadow) / 0.55), inset 0 0 0 1px rgb(var(--ink-600)); }
+.hud-bubble::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; transform: translateX(-50%) rotate(45deg); background: inherit; box-shadow: inset -1px -1px 0 rgb(var(--ink-600)); }
+.hud-chip { background: rgb(var(--ink-900) / 0.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: inset 0 0 0 1px rgb(var(--ink-600)); color: rgb(var(--paper)); }
+/* Pantalla de juego: sin rebote ni selección al arrastrar en móvil/PWA. */
+.world-sky.fixed { overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; height: 100dvh; }

@@ -1,0 +1,370 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+import { DragContext } from "./Stage";
+import Maica3D from "./Maica3D";
+import Burst from "./Burst";
+import Npc, { type NpcReaction } from "./Npc";
+import { PALETTES, type WorldPalette } from "./palette";
+import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
+import { PROPS } from "./props";
+import { FALLBACK, KITS, Pin, Ring, STATIONS, Shell, Station, type PinState } from "./RoomScene";
+import type { StepKey } from "../../../lib/situations";
+
+type V3 = [number, number, number];
+export type RoomMode = "overview" | StepKey;
+
+/** Dónde te paras en cada puesto (ojos) y a qué miras. */
+const POSES: Record<StepKey, { eye: V3; look: V3 }> = {
+  phrases: { eye: [-0.15, 1.2, -0.3], look: [-0.15, 1.3, -2.9] },
+  quiz: { eye: [-0.15, 1.18, -1.7], look: [-2.45, 1.0, -1.7] },
+  dialogue: { eye: [0.55, 1.18, -0.35], look: [2.3, 1.0, 1.2] },
+  roleplay: { eye: [-0.2, 1.18, 1.35], look: [-2.3, 1.05, 1.35] },
+};
+const NPC_AT: Record<"quiz" | "dialogue" | "roleplay", V3> = {
+  quiz: [-2.45, 0, -1.7],
+  dialogue: [2.3, 0, 1.2],
+  roleplay: [-2.3, 0, 1.35],
+};
+
+/**
+ * Paleta apagada: la sala empieza casi gris y recupera el color con cada paso
+ * hecho (como en Noun Town, donde cada palabra le devuelve color al pueblo).
+ */
+function tint(p: WorldPalette, amount: number): WorldPalette {
+  const out = { ...p } as Record<string, string | number>;
+  const hsl = { h: 0, s: 0, l: 0 };
+  for (const [k, v] of Object.entries(p)) {
+    if (typeof v !== "string" || !v.startsWith("#") || k.startsWith("sky") || k.startsWith("hemi")) continue;
+    const c = new THREE.Color(v);
+    c.getHSL(hsl);
+    c.setHSL(hsl.h, hsl.s * amount, hsl.l);
+    out[k] = `#${c.getHexString()}`;
+  }
+  return out as unknown as WorldPalette;
+}
+
+/** Cámara: vista general en diagonal o tus ojos en un puesto; vuela de una a otra. */
+function Rig({ mode, yaw }: { mode: RoomMode; yaw: React.MutableRefObject<number> }) {
+  const get = useThree((s) => s.get);
+  const eye = useRef(new THREE.Vector3(14, 12, 14));
+  const look = useRef(new THREE.Vector3(0, 0.6, 0));
+  const fov = useRef(30);
+  const reduced = prefersReducedMotion();
+
+  useFrame((_, dt) => {
+    const st = get();
+    const cam = st.camera as THREE.PerspectiveCamera;
+    const aspect = st.size.width / Math.max(1, st.size.height);
+    let tEye: THREE.Vector3;
+    let tLook: THREE.Vector3;
+    let tFov: number;
+    if (mode === "overview") {
+      tFov = 30;
+      const half = Math.min(Math.tan(THREE.MathUtils.degToRad(tFov / 2)), Math.tan(THREE.MathUtils.degToRad(tFov / 2)) * aspect);
+      const portrait = aspect < 0.8;
+      const dist = (portrait ? 5.0 : 4.6) / half;
+      const az = Math.PI / 4 + yaw.current;
+      const el = THREE.MathUtils.degToRad(34);
+      // En vertical, la sala sube para dejar sitio al panel de abajo.
+      tLook = new THREE.Vector3(0, portrait ? -1.3 : 0.1, 0);
+      tEye = new THREE.Vector3(Math.cos(el) * Math.sin(az) * dist, Math.sin(el) * dist + 0.5, Math.cos(el) * Math.cos(az) * dist);
+    } else {
+      const pose = POSES[mode];
+      tFov = aspect < 0.8 ? 70 : 52;
+      tEye = new THREE.Vector3(...pose.eye);
+      const dir = new THREE.Vector3(...pose.look).sub(tEye);
+      dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), THREE.MathUtils.clamp(yaw.current, -0.75, 0.75));
+      tLook = tEye.clone().add(dir);
+    }
+    const k = reduced ? 1 : 1 - Math.exp(-dt * 3.2);
+    eye.current.lerp(tEye, k);
+    look.current.lerp(tLook, k);
+    fov.current += (tFov - fov.current) * k;
+    cam.position.copy(eye.current);
+    cam.fov = fov.current;
+    cam.near = 0.05;
+    cam.far = 120;
+    cam.updateProjectionMatrix();
+    cam.lookAt(look.current);
+  });
+  return null;
+}
+
+function wrap(g: CanvasRenderingContext2D, text: string, maxW: number): string[] {
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (g.measureText(test).width > maxW && line) {
+      lines.push(line);
+      line = w;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+function cardTexture(top: string, main: string, bg: string, fg: string) {
+  const c = document.createElement("canvas");
+  c.width = 768;
+  c.height = 512;
+  const g = c.getContext("2d");
+  if (g) {
+    g.fillStyle = bg;
+    g.beginPath();
+    g.roundRect(8, 8, 752, 496, 48);
+    g.fill();
+    g.fillStyle = fg;
+    g.globalAlpha = 0.75;
+    g.font = "600 34px Figtree, system-ui, sans-serif";
+    wrap(g, top, 660).slice(0, 2).forEach((l, i) => g.fillText(l, 54, 84 + i * 42));
+    g.globalAlpha = 1;
+    let size = 64;
+    let lines: string[] = [];
+    do {
+      g.font = `800 ${size}px Unbounded, Figtree, system-ui, sans-serif`;
+      lines = wrap(g, main, 660);
+      size -= 4;
+    } while (lines.length * size * 1.2 > 300 && size > 30);
+    const lh = (size + 4) * 1.2;
+    const y0 = 290 - ((lines.length - 1) * lh) / 2;
+    lines.forEach((l, i) => g.fillText(l, 54, y0 + i * lh));
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+export interface Card3DData {
+  front: string;
+  frontTop: string;
+  back: string;
+  backTop: string;
+  id: number;
+}
+
+/**
+ * La tarjeta de la frase como objeto de la escena: flota delante de ti, frente
+ * a la pizarra, y gira de verdad al darle vuelta.
+ */
+function Card3D({ p, card, flipped, onTap }: { p: WorldPalette; card: Card3DData; flipped: boolean; onTap: () => void }) {
+  const group = useRef<THREE.Group>(null);
+  const spin = useRef(0);
+  const enter = useRef(0);
+  const front = useMemo(() => cardTexture(card.frontTop, card.front, "#ffffff", "#1a1a2e"), [card.frontTop, card.front]);
+  const back = useMemo(() => cardTexture(card.backTop, card.back, p.cobalt, "#ffffff"), [card.backTop, card.back, p.cobalt]);
+  useEffect(
+    () => () => {
+      front.dispose();
+      back.dispose();
+    },
+    [front, back]
+  );
+  useEffect(() => {
+    enter.current = 0;
+    spin.current = 0;
+  }, [card.id]);
+
+  useFrame((st, dt) => {
+    const g = group.current;
+    if (!g) return;
+    const cam = st.camera as THREE.PerspectiveCamera;
+    const aspect = st.size.width / Math.max(1, st.size.height);
+    const vh = 2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const w = 0.9;
+    // Distancia para que ocupe ~82 % del ancho de la vista, sin pasar de 1,3.
+    const d = Math.min(1.3, w / (0.82 * vh * aspect));
+    const fwd = new THREE.Vector3();
+    cam.getWorldDirection(fwd);
+    const up = new THREE.Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+    enter.current = Math.min(1, enter.current + dt * 3);
+    const e = 1 - Math.pow(1 - enter.current, 3);
+    g.position.copy(cam.position).addScaledVector(fwd, d).addScaledVector(up, vh * d * 0.16 - (1 - e) * 0.4);
+    g.quaternion.copy(cam.quaternion);
+    spin.current += ((flipped ? Math.PI : 0) - spin.current) * Math.min(1, dt * 9);
+    g.rotateY(spin.current);
+    g.rotateX(Math.sin(st.clock.elapsedTime * 1.5) * 0.02);
+  });
+
+  return (
+    <group
+      ref={group}
+      onClick={(e) => {
+        e.stopPropagation();
+        onTap();
+      }}
+    >
+      <mesh>
+        <planeGeometry args={[0.9, 0.6]} />
+        <meshBasicMaterial map={front} transparent side={THREE.FrontSide} />
+      </mesh>
+      <mesh rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[0.9, 0.6]} />
+        <meshBasicMaterial map={back} transparent side={THREE.FrontSide} />
+      </mesh>
+    </group>
+  );
+}
+
+interface Props {
+  situationId: string;
+  mode: RoomMode;
+  states: Record<StepKey, PinState>;
+  /** Pasos hechos (0-4): cuánto color tiene la sala. */
+  progress: number;
+  onSelect: (k: StepKey) => void;
+  speaking?: "npc" | null;
+  reaction?: NpcReaction;
+  card?: Card3DData | null;
+  cardFlipped?: boolean;
+  onCardTap?: () => void;
+  cheer?: number;
+  label: string;
+}
+
+/**
+ * La sala a pantalla completa. En la vista general la ves entera y tocas un
+ * puesto; la cámara entra y quedas en primera persona frente al personaje o
+ * la pizarra. Arrastrar gira la sala (o la mirada, dentro de un puesto).
+ */
+export default function ImmersiveRoom({ situationId, mode, states, progress, onSelect, speaking = null, reaction, card, cardFlipped = false, onCardTap, cheer = 0, label }: Props) {
+  const theme = useWorldTheme();
+  const base = PALETTES[theme];
+  const color = 0.18 + (Math.min(4, progress) / 4) * 0.82;
+  const p = useMemo(() => tint(base, color), [base, color]);
+  const kit = KITS[situationId] ?? FALLBACK;
+  const accent = p[kit.accent];
+  const Quiz = PROPS[kit.quiz];
+  const Dialogue = PROPS[kit.dialogue];
+  const yaw = useRef(0);
+  const dragged = useRef(false);
+  const start = useRef<{ x: number; yaw: number } | null>(null);
+  const [burst, setBurst] = useState(false);
+  const [hop, setHop] = useState(0);
+  const reduced = prefersReducedMotion();
+  // PWA/móvil: con la app en segundo plano no se dibuja nada (batería).
+  const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
+  useEffect(() => {
+    const on = () => setHidden(document.hidden);
+    document.addEventListener("visibilitychange", on);
+    return () => document.removeEventListener("visibilitychange", on);
+  }, []);
+  const fp = mode !== "overview";
+
+  useEffect(() => {
+    yaw.current = 0;
+  }, [mode]);
+
+  useEffect(() => {
+    if (!cheer) return;
+    const id = window.setTimeout(() => {
+      setBurst(true);
+      setHop((h) => h + 1);
+    }, 500);
+    return () => window.clearTimeout(id);
+  }, [cheer]);
+
+  const eyeOf = (k: StepKey) => POSES[k].eye;
+  const order: StepKey[] = ["phrases", "dialogue", "quiz", "roleplay"];
+  const npcTalk = (k: StepKey) => mode === k && speaking === "npc";
+  const npcReact = (k: StepKey) => (mode === k ? reaction : undefined);
+
+  return (
+    <div
+      role="img"
+      aria-label={label}
+      className="absolute inset-0"
+      style={{ touchAction: "none" }}
+      onPointerDown={(e) => {
+        start.current = { x: e.clientX, yaw: yaw.current };
+        dragged.current = false;
+      }}
+      onPointerMove={(e) => {
+        if (!start.current) return;
+        const dx = e.clientX - start.current.x;
+        if (Math.abs(dx) > 6) dragged.current = true;
+        yaw.current = start.current.yaw - dx * (fp ? 0.004 : 0.008);
+      }}
+      onPointerUp={() => {
+        start.current = null;
+        window.setTimeout(() => (dragged.current = false), 0);
+      }}
+      onPointerCancel={() => (start.current = null)}
+      onPointerLeave={() => (start.current = null)}
+    >
+      <Canvas shadows dpr={[1, 1.5]} frameloop={hidden ? "never" : reduced ? "demand" : "always"} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} camera={{ position: [14, 12, 14], fov: 30 }}>
+        <Rig mode={mode} yaw={yaw} />
+        <hemisphereLight args={[p.hemiSky, p.hemiGround, p.hemi]} />
+        <directionalLight
+          position={[-5, 11, 7]}
+          intensity={p.sunIntensity}
+          color={p.sun}
+          castShadow
+          shadow-mapSize-width={1024}
+          shadow-mapSize-height={1024}
+          shadow-camera-left={-6}
+          shadow-camera-right={6}
+          shadow-camera-top={8}
+          shadow-camera-bottom={-6}
+          shadow-bias={-0.0006}
+        />
+        <DragContext.Provider value={dragged}>
+          <Shell p={p} accent={accent} />
+          {/* En primera persona se cierra la sala: las dos paredes que faltan */}
+          {fp && (
+            <group>
+              <mesh position={[3.06, 1.1, 0]}>
+                <boxGeometry args={[0.12, 2.2, 6.24]} />
+                <meshLambertMaterial color={p.wallSide} />
+              </mesh>
+              <mesh position={[0, 1.1, 3.06]}>
+                <boxGeometry args={[6.24, 2.2, 0.12]} />
+                <meshLambertMaterial color={p.wall} />
+              </mesh>
+              <mesh position={[3.0, 1.35, -0.8]}>
+                <boxGeometry args={[0.04, 0.85, 1.2]} />
+                <meshLambertMaterial color={p.window} emissive={p.windowEmissive} emissiveIntensity={p.windowGlow} />
+              </mesh>
+            </group>
+          )}
+
+          <Station k="phrases" onSelect={onSelect}>
+            <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
+          </Station>
+          <Station k="quiz" onSelect={onSelect}>
+            <Quiz p={p} position={STATIONS.quiz.at} rotationY={STATIONS.quiz.r} accent={accent} />
+            <Npc p={p} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.cobaltDeep} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
+          </Station>
+          <Station k="dialogue" onSelect={onSelect}>
+            <Dialogue p={p} position={STATIONS.dialogue.at} rotationY={STATIONS.dialogue.r} accent={accent} />
+            <Npc p={p} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
+          </Station>
+          <Station k="roleplay" onSelect={onSelect}>
+            <Npc p={p} boss position={NPC_AT.roleplay} faceTo={eyeOf("roleplay")} accent={p.ink} talking={npcTalk("roleplay")} reaction={npcReact("roleplay")} />
+          </Station>
+          {kit.decor.map((d, i) => {
+            const C = PROPS[d.k];
+            return <C key={i} p={p} position={d.at} rotationY={d.r ?? 0} accent={accent} />;
+          })}
+
+          {!fp && (
+            <>
+              {order.map((k, i) => (
+                <Pin key={k} p={p} k={k} index={i} state={states[k]} selected={false} onSelect={onSelect} />
+              ))}
+              <Ring p={p} at={STATIONS[order.find((k) => states[k] === "next") ?? "phrases"].ring} />
+            </>
+          )}
+
+          {mode === "phrases" && card && onCardTap && <Card3D p={base} card={card} flipped={cardFlipped} onTap={onCardTap} />}
+
+          <Maica3D palette={base} position={fp ? [0.9, 0, 2.3] : [0.4, 0, 2.2]} rotationY={-0.5} scale={1.2} hopSignal={hop} mood={progress >= 4 ? "celebrating" : "happy"} />
+          {burst && <Burst at={[0.4, 1.2, 2.2]} colors={[base.gold, base.mint, base.cobaltLight, base.rose]} onDone={() => setBurst(false)} />}
+        </DragContext.Provider>
+      </Canvas>
+    </div>
+  );
+}

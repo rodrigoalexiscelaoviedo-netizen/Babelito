@@ -968,6 +968,7 @@ export const ca: Shape<typeof en> = {
     dragHint: "Arrossega per girar · toca un maó",
     floorBuilt: "Pis {{level}} · {{pct}}% construït",
     call: {
+      reply: "Respon en veu alta",
       incoming: "Trucada entrant",
       again: "Torna a trucar",
       prep: "Abans de respondre, tingues a mà:",
@@ -998,7 +999,10 @@ export const ca: Shape<typeof en> = {
       doneBody: "L'has seguit fins al final. Torna-la a escoltar per captar cada paraula.",
       replay: "Torna-la a escoltar",
     },
+    quizHud: { ask: "Què dius?" },
     room: {
+      enter: "Ves a {{s}}",
+      colorHint: "Cada pas que acabes torna el color a la sala.",
       eyebrow: "Pis {{l}} · Sala",
       progress: "{{n}} de 4",
       label: "Sala en 3D: {{s}}. Toca un punt per triar un pas, arrossega per girar-la.",

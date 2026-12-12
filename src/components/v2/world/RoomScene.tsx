@@ -20,7 +20,7 @@ type V3 = [number, number, number];
  * donde espera la llamada del jefe. Lo que cambia entre situaciones son los
  * muebles y el color de acento.
  */
-interface Kit {
+export interface Kit {
   quiz: PropName;
   dialogue: PropName;
   decor: { k: PropName; at: V3; r?: number }[];
@@ -30,7 +30,7 @@ interface Kit {
 const D1: V3 = [2.4, 0, -2.35];
 const D2: V3 = [-2.3, 0, -0.1];
 
-const KITS: Record<string, Kit> = {
+export const KITS: Record<string, Kit> = {
   "job-interview": { quiz: "Desk", dialogue: "Table", accent: "cobalt", decor: [{ k: "Shelf", at: D1 }, { k: "Plant", at: D2 }] },
   shopping: { quiz: "Counter", dialogue: "Shelf", accent: "rose", decor: [{ k: "Boxes", at: D1 }, { k: "Plant", at: D2 }] },
   transport: { quiz: "Machine", dialogue: "Bench", accent: "mint", decor: [{ k: "Sign", at: D1 }, { k: "Suitcase", at: D2 }] },
@@ -50,10 +50,10 @@ const KITS: Record<string, Kit> = {
   "first-date": { quiz: "Counter", dialogue: "Table", accent: "rose", decor: [{ k: "Plant", at: D1 }, { k: "Plant", at: D2 }] },
   "remote-work": { quiz: "Desk", dialogue: "Sofa", accent: "cobaltLight", decor: [{ k: "Shelf", at: D1 }, { k: "Plant", at: D2 }] },
 };
-const FALLBACK: Kit = { quiz: "Counter", dialogue: "Table", accent: "gold", decor: [{ k: "Plant", at: D1 }] };
+export const FALLBACK: Kit = { quiz: "Counter", dialogue: "Table", accent: "gold", decor: [{ k: "Plant", at: D1 }] };
 
 /** Dónde está cada puesto: el mueble, el pin y el aro del suelo. */
-const STATIONS: Record<StepKey, { at: V3; pin: V3; ring: V3; r: number }> = {
+export const STATIONS: Record<StepKey, { at: V3; pin: V3; ring: V3; r: number }> = {
   phrases: { at: [-0.15, 1.45, -2.9], pin: [-0.15, 2.45, -2.6], ring: [-0.15, 0.02, -2.2], r: 0 },
   quiz: { at: [-1.6, 0, -1.7], pin: [-1.6, 2.0, -1.7], ring: [-1.6, 0.02, -1.7], r: Math.PI / 2 },
   dialogue: { at: [1.3, 0, 0.35], pin: [1.3, 1.95, 0.35], ring: [1.3, 0.02, 0.35], r: -Math.PI / 4 },
@@ -114,7 +114,7 @@ function usePinTexture(p: WorldPalette, state: PinState, index: number, boss: bo
   }, [p, state, index, boss]);
 }
 
-function Pin({ p, k, index, state, selected, onSelect }: { p: WorldPalette; k: StepKey; index: number; state: PinState; selected: boolean; onSelect: (k: StepKey) => void }) {
+export function Pin({ p, k, index, state, selected, onSelect }: { p: WorldPalette; k: StepKey; index: number; state: PinState; selected: boolean; onSelect: (k: StepKey) => void }) {
   const ref = useRef<THREE.Sprite>(null);
   const dragged = useDragged();
   const tex = usePinTexture(p, state, index, k === "roleplay");
@@ -154,7 +154,7 @@ function Pin({ p, k, index, state, selected, onSelect }: { p: WorldPalette; k: S
 }
 
 /** Aro en el suelo bajo el puesto elegido. */
-function Ring({ p, at }: { p: WorldPalette; at: V3 }) {
+export function Ring({ p, at }: { p: WorldPalette; at: V3 }) {
   const ref = useRef<THREE.Mesh>(null);
   useFrame((s) => {
     if (!ref.current) return;
@@ -170,7 +170,7 @@ function Ring({ p, at }: { p: WorldPalette; at: V3 }) {
 }
 
 /** Un puesto tocable: el mueble entero sirve de botón, no solo el pin. */
-function Station({ k, onSelect, children }: { k: StepKey; onSelect: (k: StepKey) => void; children: React.ReactNode }) {
+export function Station({ k, onSelect, children }: { k: StepKey; onSelect: (k: StepKey) => void; children: React.ReactNode }) {
   const dragged = useDragged();
   return (
     <group
@@ -186,7 +186,7 @@ function Station({ k, onSelect, children }: { k: StepKey; onSelect: (k: StepKey)
   );
 }
 
-function Shell({ p, accent }: { p: WorldPalette; accent: string }) {
+export function Shell({ p, accent }: { p: WorldPalette; accent: string }) {
   const tiles = useMemo(() => {
     const out: { x: number; z: number; alt: boolean }[] = [];
     for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) out.push({ x: -2.5 + i, z: -2.5 + j, alt: (i + j) % 2 === 1 });

@@ -1,64 +1,102 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
-import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, Star, Target } from "lucide-react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Link, Navigate, useParams } from "react-router-dom";
+import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, Star } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { SITUATIONS_CA } from "../../lib/situationsDataCa";
-import { QUIZ_PASS_PERCENT, getSituation, loadProgress, nextStep, stepDone, stepsCount, type SituationSteps, type StepKey } from "../../lib/situations";
-import { SITUATION_ICONS } from "../../components/situationIcons";
+import { getSituation, loadProgress, nextStep, saveStep, stepDone, stepsCount, type SituationSteps, type StepKey } from "../../lib/situations";
+import { addToReview } from "../../lib/srs";
+import { speak } from "../../lib/speech";
+import { useVoicePrefs } from "../../lib/useVoicePrefs";
+import { useHistoryBack } from "../../lib/useHistoryBack";
+import { playSound } from "../../lib/gameSound";
 import { canWebGL } from "../../components/v2/world/useWorldTheme";
 import type { PinState } from "../../components/v2/world/RoomScene";
+import type { Card3DData, RoomMode } from "../../components/v2/world/ImmersiveRoom";
+import type { NpcReaction } from "../../components/v2/world/Npc";
+import { CallHud, HudPanel, PhrasesHud, QuizHud, TalkHud } from "../../components/v2/room/StepHuds";
 import { roomStars } from "./Path";
 import { tFor } from "../../i18n";
+import SituationDetail from "../SituationDetail";
 
-const RoomScene = lazy(() => import("../../components/v2/world/RoomScene"));
+const ImmersiveRoom = lazy(() => import("../../components/v2/world/ImmersiveRoom"));
 
 const ORDER: StepKey[] = ["phrases", "dialogue", "quiz", "roleplay"];
 const STEP_ICON: Record<StepKey, typeof Check> = { phrases: BookOpenText, dialogue: Headphones, quiz: ListChecks, roleplay: Phone };
 const STEP_TITLE: Record<StepKey, string> = { phrases: "sitdetail.learn", dialogue: "sitdetail.listen", quiz: "sitdetail.quiz", roleplay: "sitdetail.speak" };
 
 /**
- * Una situación en la versión nueva: una habitación en 3D con cuatro puestos.
- * Tocas un puesto (o su chip de abajo), ves qué toca hacer ahí y entras al paso.
- * El paso en sí sigue siendo el de siempre (SituationDetail con ?step=).
+ * Una situación en la versión nueva: la sala en 3D a pantalla completa. Desde
+ * la vista general eliges un puesto y la cámara te lleva a primera persona
+ * delante del personaje (o de la pizarra); el paso se juega ahí mismo, con la
+ * interfaz encima de la escena. Cada paso hecho le devuelve color a la sala.
  */
 export default function Room() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const { profile } = useAuth();
   const t = tFor(profile?.learning_language);
   const pack = profile?.learning_language === "ca" ? SITUATIONS_CA.find((s) => s.id === id) : getSituation(id);
+  const prefs = useVoicePrefs();
+  const lang = profile?.learning_language === "ca" ? "ca-ES" : "en-GB";
+  const [webgl] = useState(canWebGL);
   const [steps, setSteps] = useState<SituationSteps>({});
   const [loaded, setLoaded] = useState(false);
-  const [selected, setSelected] = useState<StepKey>("phrases");
-  const [webgl] = useState(canWebGL);
+  const [mode, setMode] = useState<RoomMode>("overview");
+  const [speaking, setSpeaking] = useState(false);
+  const [reaction, setReaction] = useState<NpcReaction | undefined>();
+  const [card, setCard] = useState<Card3DData | null>(null);
+  const [flipped, setFlipped] = useState(false);
+  const flipFn = useRef<() => void>(() => undefined);
   const [cheer, setCheer] = useState(0);
+  const [saving, setSaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  useHistoryBack(mode !== "overview", () => setMode("overview"));
 
   useEffect(() => {
     if (!profile || !pack) return;
     let alive = true;
     void loadProgress(profile.id)
-      .then((all) => {
-        if (!alive) return;
-        const mine = all[pack.id]?.steps ?? {};
-        setSteps(mine);
-        setSelected(nextStep(mine) ?? "phrases");
-        // ¿Volvés con un paso nuevo hecho? Se festeja una vez.
-        const key = `babelito:v2:room:${pack.id}`;
-        const now = stepsCount(mine);
-        try {
-          const before = Number(window.sessionStorage.getItem(key) ?? now);
-          if (now > before) setCheer((c) => c + 1);
-          window.sessionStorage.setItem(key, String(now));
-        } catch {
-          /* sin almacenamiento */
-        }
-      })
+      .then((all) => alive && setSteps(all[pack.id]?.steps ?? {}))
       .catch(() => null)
       .finally(() => alive && setLoaded(true));
     return () => {
       alive = false;
     };
   }, [profile, pack]);
+
+  const say = useCallback(
+    (text: string, onEnd?: () => void, alt = false) => speak(text, { voiceName: prefs.voiceName ?? undefined, rate: prefs.voiceRate, lang: prefs.voiceAccent || lang, alt, onEnd }),
+    [prefs.voiceName, prefs.voiceRate, prefs.voiceAccent, lang]
+  );
+  const react = useCallback((kind: NpcReaction["kind"]) => setReaction((r) => ({ kind, n: (r?.n ?? 0) + 1 })), []);
+
+  const record = useCallback(
+    async (patch: Partial<SituationSteps>) => {
+      if (!profile || !pack) return;
+      const before = stepsCount(steps);
+      setSteps((prev) => ({ ...prev, ...patch, quiz: Math.max(prev.quiz ?? 0, patch.quiz ?? 0) || undefined }));
+      const res = await saveStep(profile.id, pack.id, patch);
+      if (res) {
+        setSteps(res.steps);
+        if (stepsCount(res.steps) > before) setCheer((c) => c + 1);
+      }
+    },
+    [profile, pack, steps]
+  );
+
+  const saveWords = async () => {
+    if (!profile || !pack) return;
+    setSaving(true);
+    const l = profile.learning_language || "en";
+    const jobs = [
+      ...pack.phrases.map((p) => addToReview(profile.id, { item_type: "chunk", content: p.en, prompt: p.es, source_ref: `situation:${pack.id}` }, l)),
+      ...pack.words.map((w) => addToReview(profile.id, { item_type: "word", content: w.en, prompt: w.es, source_ref: `situation:${pack.id}` }, l)),
+    ];
+    const results = await Promise.all(jobs);
+    setSaving(false);
+    setSaved(true);
+    if (results.some((r) => r !== "error")) void record({ phrases: true });
+  };
 
   const next = nextStep(steps);
   const states = useMemo(() => {
@@ -67,111 +105,122 @@ export default function Room() {
     return out;
   }, [steps, next]);
 
-  if (!pack) return <Navigate to="/situations" replace />;
+  const enter = (k: StepKey) => {
+    playSound("tap");
+    setCard(null);
+    setSpeaking(false);
+    setMode(k);
+  };
 
-  const Icon = SITUATION_ICONS[pack.icon] ?? Target;
+  if (!pack) return <Navigate to="/situations" replace />;
+  // Sin 3D: los pasos de siempre.
+  if (!webgl) return <SituationDetail />;
+
   const done = stepsCount(steps);
   const stars = roomStars(done);
-  const isDone = stepDone(steps, selected);
-  const body =
-    selected === "phrases"
-      ? t("v2.room.phrasesBody", { p: pack.phrases.length, w: pack.words.length })
-      : selected === "dialogue"
-        ? t("v2.room.dialogueBody", { r: pack.dialogue.otherRole.toLowerCase() })
-        : selected === "quiz"
-          ? t("v2.room.quizBody", { n: QUIZ_PASS_PERCENT })
-          : t("v2.room.roleplayBody", { r: pack.dialogue.otherRole.toLowerCase() });
-  const SelIcon = STEP_ICON[selected];
-  const go = () => navigate(`/situations/${pack.id}?step=${selected}`);
+  const suggested = next ?? "phrases";
+  const SugIcon = STEP_ICON[suggested];
 
   return (
-    <div className="animate-fade-up mx-auto max-w-2xl">
-      <Link to="/situations" className="mb-3 inline-flex items-center gap-1.5 text-xs text-paper-muted transition hover:text-paper">
-        <ArrowLeft size={14} /> {t("v2.room.back")}
-      </Link>
+    <div className="world-sky fixed inset-0 z-[60] overflow-hidden">
+      <Suspense fallback={null}>
+        <ImmersiveRoom
+          situationId={pack.id}
+          mode={mode}
+          states={states}
+          progress={done}
+          onSelect={enter}
+          speaking={speaking ? "npc" : null}
+          reaction={reaction}
+          card={card}
+          cardFlipped={flipped}
+          onCardTap={() => flipFn.current()}
+          cheer={cheer}
+          label={t("v2.room.label", { s: pack.title })}
+        />
+      </Suspense>
 
-      <header className="mb-3 flex items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-coral/15 text-coral" aria-hidden>
-          <Icon size={22} />
+      {/* Barra de arriba */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        {mode === "overview" ? (
+          <Link to="/situations" className="hud-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full" aria-label={t("v2.room.back")}>
+            <ArrowLeft size={20} aria-hidden />
+          </Link>
+        ) : (
+          <button type="button" onClick={() => setMode("overview")} className="hud-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full" aria-label={t("v2.stepBack")}>
+            <ArrowLeft size={20} aria-hidden />
+          </button>
+        )}
+        <div className="hud-chip pointer-events-auto min-w-0 flex-1 rounded-2xl px-3 py-1.5">
+          <p className="truncate text-[11px] font-semibold text-paper-muted">
+            {mode === "overview" ? t("v2.room.eyebrow", { l: pack.level }) : `${pack.title} · ${t("v2.stepOf", { i: ORDER.indexOf(mode) + 1 })}`}
+          </p>
+          <h1 className="truncate font-display text-base font-extrabold text-paper">{mode === "overview" ? pack.title : t(STEP_TITLE[mode])}</h1>
+        </div>
+        <span className="hud-chip pointer-events-auto flex shrink-0 items-center gap-0.5 rounded-full px-2.5 py-2" aria-label={t("v2.room.progress", { n: done })}>
+          {[0, 1, 2].map((i) => (
+            <Star key={i} size={14} className={i < stars ? "fill-gold-soft text-gold-soft" : "text-paper-faint"} aria-hidden />
+          ))}
         </span>
-        <div className="min-w-0 flex-1">
-          <p className="eyebrow">{t("v2.room.eyebrow", { l: pack.level })}</p>
-          <h1 className="page-title">{pack.title}</h1>
-        </div>
-        <div className="flex shrink-0 flex-col items-end gap-1 pt-1">
-          <span className="flex gap-0.5" aria-label={t("v2.room.progress", { n: done })}>
-            {[0, 1, 2].map((i) => (
-              <Star key={i} size={16} className={i < stars ? "fill-gold-soft text-gold-soft" : "text-ink-500"} aria-hidden />
-            ))}
-          </span>
-          <span className="text-xs font-semibold text-paper-muted">{t("v2.room.progress", { n: done })}</span>
-        </div>
       </header>
 
-      <section className="world-sky relative -mx-4 overflow-hidden sm:mx-0 sm:rounded-3xl">
-        {webgl ? (
-          <Suspense fallback={<div style={{ height: 340 }} />}>
-            <RoomScene situationId={pack.id} states={states} selected={selected} onSelect={setSelected} celebrate={done === 4} cheer={cheer} height={340} label={t("v2.room.label", { s: pack.title })} />
-          </Suspense>
-        ) : (
-          <div className="grid h-40 place-items-center">
-            <Icon size={56} className="text-paper-muted" aria-hidden />
-          </div>
-        )}
-        <p className="pointer-events-none absolute left-4 top-3 rounded-full bg-ink-900/70 px-3 py-1 text-xs font-semibold text-paper-muted backdrop-blur-sm">{t("v2.room.hint")}</p>
-      </section>
-
-      {/* Hoja inferior: los cuatro pasos y el elegido */}
-      <section className="card relative z-10 -mt-6 p-4 sm:mt-4" aria-label={t("v2.room.stepsLabel")}>
-        <div className="mb-4 grid grid-cols-4 gap-2" role="tablist" aria-label={t("v2.room.stepsLabel")}>
-          {ORDER.map((k, i) => {
-            const S = STEP_ICON[k];
-            const st = states[k];
-            const on = selected === k;
-            return (
-              <button
-                key={k}
-                type="button"
-                role="tab"
-                aria-selected={on}
-                onClick={() => setSelected(k)}
-                className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-[11px] font-semibold transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral ${
-                  on ? "border-coral bg-ink-700 text-paper" : "border-ink-600 bg-ink-800 text-paper-muted hover:bg-ink-700"
-                }`}
-              >
-                <span
-                  className={`grid h-7 w-7 place-items-center rounded-full ${
-                    st === "done" ? "bg-mint text-ink-900" : k === "roleplay" ? "bg-gold-soft text-ink-900" : st === "next" ? "bg-coral text-ink-900" : "bg-ink-600 text-paper-muted"
-                  }`}
-                  aria-hidden
+      {mode === "overview" && (
+        <HudPanel label={t("v2.room.stepsLabel")}>
+          <div className="mb-3 grid grid-cols-4 gap-2" role="tablist" aria-label={t("v2.room.stepsLabel")}>
+            {ORDER.map((k, i) => {
+              const S = STEP_ICON[k];
+              const st = states[k];
+              return (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={false}
+                  onClick={() => enter(k)}
+                  className="flex flex-col items-center gap-1 rounded-xl bg-ink-800/80 px-1 py-2 text-[11px] font-semibold text-paper-muted ring-1 ring-ink-600 transition hover:bg-ink-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral"
                 >
-                  {st === "done" ? <Check size={15} strokeWidth={3} /> : <span>{i + 1}</span>}
-                </span>
-                <span className="flex items-center gap-1">
-                  <S size={12} aria-hidden /> {t(STEP_TITLE[k])}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {done === 4 ? <p className="mb-3 text-center font-display text-base font-bold text-mint">{t("v2.room.allDone")}</p> : null}
-
-        <div className="flex items-start gap-3">
-          <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${isDone ? "bg-mint/15 text-mint" : "bg-coral/15 text-coral"}`} aria-hidden>
-            <SelIcon size={20} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="eyebrow">{isDone ? t("v2.room.done") : selected === next ? t("v2.room.next") : t("sitdetail.stepsLabel")}</p>
-            <h2 className="font-display text-lg font-bold text-paper">{t(STEP_TITLE[selected])}</h2>
-            <p className="text-sm text-paper-muted">{body}</p>
+                  <span
+                    className={`grid h-7 w-7 place-items-center rounded-full ${
+                      st === "done" ? "bg-mint text-ink-900" : k === "roleplay" ? "bg-gold-soft text-ink-900" : st === "next" ? "bg-coral text-ink-900" : "bg-ink-600"
+                    }`}
+                    aria-hidden
+                  >
+                    {st === "done" ? <Check size={15} strokeWidth={3} /> : i + 1}
+                  </span>
+                  <span className="flex items-center gap-1">
+                    <S size={12} aria-hidden /> {t(STEP_TITLE[k])}
+                  </span>
+                </button>
+              );
+            })}
           </div>
-        </div>
+          {done === 4 && <p className="mb-2 text-center font-display text-base font-bold text-mint">{t("v2.room.allDone")}</p>}
+          <button type="button" onClick={() => enter(suggested)} disabled={!loaded} className="btn-coral w-full py-3.5 text-base">
+            <SugIcon size={18} aria-hidden /> {t("v2.room.enter", { s: t(STEP_TITLE[suggested]) })}
+          </button>
+          <p className="mt-2 text-center text-[11px] text-paper-faint">{t("v2.room.colorHint")}</p>
+        </HudPanel>
+      )}
 
-        <button type="button" onClick={go} disabled={!loaded} className={`${isDone ? "btn-ghost" : "btn-coral"} mt-4 w-full py-3.5 text-base`}>
-          {isDone ? t("v2.room.again") : t("v2.room.start")}
-        </button>
-      </section>
+      {mode === "phrases" && (
+        <PhrasesHud
+          pack={pack}
+          t={t}
+          say={say}
+          lang={lang}
+          saving={saving}
+          saved={saved}
+          onSave={saveWords}
+          onCard={(c, f, fn) => {
+            setCard(c);
+            setFlipped(f);
+            flipFn.current = fn;
+          }}
+        />
+      )}
+      {mode === "dialogue" && <TalkHud pack={pack} t={t} say={say} onSpeaking={setSpeaking} onReact={react} doneAlready={stepDone(steps, "dialogue")} onDone={() => void record({ dialogue: true })} />}
+      {mode === "quiz" && <QuizHud pack={pack} t={t} best={steps.quiz} onReact={react} onScore={(pct) => void record({ quiz: pct })} />}
+      {mode === "roleplay" && <CallHud pack={pack} t={t} say={say} onSpeaking={setSpeaking} onReact={react} done={stepDone(steps, "roleplay")} onExit={() => setMode("overview")} />}
     </div>
   );
 }

@@ -963,6 +963,7 @@ export const en = {
     dragHint: "Drag to turn · tap a brick",
     floorBuilt: "Floor {{level}} · {{pct}}% built",
     call: {
+      reply: "Reply out loud",
       incoming: "Incoming call",
       again: "Calling again",
       prep: "Before you answer, have these ready:",
@@ -993,7 +994,10 @@ export const en = {
       doneBody: "You followed it to the end. Replay it to catch every word.",
       replay: "Play it again",
     },
+    quizHud: { ask: "What do you say?" },
     room: {
+      enter: "Go to {{s}}",
+      colorHint: "Each step you finish brings colour back to the room.",
       eyebrow: "Floor {{l}} · Room",
       progress: "{{n}} of 4",
       label: "3D room: {{s}}. Tap a station to pick a step, drag to turn it.",
