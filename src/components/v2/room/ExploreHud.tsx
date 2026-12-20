@@ -18,6 +18,8 @@ export interface Explore {
   index: number;
   firstTry: number;
   hint: boolean;
+  /** Objetos cuya palabra te toca repasar hoy. */
+  due: string[];
   word: (f: RoomFind) => string;
   startChallenge: () => void;
   replay: () => void;
@@ -31,7 +33,7 @@ export interface Explore {
  * Nombrar lo que ves y encontrar lo que oyes es el bucle de Noun Town y
  * Lingotopia, pero dentro de la sala de la situación.
  */
-export function useExplore(situationId: string, learning: string | null | undefined, say: Say): Explore {
+export function useExplore(situationId: string, learning: string | null | undefined, say: Say, dueWords: string[] = [], onComplete?: () => void): Explore {
   const finds = useMemo(() => roomFinds(situationId), [situationId]);
   const [phase, setPhase] = useState<Phase>("discover");
   const [found, setFound] = useState<string[]>([]);
@@ -75,6 +77,7 @@ export function useExplore(situationId: string, learning: string | null | undefi
         } else {
           playSound("celebrate");
           setPhase("done");
+          onComplete?.();
         }
       } else {
         // Fallar también enseña: la sala dice qué has tocado.
@@ -85,7 +88,7 @@ export function useExplore(situationId: string, learning: string | null | undefi
         setLast({ key, ok: false });
       }
     },
-    [finds, phase, found, target, missed, queue, index, say, word]
+    [finds, phase, found, target, missed, queue, index, say, word, onComplete]
   );
 
   const startChallenge = () => {
@@ -101,6 +104,7 @@ export function useExplore(situationId: string, learning: string | null | undefi
     if (q[0]) say(word(q[0]));
   };
 
+  const due = useMemo(() => finds.filter((f) => dueWords.includes(word(f).toLowerCase())).map((f) => f.key), [finds, dueWords, word]);
   const labels = useMemo(() => {
     const out: Record<string, [string, string]> = {};
     const show = phase === "discover" ? found : phase === "challenge" ? solved : finds.map((f) => f.key);
@@ -114,7 +118,7 @@ export function useExplore(situationId: string, learning: string | null | undefi
   }, [phase, found, solved, finds, word, learning, last]);
 
   return {
-    view: { finds, labels, sparkles: phase === "discover" ? finds.filter((f) => !found.includes(f.key)).map((f) => f.key) : [], onFind },
+    view: { finds, labels, sparkles: phase === "discover" ? finds.filter((f) => !found.includes(f.key)).map((f) => f.key) : [], dueKeys: phase === "discover" ? due : [], onFind },
     phase,
     finds,
     found,
@@ -123,6 +127,7 @@ export function useExplore(situationId: string, learning: string | null | undefi
     index,
     firstTry,
     hint,
+    due,
     word,
     startChallenge,
     replay: () => target && say(word(target)),
@@ -143,7 +148,7 @@ export function ExploreHud({ ex, t, say, onSave, saving, saved, onExit }: { ex: 
     return (
       <HudPanel label={t("v2.explore.aria")}>
         <div className="mb-3 flex items-center justify-between gap-3">
-          <p className="text-sm text-paper-muted">{all ? t("v2.explore.allFound") : t("v2.explore.discover")}</p>
+          <p className="text-sm text-paper-muted">{all ? t("v2.explore.allFound") : ex.due.length > 0 ? t("v2.explore.dueHint", { n: ex.due.length }) : t("v2.explore.discover")}</p>
           <span className="shrink-0 rounded-full bg-ink-700 px-2.5 py-1 text-xs font-bold text-gold-soft" aria-live="polite">
             {t("v2.explore.count", { n: ex.found.length, total })}
           </span>

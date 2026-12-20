@@ -12,6 +12,8 @@ import { SITUATIONS, type QuizQuestion, type Situation } from "./situationsData"
 export { SITUATIONS, getSituation } from "./situationsData";
 export type { Situation, SituationLevel, Phrase, DialogueLine, QuizQuestion } from "./situationsData";
 
+/** XP del bonus «Mirar alrededor» (una sola vez por sala). */
+export const EXPLORE_XP = 10;
 /** XP por completar una misión entera (una sola vez). */
 export const SITUATION_XP = 50;
 /** Puntaje mínimo (%) para aprobar el quiz. */
@@ -26,6 +28,8 @@ export interface SituationSteps {
   quiz?: number;
   /** Roleplay terminado y contado. */
   roleplay?: boolean;
+  /** Bonus: «Mirar alrededor» terminado (no cuenta para completar la situación). */
+  explore?: boolean;
 }
 
 export interface SituationProgress {

@@ -1001,6 +1001,9 @@ export const en = {
     },
     quizHud: { ask: "What do you say?" },
     explore: {
+      dueHint: "{{n}} object(s) hold words due for review. Look for the pink sparkle.",
+      bonus: "Explorer bonus +{{xp}} XP",
+      done_badge: "Explored",
       open: "Look around",
       openHint: "Name everything in the room",
       title: "Look around",

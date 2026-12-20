@@ -325,6 +325,8 @@ export interface ExploreView {
   labels: Record<string, [string, string]>;
   /** Objetos con destello (aún por descubrir). */
   sparkles: string[];
+  /** Objetos cuya palabra está pendiente de repaso (destello rosa). */
+  dueKeys?: string[];
   onFind: (key: string) => void;
 }
 
@@ -493,7 +495,7 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
                 explore.labels[f.key] ? (
                   <FindLabel key={`l${f.key}`} at={f.label} word={explore.labels[f.key][0]} sub={explore.labels[f.key][1]} bg={base.paper} fg={base.ink} />
                 ) : explore.sparkles.includes(f.key) ? (
-                  <Sparkle key={`s${f.key}`} at={f.label} color={base.gold} />
+                  <Sparkle key={`s${f.key}`} at={f.label} color={explore.dueKeys?.includes(f.key) ? base.rose : base.gold} />
                 ) : null
               )}
             </group>

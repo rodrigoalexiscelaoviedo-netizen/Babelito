@@ -1006,6 +1006,9 @@ export const ca: Shape<typeof en> = {
     },
     quizHud: { ask: "Què dius?" },
     explore: {
+      dueHint: "{{n}} objecte(s) tenen paraules per repassar. Busca el guspireig rosa.",
+      bonus: "Bonus d'explorador +{{xp}} XP",
+      done_badge: "Explorat",
       open: "Mira al voltant",
       openHint: "Posa nom a tot el que hi ha a la sala",
       title: "Mira al voltant",

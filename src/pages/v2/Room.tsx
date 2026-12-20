@@ -3,8 +3,9 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, ScanEye, Star } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { SITUATIONS_CA } from "../../lib/situationsDataCa";
-import { getSituation, loadProgress, nextStep, saveStep, stepDone, stepsCount, type SituationSteps, type StepKey } from "../../lib/situations";
-import { addToReview } from "../../lib/srs";
+import { EXPLORE_XP, getSituation, loadProgress, nextStep, saveStep, stepDone, stepsCount, type SituationSteps, type StepKey } from "../../lib/situations";
+import { addToReview, getDueItems } from "../../lib/srs";
+import { awardXp } from "../../lib/xp";
 import { speak } from "../../lib/speech";
 import { useVoicePrefs } from "../../lib/useVoicePrefs";
 import { useHistoryBack } from "../../lib/useHistoryBack";
@@ -69,7 +70,18 @@ export default function Room() {
     (text: string, onEnd?: () => void, alt = false) => speak(text, { voiceName: prefs.voiceName ?? undefined, rate: prefs.voiceRate, lang: prefs.voiceAccent || lang, alt, onEnd }),
     [prefs.voiceName, prefs.voiceRate, prefs.voiceAccent, lang]
   );
-  const ex = useExplore(pack?.id ?? "", profile?.learning_language, say);
+  // Palabras de esta sala que te toca repasar hoy: sus objetos brillan en rosa.
+  const [dueWords, setDueWords] = useState<string[]>([]);
+  useEffect(() => {
+    if (!profile || !pack) return;
+    let alive = true;
+    void getDueItems(profile.id, profile.learning_language || "en")
+      .then((items) => alive && setDueWords(items.filter((i) => i.source_ref === `room:${pack.id}`).map((i) => i.content.toLowerCase())))
+      .catch(() => null);
+    return () => {
+      alive = false;
+    };
+  }, [profile, pack]);
   const [exSaving, setExSaving] = useState(false);
   const [exSaved, setExSaved] = useState(false);
   const saveObjects = async () => {
@@ -95,6 +107,13 @@ export default function Room() {
     },
     [profile, pack, steps]
   );
+
+  const onExploreDone = useCallback(() => {
+    if (!profile || !pack) return;
+    void record({ explore: true });
+    void awardXp(profile.id, { source: "situation", refKey: `explore:${pack.id}`, amount: EXPLORE_XP, meta: { pack: pack.id, bonus: "explore" } });
+  }, [profile, pack, record]);
+  const ex = useExplore(pack?.id ?? "", profile?.learning_language, say, dueWords, onExploreDone);
 
   const saveWords = async () => {
     if (!profile || !pack) return;
@@ -220,7 +239,13 @@ export default function Room() {
             }}
             className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold text-paper ring-1 ring-ink-600 transition hover:bg-ink-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral"
           >
-            <ScanEye size={16} className="text-gold-soft" aria-hidden /> {t("v2.explore.open")} <span className="font-normal text-paper-faint">· {t("v2.explore.openHint")}</span>
+            <ScanEye size={16} className="text-gold-soft" aria-hidden /> {t("v2.explore.open")} {steps.explore ? (
+              <span className="inline-flex items-center gap-1 font-semibold text-mint">
+                <Check size={14} aria-hidden /> {t("v2.explore.done_badge")}
+              </span>
+            ) : (
+              <span className="font-normal text-paper-faint">· {t("v2.explore.openHint")}</span>
+            )}
           </button>
           <p className="mt-2 text-center text-[11px] text-paper-faint">{t("v2.room.colorHint")}</p>
         </HudPanel>
