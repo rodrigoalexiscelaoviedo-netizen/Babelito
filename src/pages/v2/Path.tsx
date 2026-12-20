@@ -5,6 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { SITUATIONS } from "../../lib/situationsData";
 import { SITUATIONS_CA } from "../../lib/situationsDataCa";
 import { loadProgress, isComplete, stepsCount, type SituationProgress } from "../../lib/situations";
+import { JOURNEYS, journeyProgress, roomId } from "../../lib/journeys";
 import { SITUATION_ICONS } from "../../components/situationIcons";
 import { tFor } from "../../i18n";
 import { canWebGL } from "../../components/v2/world/useWorldTheme";
@@ -72,6 +73,39 @@ export default function Path() {
         <Star size={16} className="fill-gold-soft text-gold" aria-hidden />
         {t("v2.pathStars", { n: totalStars, total: ALL.length * 3 })}
       </p>
+
+      <section aria-label={t("v2.journeysTitle")} className="mb-5">
+        <h2 className="eyebrow mb-2">{t("v2.journeysTitle")}</h2>
+        <ul className="flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none]">
+          {JOURNEYS.map((j) => {
+            const jp = journeyProgress(j, profile?.learning_language, progress);
+            const Icon = SITUATION_ICONS[j.icon] ?? Target;
+            const lang = profile?.learning_language === "ca" ? "ca" : "en";
+            const nextRoom = jp.nextIdx >= 0 ? ALL.find((s) => s.id === roomId(j.rooms[jp.nextIdx], profile?.learning_language)) : undefined;
+            const started = jp.done > 0 || (nextRoom && stepsCount(progress[nextRoom.id]?.steps) > 0);
+            return (
+              <li key={j.id} className="w-64 shrink-0 snap-start rounded-2xl bg-ink-700 p-4 ring-1 ring-ink-600">
+                <span className={`mb-2 grid h-9 w-9 place-items-center rounded-lg ${jp.percent === 100 ? "bg-mint/15 text-mint" : "bg-coral/10 text-coral"}`} aria-hidden>
+                  <Icon size={18} />
+                </span>
+                <p className="font-display font-bold leading-tight">{j.title[lang]}</p>
+                <p className="mb-3 mt-1 text-xs text-paper-muted">{j.blurb[lang]}</p>
+                <div className="mb-1 h-1.5 overflow-hidden rounded-full bg-ink-600" role="progressbar" aria-valuenow={jp.percent} aria-valuemin={0} aria-valuemax={100} aria-label={j.title[lang]}>
+                  <div className="h-full rounded-full bg-mint transition-all" style={{ width: `${jp.percent}%` }} />
+                </div>
+                <p className="mb-3 text-xs text-paper-faint">{t("v2.journeyProgress", { done: jp.done, total: jp.total })}</p>
+                {nextRoom ? (
+                  <Link to={`/situations/${nextRoom.id}`} className="btn-coral block px-3 py-2 text-center text-sm">
+                    {t(started ? "v2.journeyContinue" : "v2.journeyStart", { room: nextRoom.title })}
+                  </Link>
+                ) : (
+                  <p className="text-center text-sm font-semibold text-mint">{t("v2.journeyDone")}</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
       {webgl && (
         <section className="world-sky relative -mx-4 mb-5 overflow-hidden sm:mx-0 sm:rounded-3xl">
