@@ -833,6 +833,7 @@ export const en = {
     couldNot: "Could not connect",
     talked: "talked",
     pickAnother: "Pick another call",
+    chatInstead: "Chat by text instead",
     backSpeak: "Back to Speak",
     callAria: "Live call",
     callEyebrow: "Live call · beta",

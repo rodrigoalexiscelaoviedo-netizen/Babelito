@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import LiveCall from "../components/LiveCall";
 import Loader from "../components/Loader";
@@ -38,7 +38,10 @@ export default function LivePage() {
         <p className="eyebrow mb-2">{t("live.beta")}</p>
         <h1 className="page-title mb-3">{t("live.notAvailTitle")}</h1>
         <p className="text-paper-muted">{t("live.notAvailText")}</p>
-        <button onClick={() => navigate("/speak")} className="btn-ghost mt-6">{t("live.backSpeak")}</button>
+        <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
+          <Link to="/conversation" className="btn-coral">{t("live.chatInstead")}</Link>
+          <button onClick={() => navigate("/speak")} className="btn-ghost">{t("live.backSpeak")}</button>
+        </div>
       </div>
     );
   }

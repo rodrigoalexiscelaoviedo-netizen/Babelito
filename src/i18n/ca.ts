@@ -838,6 +838,7 @@ export const ca: Shape<typeof en> = {
     couldNot: "No hem pogut connectar",
     talked: "parlat",
     pickAnother: "Tria una altra trucada",
+    chatInstead: "Xateja per escrit",
     backSpeak: "Torna a Parlar",
     callAria: "Trucada en directe",
     callEyebrow: "Trucada en directe · beta",
