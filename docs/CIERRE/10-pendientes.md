@@ -14,12 +14,12 @@ Estas funciones se programaron y se probaron en lo posible, pero **nunca se prob
 
 ## B. Producto
 
-1. **Test de nivel más completo.** Hoy es solo gramática y vocabulario (más lo oral). Un nivel real también necesita **comprensión de lectura y de escucha**. Con 5 preguntas por nivel el margen de error sigue siendo alto.
+1. ~~Test de nivel más completo.~~ **Hecho (dic 2026):** adaptativo con escucha, visual y comprensión de lectura (10 ítems por nivel, en inglés y catalán). Falta validarlo contra niveles reales de alumnos.
 2. **Mismo cierre interactivo en Stories, Mis palabras y Biblioteca de frases.** Reading ya tiene comprensión + palabras + XP; el resto no.
-3. **Objetivos por temática** (p. ej. "prepararme para entrevistas") como un camino guiado de varios días. Hoy existen las Situaciones, pero no un recorrido que las encadene.
+3. ~~Objetivos por temática.~~ **Hecho (dic 2026):** `lib/journeys.ts` y sección «Journeys» en el camino (v2): trabajo, viaje, ciudad nueva, día a día.
 4. **Más variedad lúdica y multimedia:** juegos, videos, audios de nativos. Lo que existe es texto, voz y quizzes.
 5. **Ligas, desafío semanal y medallas por XP.** Decisión de producto.
-6. **Modo sin conexión** del contenido (caché con el service worker).
+6. **Modo sin conexión:** el service worker ya precachea la app (`src/sw.ts`); falta cachear contenido dinámico (situaciones se leen del código, historias y repaso vienen de Supabase).
 7. **Ruta por módulos tipo curso** y preparación de certificados (en catalán, formato oficial por verificar).
 8. **Catalán:** la mayoría de las herramientas nuevas (Situaciones, Gramática, Mis errores, Dictado, Plan, cierre de lectura, repaso en inglés primero) no existen en catalán; el coach y las voces sí. Al retomarlo hay que revisar interfaz, test, contenido y coach.
 9. **Analítica de producto** (solo hay Sentry para errores).
