@@ -81,7 +81,7 @@ const COPY = {
   en: {
     steps: { phrases: "learn the key phrases", dialogue: "study the dialogue", quiz: "take the quiz", roleplay: "do the live roleplay" } as Record<StepKey, string>,
     days: "Days practised",
-    speaking: "Conversations & roleplays",
+    speaking: "Speaking and listening sessions",
     review: "Items reviewed",
     missions: "Situation missions worked on",
     reviewTitle: (n: number) => `Review ${n} item${n === 1 ? "" : "s"}`,
@@ -102,7 +102,7 @@ const COPY = {
   ca: {
     steps: { phrases: "aprèn les frases clau", dialogue: "estudia el diàleg", quiz: "fes el qüestionari", roleplay: "fes el rol en directe" } as Record<StepKey, string>,
     days: "Dies practicats",
-    speaking: "Converses i rols",
+    speaking: "Sessions de parlar i escoltar",
     review: "Elements repassats",
     missions: "Missions de situacions treballades",
     reviewTitle: (n: number) => `Repassa ${n} element${n === 1 ? "" : "s"}`,
@@ -152,7 +152,7 @@ export function buildPlan(input: PlanInput): Plan {
 
   const goals: WeeklyGoal[] = [
     { id: "days", label: C.days, current: days.filter((d) => d.active).length, target: 5 },
-    { id: "speaking", label: C.speaking, current: count("conversation", "roleplay"), target: 3 },
+    { id: "speaking", label: C.speaking, current: count("conversation", "roleplay", "listening"), target: 5 },
     { id: "review", label: C.review, current: count("review"), target: 20 },
     { id: "missions", label: C.missions, current: input.missionsThisWeek, target: 1 },
   ];

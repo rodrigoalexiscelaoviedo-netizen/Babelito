@@ -8,12 +8,12 @@ import type { Ladder } from "../lib/levelLadder";
 const task = (id: string, done = false): PlanTask => ({ id, title: id, detail: "", to: `/${id}`, minutes: 5, done } as PlanTask);
 
 describe("ladrillos del día", () => {
-  it("elige repaso, sala y charla, en ese orden", () => {
+  it("charla y oído primero; de tercero, el repaso", () => {
     const b = pickBricks([task("talk"), task("listen"), task("review"), task("mission"), task("error")]);
-    expect(b.map((x) => x.id)).toEqual(["review", "mission", "talk"]);
+    expect(b.map((x) => x.id)).toEqual(["talk", "listen", "review"]);
   });
-  it("sin repaso pendiente, el primero es escuchar", () => {
-    expect(pickBricks([task("talk"), task("listen"), task("mission")]).map((x) => x.id)).toEqual(["listen", "mission", "talk"]);
+  it("sin repaso pendiente, de tercero va la sala de la misión", () => {
+    expect(pickBricks([task("talk"), task("listen"), task("mission")]).map((x) => x.id)).toEqual(["talk", "listen", "mission"]);
   });
 });
 

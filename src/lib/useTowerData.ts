@@ -24,15 +24,19 @@ export interface TowerData {
   xp: number;
 }
 
+/**
+ * Los tres ladrillos del día. El foco de Babelito es hablar y escuchar: charla primero,
+ * oído después, y de tercero el repaso si hay pendientes (si no, la sala de la misión).
+ */
 export function pickBricks(tasks: PlanTask[]): DayBrick[] {
   const by = (id: string) => tasks.find((t) => t.id === id);
   const out: DayBrick[] = [];
-  const first = by("review") ?? by("listen");
-  if (first) out.push({ id: first.id as DayBrick["id"], task: first });
-  const mission = by("mission");
-  if (mission) out.push({ id: "mission", task: mission });
   const talk = by("talk");
   if (talk) out.push({ id: "talk", task: talk });
+  const listen = by("listen");
+  if (listen) out.push({ id: "listen", task: listen });
+  const third = by("review") ?? by("mission");
+  if (third) out.push({ id: third.id as DayBrick["id"], task: third });
   return out;
 }
 
