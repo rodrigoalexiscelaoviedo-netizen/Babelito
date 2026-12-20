@@ -9,8 +9,7 @@ type T = (k: string, o?: Record<string, unknown>) => string;
 
 /**
  * Las frases de la sala como mazo: se ve la frase en español, se intenta
- * recordar en inglés y se da vuelta (recuerdo activo). "La sé" la saca del
- * mazo; "Otra vez" la manda al final. Al vaciarlo, se guardan en el repaso.
+ * recordar en inglés y se da vuelta (recuerdo activo). «Creo que la sé» la manda a una prueba sin ayuda; «Otra vez» la manda al final. Al vaciarlo, se guardan en el repaso.
  */
 export default function LearnDeck({
   pack,
@@ -29,7 +28,11 @@ export default function LearnDeck({
   saved: boolean;
   onSave: () => void;
 }) {
-  const [queue, setQueue] = useState<number[]>(() => pack.phrases.map((_, i) => i));
+  // Dos pasadas: «creo que la sé» solo manda la frase a una prueba sin ayuda; recién
+  // al acertarla entre tres opciones cuenta como aprendida.
+  const [queue, setQueue] = useState<{ i: number; check: boolean }[]>(() => pack.phrases.map((_, i) => ({ i, check: false })));
+  const [mastered, setMastered] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [practise, setPractise] = useState(false);
   const [results, setResults] = useState<boolean[]>([]);
@@ -37,28 +40,66 @@ export default function LearnDeck({
   // Cada tarjeta nueva entra montada de frente (sin girar y sin enseñar la respuesta).
   const [turn, setTurn] = useState(0);
   const total = pack.phrases.length;
-  const known = total - queue.length;
-  const card = queue.length ? pack.phrases[queue[0]] : null;
+  const known = mastered;
+  const head = queue[0];
+  const card = head ? pack.phrases[head.i] : null;
+  const checking = !!head?.check;
+  const options = (() => {
+    if (!head) return [] as { idx: number; text: string }[];
+    const n = pack.phrases.length;
+    const ids = [head.i];
+    for (let j = 1; ids.length < Math.min(3, n) && j < n * 2; j++) {
+      const c = (head.i + j * 2 + 1) % n;
+      if (!ids.includes(c)) ids.push(c);
+    }
+    const rotated = ids.slice(1);
+    rotated.splice(head.i % ids.length, 0, head.i);
+    return rotated.map((idx) => ({ idx, text: pack.phrases[idx].en }));
+  })();
 
   const flip = () => {
-    if (flipped || !card) return;
+    if (flipped || !card || checking) return;
     setFlipped(true);
     // Al dar vuelta, se escucha sola (dentro del toque, así suena también en iPhone).
     say(card.en);
   };
-  const advance = (gotIt: boolean) => {
-    setQueue((q) => (gotIt ? q.slice(1) : [...q.slice(1), q[0]]));
+  const advance = (ok: boolean) => {
+    const cur = queue[0];
     setFlipped(false);
     setPractise(false);
+    setPicked(null);
     setTurn((n) => n + 1);
-    if (gotIt) {
-      setResults((r) => [...r, true]);
-      setCombo((c) => c + 1);
-      playSound(queue.length === 1 ? "celebrate" : "correct");
+    if (cur.check) {
+      if (ok) {
+        setQueue((q) => q.slice(1));
+        setMastered((m) => m + 1);
+        setResults((r) => [...r, true]);
+        setCombo((c) => c + 1);
+        playSound(queue.length === 1 ? "celebrate" : "correct");
+      } else {
+        setQueue((q) => [...q.slice(1), { i: cur.i, check: false }]);
+        setCombo(0);
+        playSound("tap");
+      }
+    } else if (ok) {
+      setQueue((q) => {
+        const rest = q.slice(1);
+        rest.splice(Math.min(2, rest.length), 0, { i: cur.i, check: true });
+        return rest;
+      });
+      playSound("tap");
     } else {
+      setQueue((q) => [...q.slice(1), { i: cur.i, check: false }]);
       setCombo(0);
       playSound("tap");
     }
+  };
+  const choose = (idx: number) => {
+    if (picked !== null || !card) return;
+    setPicked(idx);
+    setFlipped(true);
+    say(card.en);
+    playSound(idx === head.i ? "correct" : "tap");
   };
 
   return (
@@ -100,7 +141,25 @@ export default function LearnDeck({
             </button>
           </div>
 
-          {flipped ? (
+          {checking ? (
+            <div className="animate-fade-up space-y-2">
+              <p className="text-center text-xs font-semibold text-paper-muted">{t("v2.deck.check")}</p>
+              {options.map((o) => {
+                const isRight = o.idx === head.i;
+                const state = picked === null ? "" : isRight ? "ring-2 ring-mint" : picked === o.idx ? "ring-2 ring-coral" : "opacity-50";
+                return (
+                  <button key={o.idx} type="button" disabled={picked !== null} onClick={() => choose(o.idx)} className={`btn-ghost w-full justify-start py-3 text-left ${state}`}>
+                    {o.text}
+                  </button>
+                );
+              })}
+              {picked !== null && (
+                <button type="button" className="btn-coral w-full py-3.5 text-base" onClick={() => advance(picked === head.i)}>
+                  {t("v2.deck.next")}
+                </button>
+              )}
+            </div>
+          ) : flipped ? (
             <div className="animate-fade-up space-y-3">
               <div className="flex gap-2">
                 <button type="button" className="btn-ghost" onClick={() => say(card.en)} aria-label={t("sitdetail.listenAria", { s: card.en })}>
