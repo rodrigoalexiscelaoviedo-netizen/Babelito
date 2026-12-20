@@ -127,6 +127,8 @@ export default function Room() {
     setSaving(false);
     setSaved(true);
     if (results.some((r) => r !== "error")) void record({ phrases: true });
+    // Después de guardar se sigue: vuelve a la sala, con el próximo paso sugerido.
+    setMode("overview");
   };
 
   const next = nextStep(steps);
@@ -268,8 +270,8 @@ export default function Room() {
           }}
         />
       )}
-      {mode === "dialogue" && <TalkHud pack={pack} t={t} say={say} onSpeaking={setSpeaking} onReact={react} doneAlready={stepDone(steps, "dialogue")} onDone={() => void record({ dialogue: true })} />}
-      {mode === "quiz" && <QuizHud pack={pack} t={t} best={steps.quiz} onReact={react} onScore={(pct) => void record({ quiz: pct })} />}
+      {mode === "dialogue" && <TalkHud pack={pack} t={t} say={say} lang={prefs.voiceAccent || lang} onSpeaking={setSpeaking} onReact={react} doneAlready={stepDone(steps, "dialogue")} onDone={() => void record({ dialogue: true })} />}
+      {mode === "quiz" && <QuizHud pack={pack} t={t} say={say} best={steps.quiz} onReact={react} onScore={(pct) => void record({ quiz: pct })} />}
       {mode === "roleplay" && <CallHud pack={pack} t={t} say={say} onSpeaking={setSpeaking} onReact={react} done={stepDone(steps, "roleplay")} onExit={() => setMode("overview")} />}
     </div>
   );

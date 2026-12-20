@@ -995,7 +995,9 @@ export const en = {
       show: "Show me",
       listening: "Listen and repeat",
       again: "Again",
-      got: "Got it",
+      got: "I think I know it",
+      check: "Now without help: which one is it in English?",
+      next: "Next",
       doneTitle: "Deck cleared!",
       doneBody: "Save the {{p}} phrases and {{w}} words to your review so they come back at the right time.",
       saved: "Saved to your review",
@@ -1003,6 +1005,7 @@ export const en = {
     listen: {
       intro: "A real conversation with the {{r}}. Listen, and when it's your turn, pick what you'd say.",
       start: "Play the conversation",
+      tapToHear: "Tap the speaker to hear each option.",
       yourTurn: "Your turn. What do you say?",
       doneTitle: "Conversation done!",
       doneBody: "You followed it to the end. Replay it to catch every word.",

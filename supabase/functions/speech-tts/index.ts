@@ -26,6 +26,14 @@ const VOICES = new Set([
   "ca-ES-AlbaNeural",
 ]);
 
+/** Voces con estilo conversacional disponible. */
+const CHAT_STYLE = new Map<string, string>([
+  ["en-US-JennyNeural", "chat"],
+  ["en-US-GuyNeural", "chat"],
+  ["en-GB-RyanNeural", "chat"],
+  ["en-GB-SoniaNeural", "friendly"],
+]);
+
 function corsFor(origin: string | null) {
   const allow = ALLOWED_ORIGIN ? (origin === ALLOWED_ORIGIN ? origin : "") : "*";
   return {
@@ -73,7 +81,12 @@ Deno.serve(async (req) => {
   if (!text || text.length > MAX_CHARS) return json({ error: "Invalid text" }, 400, cors);
 
   const lang = voice.slice(0, 5);
-  const ssml = `<speak version="1.0" xml:lang="${lang}"><voice name="${voice}">${escapeXml(text)}</voice></speak>`;
+  // Estilo conversacional (las voces que lo soportan) y pausas cortas entre frases:
+  // suena a persona hablando, no a lectura de texto.
+  const style = CHAT_STYLE.get(voice);
+  const body = escapeXml(text).replace(/([.?!])\s+/g, '$1<break time="180ms"/> ');
+  const inner = style ? `<mstts:express-as style="${style}">${body}</mstts:express-as>` : body;
+  const ssml = `<speak version="1.0" xmlns:mstts="http://www.w3.org/2001/mstts" xml:lang="${lang}"><voice name="${voice}">${inner}</voice></speak>`;
 
   let res: Response;
   try {
@@ -82,7 +95,7 @@ Deno.serve(async (req) => {
       headers: {
         "Ocp-Apim-Subscription-Key": key,
         "Content-Type": "application/ssml+xml",
-        "X-Microsoft-OutputFormat": "audio-24khz-48kbitrate-mono-mp3",
+        "X-Microsoft-OutputFormat": "audio-24khz-96kbitrate-mono-mp3",
         "User-Agent": "babelito",
       },
       body: ssml,

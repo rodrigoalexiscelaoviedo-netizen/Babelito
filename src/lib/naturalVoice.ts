@@ -112,6 +112,14 @@ async function fetchAudioUrl(text: string, voice: string): Promise<string | null
   return url;
 }
 
+/** Baja el audio de antemano (queda en caché) para que la próxima línea salga sin pausa. */
+export function prefetchNatural(text: string, lang: string, alt = false): void {
+  if (!naturalVoiceReady()) return;
+  const voice = neuralVoiceFor(lang, alt);
+  if (!voice) return;
+  void fetchAudioUrl(text, voice).catch(() => null);
+}
+
 /**
  * Reproduce con voz natural. `onFail` se llama (una sola vez) si no se pudo, para
  * que quien llama use la voz del navegador. `onEnd` al terminar de sonar.

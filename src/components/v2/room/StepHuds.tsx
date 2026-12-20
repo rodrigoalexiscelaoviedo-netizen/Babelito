@@ -3,7 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Check, Phone, PhoneOff, Play, RotateCcw, Volume2 } from "lucide-react";
 import { QUIZ_PASS_PERCENT, buildQuiz, quizPercent, toScenario, type Situation } from "../../../lib/situations";
 import { playSound } from "../../../lib/gameSound";
-import { stopSpeech } from "../../../lib/speech";
+import { prefetchSpeech, stopSpeech } from "../../../lib/speech";
 import { haptic } from "../../Confetti";
 import JuiceZone from "../games/JuiceZone";
 import ShadowingBlock from "../../ShadowingBlock";
@@ -67,18 +67,36 @@ export function PhrasesHud({
   saved: boolean;
   onSave: () => void;
 }) {
-  const [queue, setQueue] = useState<number[]>(() => pack.phrases.map((_, i) => i));
+  // Cada frase pasa dos veces: primero la ves y decís «la tengo»; recién cuando la
+  // reconocés entre tres opciones (sin ayuda) cuenta como aprendida.
+  const [queue, setQueue] = useState<{ i: number; check: boolean }[]>(() => pack.phrases.map((_, i) => ({ i, check: false })));
+  const [mastered, setMastered] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const [flipped, setFlipped] = useState(false);
   const [practise, setPractise] = useState(false);
   const [results, setResults] = useState<boolean[]>([]);
   const [combo, setCombo] = useState(0);
   const [turn, setTurn] = useState(0);
   const total = pack.phrases.length;
-  const known = total - queue.length;
-  const ph = queue.length ? pack.phrases[queue[0]] : null;
+  const known = mastered;
+  const head = queue[0];
+  const ph = head ? pack.phrases[head.i] : null;
+  const checking = !!head?.check;
+  const options = (() => {
+    if (!head) return [] as { idx: number; text: string }[];
+    const n = pack.phrases.length;
+    const ids = [head.i];
+    for (let j = 1; ids.length < Math.min(3, n) && j < n * 2; j++) {
+      const c = (head.i + j * 2 + 1) % n;
+      if (!ids.includes(c)) ids.push(c);
+    }
+    const rotated = ids.slice(1);
+    rotated.splice(head.i % ids.length, 0, head.i);
+    return rotated.map((idx) => ({ idx, text: pack.phrases[idx].en }));
+  })();
 
   const flip = () => {
-    if (flipped || !ph) return;
+    if (flipped || !ph || checking) return;
     setFlipped(true);
     say(ph.en);
   };
@@ -88,19 +106,46 @@ export function PhrasesHud({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ph, flipped, turn]);
 
-  const advance = (got: boolean) => {
-    setQueue((q) => (got ? q.slice(1) : [...q.slice(1), q[0]]));
+  /** Pasa a la siguiente tarjeta. `ok`: en el repaso, acertó; en la primera vuelta, dijo «la tengo». */
+  const advance = (ok: boolean) => {
+    const cur = queue[0];
     setFlipped(false);
     setPractise(false);
+    setPicked(null);
     setTurn((n) => n + 1);
-    if (got) {
-      setResults((r) => [...r, true]);
-      setCombo((c) => c + 1);
-      playSound(queue.length === 1 ? "celebrate" : "correct");
+    if (cur.check) {
+      if (ok) {
+        setQueue((q) => q.slice(1));
+        setMastered((m) => m + 1);
+        setResults((r) => [...r, true]);
+        setCombo((c) => c + 1);
+        playSound(queue.length === 1 ? "celebrate" : "correct");
+      } else {
+        setQueue((q) => [...q.slice(1), { i: cur.i, check: false }]);
+        setCombo(0);
+        playSound("tap");
+      }
+    } else if (ok) {
+      // «La tengo»: se confirma más tarde, sin ayuda.
+      setQueue((q) => {
+        const rest = q.slice(1);
+        rest.splice(Math.min(2, rest.length), 0, { i: cur.i, check: true });
+        return rest;
+      });
+      playSound("tap");
     } else {
+      setQueue((q) => [...q.slice(1), { i: cur.i, check: false }]);
       setCombo(0);
       playSound("tap");
     }
+  };
+
+  const choose = (idx: number) => {
+    if (picked !== null || !ph) return;
+    setPicked(idx);
+    setFlipped(true);
+    say(ph.en);
+    playSound(idx === head.i ? "correct" : "tap");
   };
 
   return (
@@ -116,7 +161,27 @@ export function PhrasesHud({
             {known}/{total}
           </span>
         </div>
-        {ph ? (
+        {ph && checking ? (
+          <>
+            <p className="text-center text-xs font-semibold text-paper-muted">{t("v2.deck.check")}</p>
+            <div className="grid gap-2">
+              {options.map((o) => {
+                const isRight = o.idx === head.i;
+                const state = picked === null ? "" : isRight ? "ring-2 ring-mint" : picked === o.idx ? "ring-2 ring-coral" : "opacity-50";
+                return (
+                  <button key={o.idx} type="button" disabled={picked !== null} onClick={() => choose(o.idx)} className={`btn-ghost justify-start py-3 text-left ${state}`}>
+                    {o.text}
+                  </button>
+                );
+              })}
+            </div>
+            {picked !== null && (
+              <button type="button" className="btn-coral w-full py-3.5 text-base" onClick={() => advance(picked === head.i)}>
+                {t("v2.deck.next")}
+              </button>
+            )}
+          </>
+        ) : ph ? (
           flipped ? (
             <>
               {practise && <ShadowingBlock text={ph.en} lang={lang} label={t("sitdetail.listenRepeat")} />}
@@ -172,6 +237,7 @@ export function TalkHud({
   pack,
   t,
   say,
+  lang,
   onSpeaking,
   onReact,
   onDone,
@@ -180,6 +246,7 @@ export function TalkHud({
   pack: Situation;
   t: T;
   say: Say;
+  lang: string;
   onSpeaking: (on: boolean) => void;
   onReact: (r: NpcReaction["kind"]) => void;
   onDone: () => void;
@@ -207,10 +274,13 @@ export function TalkHud({
       if (token.current !== my) return;
       token.current++;
       onSpeaking(false);
-      window.setTimeout(() => reveal(i + 1), 300);
+      window.setTimeout(() => reveal(i + 1), 120);
     };
+    // Mientras suena esta línea se baja la siguiente: así no hay silencios entre una y otra.
+    for (const n of lines.slice(i + 1, i + 3)) prefetchSpeech(n.en, lang, n.who === "other");
     say(line.en, next, line.who === "other");
-    window.setTimeout(next, 1400 + line.en.split(" ").length * 420);
+    // Respaldo por si el audio nunca avisa que terminó. Holgado: cortar una frase a medias suena peor.
+    window.setTimeout(next, 5000 + line.en.split(" ").length * 650);
   };
 
   const reveal = (i: number) => {
@@ -300,19 +370,29 @@ export function TalkHud({
               {choices.map((c) => {
                 const bad = wrong.includes(c);
                 return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => choose(c)}
-                    disabled={bad}
-                    className={`w-full rounded-xl border p-3 text-left text-sm font-medium transition ${
-                      bad ? "border-rose/50 bg-rose/5 text-paper-faint line-through" : "border-ink-600 bg-ink-800 hover:border-coral"
-                    }`}
-                  >
-                    {c}
-                  </button>
+                  <div key={c} className="flex items-stretch gap-2">
+                    <button
+                      type="button"
+                      onClick={() => say(c)}
+                      className="grid w-11 shrink-0 place-items-center rounded-xl border border-ink-600 bg-ink-800 text-coral transition hover:border-coral focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral"
+                      aria-label={t("sitdetail.listenAria", { s: c })}
+                    >
+                      <Volume2 size={18} aria-hidden />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => choose(c)}
+                      disabled={bad}
+                      className={`flex-1 rounded-xl border p-3 text-left text-sm font-medium transition ${
+                        bad ? "border-rose/50 bg-rose/5 text-paper-faint line-through" : "border-ink-600 bg-ink-800 hover:border-coral"
+                      }`}
+                    >
+                      {c}
+                    </button>
+                  </div>
                 );
               })}
+              <p className="text-center text-[11px] text-paper-faint">{t("v2.listen.tapToHear")}</p>
             </>
           ) : finished ? (
             <div className="text-center">
@@ -339,12 +419,14 @@ export function TalkHud({
 export function QuizHud({
   pack,
   t,
+  say,
   best,
   onReact,
   onScore,
 }: {
   pack: Situation;
   t: T;
+  say: Say;
   best: number | undefined;
   onReact: (r: NpcReaction["kind"]) => void;
   onScore: (pct: number) => void;
@@ -368,6 +450,7 @@ export function QuizHud({
     setCombo((c) => (ok ? c + 1 : 0));
     onReact(ok ? "yes" : "no");
     playSound(ok ? "correct" : "wrong");
+    say(item.options[item.correctIndex]);
   };
   const next = () => {
     if (i + 1 < quiz.length) {
@@ -426,9 +509,19 @@ export function QuizHud({
             const st =
               picked === null ? "border-ink-600 bg-ink-800 hover:border-coral" : right ? "border-mint bg-mint/15" : idx === picked ? "border-rose bg-rose/10" : "border-ink-600 bg-ink-800 opacity-50";
             return (
-              <button key={o} type="button" onClick={() => choose(idx)} disabled={picked !== null} className={`w-full rounded-xl border p-3 text-left text-sm font-medium transition ${st}`}>
-                {o}
-              </button>
+              <div key={o} className="flex items-stretch gap-2">
+                <button
+                  type="button"
+                  onClick={() => say(o)}
+                  className="grid w-11 shrink-0 place-items-center rounded-xl border border-ink-600 bg-ink-800 text-coral transition hover:border-coral focus-visible:outline focus-visible:outline-2 focus-visible:outline-coral"
+                  aria-label={t("sitdetail.listenAria", { s: o })}
+                >
+                  <Volume2 size={18} aria-hidden />
+                </button>
+                <button type="button" onClick={() => choose(idx)} disabled={picked !== null} className={`flex-1 rounded-xl border p-3 text-left text-sm font-medium transition ${st}`}>
+                  {o}
+                </button>
+              </div>
             );
           })}
           {picked !== null && (

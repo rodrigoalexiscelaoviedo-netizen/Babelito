@@ -1000,7 +1000,9 @@ export const ca: Shape<typeof en> = {
       show: "Mostra-la",
       listening: "Escolta i repeteix",
       again: "Una altra vegada",
-      got: "La sé",
+      got: "Crec que la sé",
+      check: "Ara sense ajuda: quina és en anglès?",
+      next: "Següent",
       doneTitle: "Mazo completat!",
       doneBody: "Desa les {{p}} frases i {{w}} paraules al repàs perquè tornin quan toca.",
       saved: "Desat al repàs",
@@ -1008,6 +1010,7 @@ export const ca: Shape<typeof en> = {
     listen: {
       intro: "Una conversa real amb {{r}}. Escolta i, quan et toqui, tria què diries.",
       start: "Reprodueix la conversa",
+      tapToHear: "Toca l'altaveu per escoltar cada opció.",
       yourTurn: "Et toca. Què dius?",
       doneTitle: "Conversa feta!",
       doneBody: "L'has seguit fins al final. Torna-la a escoltar per captar cada paraula.",

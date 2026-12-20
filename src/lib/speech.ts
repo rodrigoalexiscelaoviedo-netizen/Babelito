@@ -4,7 +4,7 @@
 // soporte. El reconocimiento de voz (STT) vive exclusivamente en
 // useSpeechCapture.ts — no crear SpeechRecognition en ningún otro lado.
 
-import { naturalVoiceReady, pauseNatural, playNatural, resumeNatural, stopNatural } from "./naturalVoice";
+import { naturalVoiceReady, pauseNatural, prefetchNatural, playNatural, resumeNatural, stopNatural } from "./naturalVoice";
 
 export function speechSupported(): boolean {
   return (
@@ -119,6 +119,12 @@ export function speak(text: string, langOrOpts: string | SpeakOptions = "en-GB")
 }
 
 /** Corta la lectura en curso sin disparar su onEnd. */
+/** Precarga la voz natural de una frase que se va a leer pronto (no suena nada). */
+export function prefetchSpeech(text: string, lang = "en-GB", alt = false): void {
+  if (typeof window === "undefined" || !lang.startsWith("en")) return;
+  prefetchNatural(text.replace(/\*\*/g, ""), lang, alt);
+}
+
 export function stopSpeech() {
   currentUtterance = null;
   stopNatural();
