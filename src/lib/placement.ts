@@ -14,8 +14,8 @@ export const MAX_ITEMS = 14;
 /** Valor de `chosen` cuando la persona marca "No lo sé". */
 export const DONT_KNOW = -1;
 
-export type PlacementFormat = "choice" | "fix" | "listen" | "visual";
-export type PlacementSkill = "grammar" | "vocab" | "usage" | "listening" | "visual";
+export type PlacementFormat = "choice" | "fix" | "listen" | "visual" | "read";
+export type PlacementSkill = "grammar" | "vocab" | "usage" | "listening" | "visual" | "reading";
 
 export interface PlacementItem {
   id: string;
@@ -32,6 +32,8 @@ export interface PlacementItem {
   audio?: string;
   /** Emoji o escena que se muestra grande (formato "visual"). */
   visual?: string;
+  /** Texto breve que se lee antes de responder (formato "read"). */
+  passage?: string;
 }
 
 export interface PlacementStep {
@@ -120,7 +122,7 @@ export function combineWithOral(written: Level, oral: Level | null): Level {
 /** Ordena el banco por nivel y devuelve cuántos ítems hay por escalón y formato. */
 export function bankCoverage(bank: PlacementItem[]): Record<Level, Record<PlacementFormat, number>> {
   const out = {} as Record<Level, Record<PlacementFormat, number>>;
-  for (const l of LEVELS) out[l] = { choice: 0, fix: 0, listen: 0, visual: 0 };
+  for (const l of LEVELS) out[l] = { choice: 0, fix: 0, listen: 0, visual: 0, read: 0 };
   for (const i of bank) out[i.level][i.format]++;
   return out;
 }

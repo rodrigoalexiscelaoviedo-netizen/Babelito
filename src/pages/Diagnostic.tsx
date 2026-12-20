@@ -53,8 +53,8 @@ const CRITERIA: Array<{ key: keyof Pick<ExaminerRating, "range" | "accuracy" | "
 
 /** Nombre corto de cada habilidad que aparece en la etiqueta de la pregunta. */
 const SKILL_TAG: Record<"en" | "ca", Record<string, string>> = {
-  en: { grammar: "grammar", vocab: "vocabulary", usage: "usage", listening: "listening", visual: "visual" },
-  ca: { grammar: "gramàtica", vocab: "vocabulari", usage: "ús", listening: "escolta", visual: "visual" },
+  en: { grammar: "grammar", vocab: "vocabulary", usage: "usage", listening: "listening", visual: "visual", reading: "reading" },
+  ca: { grammar: "gramàtica", vocab: "vocabulari", usage: "ús", listening: "escolta", visual: "visual", reading: "lectura" },
 };
 
 export default function Diagnostic() {
@@ -491,6 +491,16 @@ export default function Diagnostic() {
               <Volume2 size={20} />
             </button>
             <p className="font-display text-lg font-bold leading-snug">{item.prompt}</p>
+          </div>
+        )}
+
+        {item.format === "read" && (
+          <div className="mb-6">
+            <div className="card p-5 mb-4">
+              <p className="eyebrow mb-2">{isCatalan ? "Llegeix" : "Read"}</p>
+              <p className="text-base leading-relaxed">{item.passage}</p>
+            </div>
+            <h1 className="font-display text-xl font-bold leading-snug">{item.prompt}</h1>
           </div>
         )}
 

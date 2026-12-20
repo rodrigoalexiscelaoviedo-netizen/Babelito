@@ -54,15 +54,16 @@ const guesser = (_item: PlacementItem, rng: () => number) => Math.floor(rng() * 
 
 describe("banco del test de nivel", () => {
   for (const [name, bank] of [["en", PLACEMENT_EN], ["ca", PLACEMENT_CA]] as const) {
-    it(`${name}: 8 ítems por escalón, con todos los formatos`, () => {
+    it(`${name}: 10 ítems por escalón, con todos los formatos`, () => {
       const cov = bankCoverage(bank);
       for (const l of LEVELS) {
         const total = Object.values(cov[l]).reduce((a, b) => a + b, 0);
-        expect(total, `${name} ${l}`).toBe(8);
+        expect(total, `${name} ${l}`).toBe(10);
         expect(cov[l].choice, `${name} ${l} choice`).toBeGreaterThanOrEqual(2);
         expect(cov[l].fix, `${name} ${l} fix`).toBeGreaterThanOrEqual(2);
         expect(cov[l].listen, `${name} ${l} listen`).toBeGreaterThanOrEqual(1);
         expect(cov[l].visual, `${name} ${l} visual`).toBeGreaterThanOrEqual(1);
+        expect(cov[l].read, `${name} ${l} read`).toBeGreaterThanOrEqual(2);
       }
     });
 
@@ -81,6 +82,7 @@ describe("banco del test de nivel", () => {
       for (const i of bank) {
         if (i.format === "listen") expect(i.audio, i.id).toBeTruthy();
         if (i.format === "visual") expect(i.visual, i.id).toBeTruthy();
+        if (i.format === "read") expect(i.passage, i.id).toBeTruthy();
       }
     });
   }
