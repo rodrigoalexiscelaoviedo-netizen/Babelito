@@ -56,9 +56,9 @@ const KIND_KEY: Record<CardKind, string> = {
 };
 
 /** Arma la tarjeta de un ítem: si no se puede el ejercicio ideal, cae a uno más simple. */
-function makeEntry(item: ReviewItem, pool: Pool, meta: ReviewMeta | undefined, retry = false): Entry {
+function makeEntry(item: ReviewItem, pool: Pool, meta: ReviewMeta | undefined, retry = false, forceListen = false): Entry {
   const hasExample = !!meta?.example;
-  let kind: CardKind = retry ? "listen" : cardKindFor(item, hasExample);
+  let kind: CardKind = retry || forceListen ? "listen" : cardKindFor(item, hasExample);
   let gap: GapCard | undefined;
   let listen: ListenCard | undefined;
 
@@ -134,6 +134,11 @@ export default function Review() {
     setAnswered({ correct });
     maicaEmit(correct ? "cheer" : "oops");
   }, []);
+
+  /** Terminó de conocer una palabra nueva: sigue una prueba sin ayuda. Decir «la tengo» no la da por aprendida. */
+  const onIntroduced = useCallback(() => {
+    setQueue((q) => q.map((e, i) => (i === pos && e.kind === "meet" ? makeEntry(e.item, poolRef.current, metaRef.current[metaKey(e.item.content)], false, true) : e)));
+  }, [pos]);
 
   async function next() {
     if (!entry || !answered || !profile) return;
@@ -344,7 +349,7 @@ export default function Review() {
           </span>
         </header>
         <section className="hud-panel pointer-events-auto absolute inset-x-0 bottom-0 z-20 mx-auto max-h-[64dvh] max-w-xl overflow-y-auto overscroll-contain rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))]" aria-label={t("review.review")}>
-          <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} answered={answered} t={t} accentFallback={accentFallback} bare />
+          <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} onIntroduced={onIntroduced} answered={answered} t={t} accentFallback={accentFallback} bare />
           {answered && (
             <div className="mt-3 animate-fade-up space-y-3">
               <div role="status" className={`flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium ${answered.correct ? "bg-mint/10 text-mint" : "bg-coral/10 text-coral"}`}>
@@ -391,7 +396,7 @@ export default function Review() {
         </div>
       )}
 
-      <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} answered={answered} t={t} accentFallback={accentFallback} />
+      <CardBody key={`${entry.item.id}-${pos}`} entry={entry} say={say} onAnswer={onAnswer} onIntroduced={onIntroduced} answered={answered} t={t} accentFallback={accentFallback} />
 
       {answered && (
         <div className="mt-4 animate-fade-up space-y-3">
@@ -440,12 +445,14 @@ function CardBody({
   entry,
   say,
   onAnswer,
+  onIntroduced,
   answered,
   t,
   accentFallback,
   bare = false,
 }: {
   bare?: boolean;
+  onIntroduced: () => void;
   entry: Entry;
   say: (t: string) => void;
   onAnswer: (correct: boolean) => void;
@@ -484,10 +491,10 @@ function CardBody({
         <SpanishHelper text={item.prompt} t={t} />
         {!answered && (
           <div className="mt-6 grid grid-cols-2 gap-3">
-            <button className="btn-ghost py-3" onClick={() => onAnswer(false)}>
-              {t("review.showAgain")}
+            <button className="btn-ghost py-3" onClick={() => say(item.content)}>
+              <Volume2 size={16} aria-hidden /> {t("review.showAgain")}
             </button>
-            <button className="btn-mint py-3" onClick={() => onAnswer(true)}>
+            <button className="btn-mint py-3" onClick={onIntroduced}>
               {t("review.gotIt")}
             </button>
           </div>
