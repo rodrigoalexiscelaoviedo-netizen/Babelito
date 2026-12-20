@@ -3,7 +3,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { PALETTES, type WorldPalette } from "./palette";
 import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
-import { MARQUEE, SCREEN, type CabinetHit } from "./cabinetLayout";
+import { MARQUEE, SCREEN, markSeated, wasSeated, type CabinetHit } from "./cabinetLayout";
 
 
 /** Distancia de los ojos a la máquina cuando juegas. */
@@ -44,9 +44,9 @@ function useView() {
   return { vw: vh * aspect, vh };
 }
 
-function Rig({ near }: { near: boolean }) {
+function Rig({ near, skip }: { near: boolean; skip: boolean }) {
   const get = useThree((s) => s.get);
-  const z = useRef(D + 5.5);
+  const z = useRef(skip ? D : D + 5.5);
   const reduced = prefersReducedMotion();
   useFrame((st, dt) => {
     const cam = get().camera as THREE.PerspectiveCamera;
@@ -233,13 +233,16 @@ export default function CabinetView({ color, title, hit, combo, label }: { color
   const theme = useWorldTheme();
   const p = PALETTES[theme];
   const reduced = prefersReducedMotion();
-  const [near, setNear] = useState(reduced);
+  const [skip] = useState(() => wasSeated());
+  const [near, setNear] = useState(reduced || skip);
   const [hidden, setHidden] = useState(() => typeof document !== "undefined" && document.hidden);
   useEffect(() => {
+    markSeated();
     const id = window.setTimeout(() => setNear(true), 150);
     const on = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", on);
     return () => {
+      markSeated();
       window.clearTimeout(id);
       document.removeEventListener("visibilitychange", on);
     };
@@ -249,7 +252,7 @@ export default function CabinetView({ color, title, hit, combo, label }: { color
   return (
     <div role="img" aria-label={label} className="absolute inset-0">
       <Canvas dpr={[1, 1.5]} frameloop={hidden ? "never" : "always"} gl={{ antialias: true, alpha: true, powerPreference: "low-power" }} camera={{ position: [0, EYE_Y, D + 5.5], fov: FOV }}>
-        <Rig near={near} />
+        <Rig near={near} skip={skip} />
         <hemisphereLight args={[p.hemiSky, p.hemiGround, p.hemi + 0.2]} />
         <directionalLight position={[3, 6, 6]} intensity={p.sunIntensity * 0.7} color={p.sun} />
         <Hall p={p} colors={others} />

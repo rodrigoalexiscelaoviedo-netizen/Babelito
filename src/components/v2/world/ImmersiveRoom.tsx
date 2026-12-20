@@ -255,10 +255,16 @@ function FindLabel({ at, word, sub, bg, fg }: { at: V3; word: string; sub: strin
   const tex = useMemo(() => labelTexture(word, sub, bg, fg), [word, sub, bg, fg]);
   useEffect(() => () => tex.dispose(), [tex]);
   const ref = useRef<THREE.Sprite>(null);
+  const mat = useRef<THREE.SpriteMaterial>(null);
   const t0 = useRef(0);
+  const ndc = useMemo(() => new THREE.Vector3(), []);
   useFrame((st, dt) => {
     const sp = ref.current;
     if (!sp) return;
+    // Solo se leen bien las etiquetas hacia el centro de la vista: las del borde (o detrás) se apagan, así no se pisan ni se cortan.
+    ndc.set(...at).project(st.camera);
+    const edge = ndc.z > 1 ? 1 : Math.abs(ndc.x);
+    if (mat.current) mat.current.opacity = 1 - THREE.MathUtils.smoothstep(edge, 0.5, 0.78);
     t0.current = Math.min(1, t0.current + dt * 4);
     const e = 1 - Math.pow(1 - t0.current, 3);
     const k = 0.2 + e * 0.8 + Math.sin(t0.current * Math.PI) * 0.15;
@@ -269,7 +275,7 @@ function FindLabel({ at, word, sub, bg, fg }: { at: V3; word: string; sub: strin
   });
   return (
     <sprite ref={ref} position={at} renderOrder={10}>
-      <spriteMaterial map={tex} transparent depthTest={false} />
+      <spriteMaterial ref={mat} map={tex} transparent depthTest={false} />
     </sprite>
   );
 }

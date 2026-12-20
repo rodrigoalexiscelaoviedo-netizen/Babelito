@@ -5,7 +5,7 @@ import { pairRounds } from "../../../lib/games";
 import { maicaEmit } from "../../../lib/maicaBus";
 import { speak } from "../../../lib/speech";
 import { useVoicePrefs } from "../../../lib/useVoicePrefs";
-import GameShell from "../../../components/v2/games/GameShell";
+import GameShell, { ArcadeStage, useArcade3D } from "../../../components/v2/games/GameShell";
 import GameResult from "../../../components/v2/games/GameResult";
 import { tFor } from "../../../i18n";
 
@@ -13,6 +13,7 @@ import { tFor } from "../../../i18n";
 export default function Pairs() {
   const { profile } = useAuth();
   const t = tFor(profile?.learning_language);
+  const arcade = useArcade3D();
   const voice = useVoicePrefs();
   const [seed, setSeed] = useState(0);
   const rounds = useMemo(() => pairRounds(10), [seed]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -36,8 +37,8 @@ export default function Pairs() {
   }
 
   if (!started) {
-    return (
-      <div className="mx-auto max-w-sm pt-6 text-center">
+    const intro = (
+      <div className={arcade ? "text-center" : "mx-auto max-w-sm pt-6 text-center"}>
         <Ear size={44} className="mx-auto mb-3 text-coral" aria-hidden />
         <h1 className="page-title mb-2">{t("games.pairs.title")}</h1>
         <p className="mb-6 text-paper-muted">{t("games.pairs.intro")}</p>
@@ -53,6 +54,7 @@ export default function Pairs() {
         </button>
       </div>
     );
+    return arcade ? <ArcadeStage title={t("games.pairs.title")}>{intro}</ArcadeStage> : intro;
   }
 
   if (!round) {

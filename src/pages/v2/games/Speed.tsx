@@ -4,7 +4,7 @@ import { useAuth } from "../../../context/AuthContext";
 import { SITUATIONS } from "../../../lib/situationsData";
 import { bestScore, comboMultiplier, situationsUpTo, speedRounds } from "../../../lib/games";
 import { maicaEmit } from "../../../lib/maicaBus";
-import GameShell from "../../../components/v2/games/GameShell";
+import GameShell, { ArcadeStage, useArcade3D } from "../../../components/v2/games/GameShell";
 import GameResult from "../../../components/v2/games/GameResult";
 import { tFor } from "../../../i18n";
 
@@ -14,6 +14,7 @@ const SECONDS = 60;
 export default function Speed() {
   const { profile } = useAuth();
   const t = tFor(profile?.learning_language);
+  const arcade = useArcade3D();
   const [seed, setSeed] = useState(0);
   const rounds = useMemo(() => speedRounds(situationsUpTo(SITUATIONS, profile?.current_level as never), 60), [seed, profile?.current_level]); // eslint-disable-line react-hooks/exhaustive-deps
   const [started, setStarted] = useState(false);
@@ -42,8 +43,8 @@ export default function Speed() {
   }
 
   if (!started) {
-    return (
-      <div className="mx-auto max-w-sm pt-6 text-center">
+    const intro = (
+      <div className={arcade ? "text-center" : "mx-auto max-w-sm pt-6 text-center"}>
         <Timer size={44} className="mx-auto mb-3 text-coral" aria-hidden />
         <h1 className="page-title mb-2">{t("games.speed.title")}</h1>
         <p className="mb-2 text-paper-muted">{t("games.speed.intro")}</p>
@@ -53,6 +54,7 @@ export default function Speed() {
         </button>
       </div>
     );
+    return arcade ? <ArcadeStage title={t("games.speed.title")}>{intro}</ArcadeStage> : intro;
   }
 
   if (over) {

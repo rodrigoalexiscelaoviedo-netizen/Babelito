@@ -11,6 +11,7 @@ import { localDateISO } from "../../../lib/dates";
 import { gameXp, saveBest, starsFor, type GameId } from "../../../lib/games";
 import { useCountUp } from "../../../lib/useCountUp";
 import { tFor } from "../../../i18n";
+import { ArcadeStage, useArcade3D } from "./GameShell";
 
 /**
  * Pantalla final con coreografía: primero las estrellas (una por una, con
@@ -40,6 +41,7 @@ export default function GameResult({
   const [record, setRecord] = useState(false);
   const counted = useCountUp(shown >= stars ? xp : 0, 800);
   const done = useRef(false);
+  const arcade = useArcade3D();
 
   useEffect(() => {
     if (done.current) return;
@@ -68,15 +70,15 @@ export default function GameResult({
     return () => timers.forEach(clearTimeout);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
-    <div className="card relative mx-auto max-w-sm animate-pop-in overflow-hidden p-7 text-center" role="status">
+  const body = (
+    <div className={arcade ? "relative text-center" : "card relative mx-auto max-w-sm animate-pop-in overflow-hidden p-7 text-center"} role="status">
       {stars >= 2 && shown >= stars && <Confetti pieces={28} spread={170} />}
-      <Maica mood={stars >= 2 ? "celebrating" : stars === 1 ? "happy" : "thinking"} size="lg" className="mx-auto" />
-      <div className="my-3 flex justify-center gap-2" aria-label={t("games.stars", { n: stars })}>
+      <Maica mood={stars >= 2 ? "celebrating" : stars === 1 ? "happy" : "thinking"} size={arcade ? "md" : "lg"} className="mx-auto" />
+      <div className={`flex justify-center gap-2 ${arcade ? "my-1" : "my-3"}`} aria-label={t("games.stars", { n: stars })}>
         {[1, 2, 3].map((i) => (
           <Star
             key={i}
-            size={38}
+            size={arcade ? 30 : 38}
             aria-hidden
             className={i <= shown ? "animate-check-pop fill-gold-soft text-gold" : "text-ink-500"}
           />
@@ -90,9 +92,9 @@ export default function GameResult({
           <Trophy size={13} aria-hidden /> {t("games.record")}
         </p>
       )}
-      <p className="mt-4 font-display text-4xl font-extrabold text-coral tabular-nums">+{counted} XP</p>
+      <p className={`font-display font-extrabold text-coral tabular-nums ${arcade ? "mt-2 text-3xl" : "mt-4 text-4xl"}`}>+{counted} XP</p>
       <p className="mt-1 text-xs text-paper-faint">{t("games.xpOnce")}</p>
-      <div className="mt-6 flex flex-col gap-2">
+      <div className={`flex flex-col gap-2 ${arcade ? "mt-3" : "mt-6"}`}>
         <button type="button" className="btn-coral w-full" onClick={onReplay}>
           <RotateCcw size={16} aria-hidden /> {t("games.again")}
         </button>
@@ -100,4 +102,13 @@ export default function GameResult({
       </div>
     </div>
   );
+
+  if (arcade) {
+    return (
+      <ArcadeStage game={game} title={t(`games.${game}.title`)} combo={stars * 3}>
+        {body}
+      </ArcadeStage>
+    );
+  }
+  return body;
 }

@@ -11,3 +11,10 @@ export interface CabinetHit {
   ok: boolean;
   n: number;
 }
+
+/** Cuándo estuviste por última vez delante de una máquina: si cambias de pantalla del mismo juego no se repite el paseo ni el encendido. */
+let lastSeated = 0;
+export const markSeated = () => {
+  lastSeated = Date.now();
+};
+export const wasSeated = () => Date.now() - lastSeated < 4000;
