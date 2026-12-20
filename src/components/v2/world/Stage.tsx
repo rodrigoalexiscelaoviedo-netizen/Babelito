@@ -14,7 +14,7 @@ interface StageProps {
   fit: number;
   /** Altura del punto al que mira la cámara. */
   target?: number;
-  height: number;
+  height: number | string;
   rotatable?: boolean;
   /** Giro inicial del mundo, en radianes. */
   initialRotation?: number;

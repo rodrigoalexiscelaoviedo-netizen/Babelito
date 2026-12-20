@@ -29,7 +29,9 @@ interface Props {
   percent: number;
   bricks: TowerBrick[];
   mood?: Maica3DMood;
-  height?: number;
+  height?: number | string;
+  /** Altura del punto al que mira la cámara (más alto = la torre sube en pantalla). */
+  target?: number;
   label: string;
   onBrickTap?: (index: number) => void;
   onMaicaTap?: () => void;
@@ -400,7 +402,7 @@ function TodayBrick({
  * los siguientes son solo el contorno. Los tres ladrillos del día flotan al
  * lado; cuando haces uno, vuela y encaja en tu piso.
  */
-export default function TowerScene({ level, percent, bricks, mood = "happy", height = 380, label, onBrickTap, onMaicaTap, onLand }: Props) {
+export default function TowerScene({ level, percent, bricks, mood = "happy", height = 380, target = 2.1, label, onBrickTap, onMaicaTap, onLand }: Props) {
   const theme = useWorldTheme();
   const p = PALETTES[theme];
   const current = Math.max(0, LEVELS.indexOf(level));
@@ -426,7 +428,7 @@ export default function TowerScene({ level, percent, bricks, mood = "happy", hei
   const topY = floorY(LEVELS.length);
 
   return (
-    <Stage palette={p} fit={10.2} target={2.1} height={height} label={label} initialRotation={0}>
+    <Stage palette={p} fit={10.2} target={target} height={height} label={label} initialRotation={0}>
       {/* La isla */}
       <mesh position={[0, -0.12, 0]} receiveShadow>
         <boxGeometry args={[6.3, 0.24, 6.3]} />
