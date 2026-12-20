@@ -39,10 +39,7 @@ const TEXT = {
     seeResult: "See my result",
     yourWords: (i: number, n: number) => `Your words · ${i} of ${n}`,
     hear: (w: string) => `Hear ${w}`,
-    think: "What does it mean? Think first, then check.",
-    showMeaning: "Show the meaning",
-    notYet: "Not yet",
-    remembered: "I remembered it",
+    pickMeaning: "What does it mean?",
     niceReading: "Nice reading!",
     understanding: "Understanding",
     wordsRemembered: "Words you remembered",
@@ -68,10 +65,7 @@ const TEXT = {
     seeResult: "Veure el meu resultat",
     yourWords: (i: number, n: number) => `Les teves paraules · ${i} de ${n}`,
     hear: (w: string) => `Escolta ${w}`,
-    think: "Què vol dir? Pensa-hi primer i després comprova.",
-    showMeaning: "Mostra el significat",
-    notYet: "Encara no",
-    remembered: "Me'n recordava",
+    pickMeaning: "Què vol dir?",
     niceReading: "Bona lectura!",
     understanding: "Comprensió",
     wordsRemembered: "Paraules que recordaves",
@@ -110,7 +104,7 @@ export default function ReadingFinish({
   // Palabras a recordar: las guardadas hasta el momento de empezar.
   const [toRecall, setToRecall] = useState<SavedWord[]>([]);
   const [wi, setWi] = useState(0);
-  const [revealed, setRevealed] = useState(false);
+  const [wordPick, setWordPick] = useState<number | null>(null);
   const [remembered, setRemembered] = useState(0);
   const [xp, setXp] = useState(0);
   // Al cambiar de pregunta o de palabra, el foco va al contenido nuevo (lectores de pantalla lo anuncian).
@@ -120,7 +114,9 @@ export default function ReadingFinish({
   }, [phase, qi, wi]);
 
   async function start() {
-    const recall = saved.filter((w) => w.translation).slice(0, 4);
+    // Para elegir entre significados hacen falta al menos dos palabras distintas.
+    const withMeaning = saved.filter((w) => w.translation);
+    const recall = new Set(withMeaning.map((w) => w.translation)).size >= 2 ? withMeaning.slice(0, 4) : [];
     setToRecall(recall);
     setPhase("loading");
     let q: QuizQuestion[] = [];
@@ -152,10 +148,20 @@ export default function ReadingFinish({
     else goAfterQuiz();
   }
 
-  function rate(gotIt: boolean) {
-    const r = remembered + (gotIt ? 1 : 0);
+  /** Tres opciones de significado: la correcta y dos de otras palabras guardadas. Sin autoevaluación. */
+  function meaningOptions(w: SavedWord, seed: number): string[] {
+    const others = [...new Set(saved.filter((x) => x.word !== w.word && x.translation && x.translation !== w.translation).map((x) => x.translation as string))].slice(0, 2);
+    const opts = [w.translation as string, ...others];
+    const at = seed % opts.length;
+    const rotated = opts.slice(1);
+    rotated.splice(at, 0, opts[0]);
+    return rotated;
+  }
+
+  function nextWord(wasRight: boolean) {
+    const r = remembered + (wasRight ? 1 : 0);
     setRemembered(r);
-    setRevealed(false);
+    setWordPick(null);
     if (wi + 1 < toRecall.length) setWi(wi + 1);
     else finish(correct, r);
   }
@@ -265,22 +271,21 @@ export default function ReadingFinish({
         <button className="inline-flex items-center gap-2 font-display text-3xl font-bold" onClick={() => say(w.word)} aria-label={t.hear(w.word)}>
           {w.word} <Volume2 size={20} className="text-coral" />
         </button>
-        <p className="mt-1 text-xs text-paper-faint">{t.think}</p>
-        {revealed ? (
-          <div className="animate-fade-up">
-            <p className="mt-4 font-display text-2xl font-bold text-coral">{w.translation}</p>
-            <div className="mt-5 flex gap-2">
-              <button className="flex-1 rounded-xl bg-ink-600 py-2.5 text-sm font-medium transition hover:bg-ink-500" onClick={() => rate(false)}>
-                {t.notYet}
+        <p className="mt-1 text-xs text-paper-faint">{t.pickMeaning}</p>
+        <div className="mt-4 space-y-2">
+          {meaningOptions(w, wi).map((o) => {
+            const isRight = o === w.translation;
+            const state = wordPick === null ? "border-ink-600 bg-ink-800 hover:border-coral" : isRight ? "border-mint bg-mint/10" : o === meaningOptions(w, wi)[wordPick] ? "border-rose bg-rose/10" : "border-ink-600 bg-ink-800 opacity-50";
+            return (
+              <button key={o} type="button" disabled={wordPick !== null} onClick={() => setWordPick(meaningOptions(w, wi).indexOf(o))} className={`w-full rounded-xl border p-3 text-sm font-medium transition ${state}`}>
+                {o}
               </button>
-              <button className="btn-mint flex-1 py-2.5 text-sm" onClick={() => rate(true)}>
-                {t.remembered}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <button className="btn-coral mt-5 w-full" onClick={() => setRevealed(true)}>
-            {t.showMeaning}
+            );
+          })}
+        </div>
+        {wordPick !== null && (
+          <button className="btn-coral mt-4 w-full animate-fade-up" onClick={() => nextWord(meaningOptions(w, wi)[wordPick] === w.translation)}>
+            {wi + 1 < toRecall.length ? t.next : t.seeResult}
           </button>
         )}
       </div>

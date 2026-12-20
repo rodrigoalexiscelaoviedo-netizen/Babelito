@@ -9,6 +9,7 @@ import { useVoicePrefs } from "../lib/useVoicePrefs";
 import ShadowingBlock from "../components/ShadowingBlock";
 import Loader from "../components/Loader";
 import { addToReview } from "../lib/srs";
+import { answerMatches } from "../lib/answerMatch";
 import { scopeByLanguage } from "../lib/language";
 import { tFor } from "../i18n";
 
@@ -257,7 +258,7 @@ function FlipCard({
   );
 }
 
-/** Modo drill: muestra el español, el usuario escribe el inglés y se autoevalúa. */
+/** Modo drill: muestra el español, el usuario escribe el inglés y la app lo corrige (sin autoevaluación). */
 function DrillMode({ chunks, onExit, t, lang }: { chunks: Chunk[]; onExit: () => void; t: T; lang: string }) {
   const [i, setI] = useState(0);
   const [reveal, setReveal] = useState(false);
@@ -283,6 +284,8 @@ function DrillMode({ chunks, onExit, t, lang }: { chunks: Chunk[]; onExit: () =>
       </div>
     );
   }
+
+  const matched = reveal && answerMatches(guess, c.english);
 
   function next(correct: boolean) {
     if (correct) setScore((s) => s + 1);
@@ -334,14 +337,15 @@ function DrillMode({ chunks, onExit, t, lang }: { chunks: Chunk[]; onExit: () =>
           </div>
           {/* Shadowing in drill reveal */}
           <ShadowingBlock text={c.english} label={t("chunks.sayNow")} lang={accentFallback} />
-          <div className="grid grid-cols-2 gap-3">
-            <button className="btn-ghost" onClick={() => next(false)}>
-              {t("chunks.missed")}
-            </button>
-            <button className="btn-mint" onClick={() => next(true)}>
-              {t("chunks.got")}
-            </button>
+          <div
+            role="status"
+            className={`rounded-xl px-4 py-2.5 text-sm font-medium ${matched ? "bg-mint/10 text-mint" : "bg-coral/10 text-coral"}`}
+          >
+            {matched ? t("chunks.matchOk") : guess.trim() ? t("chunks.matchNo") : t("chunks.matchEmpty")}
           </div>
+          <button className="btn-mint w-full" onClick={() => next(matched)}>
+            {t("v2.deck.next")}
+          </button>
         </div>
       )}
     </div>
