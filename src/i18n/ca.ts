@@ -314,6 +314,8 @@ export const ca: Shape<typeof en> = {
     emptyTitle: "Encara no tens paraules desades",
     emptySub: "Toca qualsevol paraula mentre llegeixes una història i tria «Aprenent»: apareixerà aquí i al repàs diari.",
     readStory: "Llegeix una història",
+    practice: "Practica ara",
+    practiceHint: "{{n}} paraula(es) en aprenentatge són al teu repàs.",
     openReading: "Obre Lectura",
     filterAria: "Filtra per estat",
     all: "Totes",

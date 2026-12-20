@@ -309,6 +309,8 @@ export const en = {
     emptyTitle: "No saved words yet",
     emptySub: "Tap any word while you read and press “Practise this word”: it will show up here and in your daily review.",
     readStory: "Read a story",
+    practice: "Practice now",
+    practiceHint: "{{n}} word(s) in learning are in your review deck.",
     openReading: "Open Reading",
     filterAria: "Filter by status",
     all: "All",
