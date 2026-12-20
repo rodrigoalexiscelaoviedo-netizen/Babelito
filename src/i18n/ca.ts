@@ -505,6 +505,8 @@ export const ca: Shape<typeof en> = {
     xpGain: "+{{n}} XP",
     excellent: "Molt bé! Has entès bé la història. La següent vegada, prova un nivell més alt.",
     goodEffort: "Bon intent! Rellegir la història i buscar les paraules que no coneixes t'ajudarà a millorar la puntuació.",
+    saveMissed: "Desa {{n}} resposta(es) fallada(es) al repàs",
+    missedSaved: "Desat al teu repàs ✓",
     readAgain: "Torna-la a llegir",
     backStories: "Torna a les històries",
     nextQuestion: "Següent pregunta",

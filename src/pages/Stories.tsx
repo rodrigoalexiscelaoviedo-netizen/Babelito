@@ -1,5 +1,6 @@
 import { useHistoryBack } from "../lib/useHistoryBack";
 import { awardXp, storyXp } from "../lib/xp";
+import { addToReview } from "../lib/srs";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Volume2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -135,6 +136,11 @@ export default function Stories() {
         t={t}
         onBackToText={() => setView("reading")}
         onExit={() => setView("library")}
+        onSaveMissed={async (missed) => {
+          if (!profile) return;
+          const l = profile.learning_language || "en";
+          await Promise.all(missed.map((m) => addToReview(profile.id, { item_type: "chunk", content: m.answer, prompt: m.question, source_ref: `story:${activeStory.id}` }, l)));
+        }}
         onFinish={async (score) => {
           if (profile) {
             await saveStoryProgress(profile.id, activeStory.id, score);
@@ -529,9 +535,12 @@ function StoryQuiz({
   onFinish,
   onExit,
   onBackToText,
+  onSaveMissed,
 }: {
   story: Story;
   t: T;
+  /** Guarda en el repaso las respuestas que fallaste (pregunta → respuesta correcta). */
+  onSaveMissed: (missed: { question: string; answer: string }[]) => Promise<void>;
   /** Se llama UNA vez al terminar: guarda progreso y XP aunque la persona salga por el menú. */
   onFinish: (score: number) => void | Promise<void>;
   onExit: () => void;
@@ -542,6 +551,8 @@ function StoryQuiz({
   const [selected, setSelected] = useState<number | null>(null);
   const [answers, setAnswers] = useState<boolean[]>([]);
   const [finished, setFinished] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved">("idle");
+  const missed = questions.flatMap((q, i) => (answers[i] === false ? [{ question: q.question, answer: q.options[q.correct_index] }] : []));
 
   function handleSelect(optionIndex: number) {
     if (selected !== null) return;
@@ -607,6 +618,19 @@ function StoryQuiz({
         <p className="inline-flex items-center gap-1.5 rounded-full status-streak-bg px-3 py-1 text-sm font-semibold mb-6 level-up-pop">
           {t("stories.xpGain", { n: storyXp(score) })}
         </p>
+        {missed.length > 0 && (
+          <button
+            type="button"
+            disabled={saveState !== "idle"}
+            onClick={() => {
+              setSaveState("saving");
+              void onSaveMissed(missed).then(() => setSaveState("saved"), () => setSaveState("idle"));
+            }}
+            className="btn-ghost mb-3 w-full disabled:opacity-70"
+          >
+            {saveState === "saved" ? t("stories.missedSaved") : t("stories.saveMissed", { n: missed.length })}
+          </button>
+        )}
         <div className="flex flex-col sm:flex-row gap-3">
           <button className="btn-ghost flex-1" onClick={onBackToText}>
             {t("stories.readAgain")}

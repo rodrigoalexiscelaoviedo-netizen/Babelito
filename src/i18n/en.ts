@@ -500,6 +500,8 @@ export const en = {
     xpGain: "+{{n}} XP",
     excellent: "Excellent! You understood this story well. Consider trying a harder level next time.",
     goodEffort: "Good effort! Re-reading the story and looking up unfamiliar words will help your score next time.",
+    saveMissed: "Save {{n}} missed answer(s) to review",
+    missedSaved: "Saved to your review ✓",
     readAgain: "Read it again",
     backStories: "Back to stories",
     nextQuestion: "Next question",
