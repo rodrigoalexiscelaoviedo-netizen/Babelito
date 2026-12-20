@@ -214,8 +214,20 @@ export default function Review() {
             setNewAchievements([]);
           }}
         />
-        <div className="animate-fade-up mx-auto max-w-md pt-10 text-center">
-          <CheckCircle2 size={48} className="mx-auto mb-3 text-mint" />
+        {immersive ? (
+          <div className="world-sky fixed inset-0 z-[60] overflow-hidden">
+            <Suspense fallback={null}>
+              <CorridorScene total={queue.length} pos={queue.length} results={results} retries={queue.map((q) => q.retry)} answered={null} label={t("review.corridorLabel", { n: queue.length })} />
+            </Suspense>
+            <header className="pointer-events-none absolute inset-x-0 top-0 z-30 flex items-center gap-3 p-3 pt-[max(0.75rem,env(safe-area-inset-top))]">
+              <Link to="/" className="hud-chip pointer-events-auto grid h-11 w-11 shrink-0 place-items-center rounded-full" aria-label={t("review.exit")}>
+                <X size={20} aria-hidden />
+              </Link>
+            </header>
+            <section className="hud-panel pointer-events-auto absolute inset-x-0 bottom-0 z-20 mx-auto max-h-[52dvh] max-w-xl animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-center" aria-label={t("review.sessionDone")}>
+              <div>
+
+          <CheckCircle2 size={immersive ? 36 : 48} className="mx-auto mb-2 text-mint" />
           <h1 className="page-title mb-1">{t("review.sessionDone")}</h1>
           <p className="text-paper-muted">
             <span className="font-display text-xl font-bold text-mint">{t("review.rightFirst", { a: stats.firstTryRight, b: stats.firstTry, pct })}</span>
@@ -252,7 +264,54 @@ export default function Review() {
           ) : (
             <p className="mt-6 text-sm text-paper-faint">{t("review.allDone")}</p>
           )}
+
+              </div>
+              <Link to="/" className="btn-ghost mt-3 block w-full py-3 text-sm">{t("review.exit")}</Link>
+            </section>
+          </div>
+        ) : (
+        <div className="animate-fade-up mx-auto max-w-md pt-10 text-center">
+
+          <CheckCircle2 size={immersive ? 36 : 48} className="mx-auto mb-2 text-mint" />
+          <h1 className="page-title mb-1">{t("review.sessionDone")}</h1>
+          <p className="text-paper-muted">
+            <span className="font-display text-xl font-bold text-mint">{t("review.rightFirst", { a: stats.firstTryRight, b: stats.firstTry, pct })}</span>
+          </p>
+          {stats.learned > 0 && (
+            <p className="mt-1 text-sm text-mint">
+              {stats.learned === 1
+                ? t("review.newLearnedOne", { n: stats.learned })
+                : t("review.newLearnedMany", { n: stats.learned })}
+            </p>
+          )}
+
+          {missed.length > 0 && (
+            <div className="card mt-6 p-4 text-left">
+              <p className="eyebrow mb-2">{t("review.listenAgain")}</p>
+              <ul className="space-y-2">
+                {missed.map((m) => (
+                  <li key={m.id} className="flex items-center justify-between gap-3">
+                    <span className="font-medium">{m.content}</span>
+                    <button onClick={() => say(m.content)} className="text-paper-faint transition hover:text-coral" aria-label={t("review.listenAria", { c: m.content })}>
+                      <Volume2 size={16} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-paper-faint">{t("review.comeBack")}</p>
+            </div>
+          )}
+
+          {remaining > 0 ? (
+            <button className="btn-coral mt-6 w-full" onClick={() => void start()}>
+              {t("review.keepGoing", { n: remaining })}
+            </button>
+          ) : (
+            <p className="mt-6 text-sm text-paper-faint">{t("review.allDone")}</p>
+          )}
+
         </div>
+        )}
       </>
     );
   }
