@@ -170,6 +170,22 @@ function FlipCard({
   const accentFallback = lang === "ca" ? "ca-ES" : "en-GB";
   const [face, setFace] = useState(0); // 0 target, 1 source, 2 example, 3 variant
   const [showShadow, setShowShadow] = useState(false);
+  // «Marcar como aprendida» no se autoevalúa: hay que escribir la frase sin verla.
+  const [proving, setProving] = useState(false);
+  const [proof, setProof] = useState("");
+  const [proofWrong, setProofWrong] = useState(false);
+
+  function submitProof(e: React.FormEvent) {
+    e.preventDefault();
+    if (answerMatches(proof, chunk.english)) {
+      setProving(false);
+      setProof("");
+      setProofWrong(false);
+      onToggle();
+    } else {
+      setProofWrong(true);
+    }
+  }
 
   const faces = [
     { tag: t("chunks.tagTarget"), body: chunk.english },
@@ -236,7 +252,13 @@ function FlipCard({
           <RotateCcw size={15} />
         </button>
         <button
-          onClick={onToggle}
+          onClick={() => {
+            if (learned) onToggle();
+            else {
+              setProving((v) => !v);
+              setProofWrong(false);
+            }
+          }}
           aria-pressed={learned}
           className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition ${
             learned ? "bg-mint text-ink-900" : "bg-ink-600 text-paper-muted hover:text-paper"
@@ -245,6 +267,27 @@ function FlipCard({
           <Check size={13} /> {learned ? t("chunks.learned") : t("chunks.mark")}
         </button>
       </div>
+
+      {proving && !learned && (
+        <form onSubmit={submitProof} className="space-y-2 rounded-xl bg-ink-700 p-3">
+          <p className="text-xs font-semibold text-paper-muted">{t("chunks.proveIt", { s: chunk.spanish })}</p>
+          <input
+            value={proof}
+            onChange={(e) => setProof(e.target.value)}
+            className="input w-full"
+            autoFocus
+            autoCapitalize="off"
+            autoCorrect="off"
+            aria-label={t("chunks.proveLabel")}
+          />
+          {proofWrong && (
+            <p className="text-xs text-coral" role="alert">
+              {t("chunks.proveNo")} <button type="button" className="underline" onClick={() => setFace(0)}>{t("chunks.proveSee")}</button>
+            </p>
+          )}
+          <button type="submit" className="btn-coral w-full py-2 text-sm">{t("chunks.proveCheck")}</button>
+        </form>
+      )}
 
       {/* Shadowing block (expandable) */}
       {showShadow && (

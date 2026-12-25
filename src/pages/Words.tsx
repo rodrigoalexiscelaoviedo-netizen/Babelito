@@ -37,6 +37,9 @@ export default function Words() {
   const [query, setQuery] = useState("");
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [error, setError] = useState("");
+  // «Ya la sé» no se autoevalúa: hay que reconocer el significado entre tres.
+  const [proofId, setProofId] = useState<string | null>(null);
+  const [proofWrong, setProofWrong] = useState(false);
 
   useEffect(() => {
     if (!profile) return;
@@ -92,6 +95,48 @@ export default function Words() {
         { item_type: "word", content: w.word, prompt: w.definition || w.word, source_ref: w.word },
         lang
       );
+    }
+  }
+
+  /** Tres significados (el correcto y dos de otras palabras); null si no alcanzan para probar. */
+  function proofOptions(w: VocabWord): string[] | null {
+    if (!w.definition || !words) return null;
+    const others = words.filter((x) => x.id !== w.id && x.definition && x.definition !== w.definition);
+    const seen = new Set<string>();
+    const picks: string[] = [];
+    const start = w.word.length % Math.max(1, others.length);
+    for (let i = 0; i < others.length && picks.length < 2; i++) {
+      const d = others[(start + i) % others.length].definition!;
+      if (!seen.has(d)) {
+        seen.add(d);
+        picks.push(d);
+      }
+    }
+    if (picks.length < 2) return null;
+    const at = w.word.length % 3;
+    const list = [...picks];
+    list.splice(at, 0, w.definition);
+    return list;
+  }
+
+  function requestStatus(w: VocabWord, status: WordStatus) {
+    if (status === "known" && w.status !== "known" && proofOptions(w)) {
+      setProofId(proofId === w.id ? null : w.id);
+      setProofWrong(false);
+      return;
+    }
+    setProofId(null);
+    void changeStatus(w, status);
+  }
+
+  function answerProof(w: VocabWord, def: string) {
+    if (def === w.definition) {
+      setProofId(null);
+      setProofWrong(false);
+      void changeStatus(w, "known");
+    } else {
+      setProofWrong(true);
+      void changeStatus(w, "learning");
     }
   }
 
@@ -188,7 +233,7 @@ export default function Words() {
                       {STATUS_ORDER.map((s) => (
                         <button
                           key={s}
-                          onClick={() => changeStatus(w, s)}
+                          onClick={() => requestStatus(w, s)}
                           aria-pressed={w.status === s}
                           className={`rounded-lg px-2.5 py-1 text-xs font-medium transition ${
                             w.status === s
@@ -204,6 +249,18 @@ export default function Words() {
                         </button>
                       ))}
                     </div>
+
+                    {proofId === w.id && (
+                      <div className="basis-full space-y-2 rounded-xl bg-ink-700 p-3">
+                        <p className="text-xs font-semibold text-paper-muted">{t("words.proveIt", { w: w.word })}</p>
+                        {(proofOptions(w) ?? []).map((d) => (
+                          <button key={d} type="button" onClick={() => answerProof(w, d)} className="btn-ghost w-full justify-start py-2 text-left text-sm">
+                            {d}
+                          </button>
+                        ))}
+                        {proofWrong && <p className="text-xs text-coral" role="alert">{t("words.proveNo")}</p>}
+                      </div>
+                    )}
 
                     {confirmId === w.id ? (
                       <div className="flex items-center gap-1.5 text-xs">
