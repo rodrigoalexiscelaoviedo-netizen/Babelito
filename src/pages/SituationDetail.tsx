@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { liveSupported } from "../lib/liveSession";
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { STEP_ORDER } from "../lib/situations";
 import { ArrowLeft, Check, ChevronDown, ChevronUp, Loader2, Play, Square, Target, Volume2 } from "lucide-react";
@@ -520,7 +521,7 @@ function SpeakStep({ pack, t, done }: { pack: Situation; t: T; done: boolean }) 
       {done && <p className="text-sm text-mint">{t("sitdetail.completedStep")}</p>}
       <button
         className="btn-coral w-full"
-        onClick={() => navigate("/conversation", { state: { scenario: toScenario(pack), packId: pack.id } })}
+        onClick={() => navigate(liveSupported() ? "/live" : "/conversation", { state: { scenario: toScenario(pack), packId: pack.id } })}
       >
         {done ? t("sitdetail.practiseAgain") : t("sitdetail.startRoleplay")}
       </button>

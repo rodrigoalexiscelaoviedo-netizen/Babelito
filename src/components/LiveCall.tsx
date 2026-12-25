@@ -18,6 +18,7 @@ import { liveReport, type LiveReport } from "../lib/geminiTools";
 import { SITUATIONS, type Situation } from "../lib/situationsData";
 import { SITUATIONS_CA } from "../lib/situationsDataCa";
 import { awardXp } from "../lib/xp";
+import { saveStep } from "../lib/situations";
 import CallReview, { EMPTY_REVIEW, type CallReviewState } from "./CallReview";
 import LivePicker from "./live/LivePicker";
 import LiveStage from "./live/LiveStage";
@@ -53,6 +54,8 @@ type LiveCallProps = {
   onClose: () => void;
   /** Idioma que se aprende: "en" (por defecto) o "ca". */
   lang?: "en" | "ca";
+  /** Si llega, la llamada arranca directo como roleplay de esa situación y, al colgar, marca el paso como hecho. */
+  packId?: string | null;
 };
 
 /**
@@ -70,6 +73,7 @@ function LiveCallView({
   topic,
   onClose,
   lang = "en",
+  packId = null,
 }: LiveCallProps) {
   const t = tFor(lang);
   const bank = lang === "ca" ? SITUATIONS_CA : SITUATIONS;
@@ -396,6 +400,18 @@ function LiveCallView({
     return () => clearTimeout(tm);
   }, [state, speaking, muted, lastWho, said]);
 
+  // Desde una sala o una situación: se llama directo, sin pasar por el selector.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (!packId || autoStarted.current) return;
+    autoStarted.current = true;
+    const pack = bank.find((s) => s.id === packId) ?? SITUATIONS.find((s) => s.id === packId);
+    if (!pack) return;
+    const id = window.setTimeout(() => start({ kind: "situation", situation: pack }), 0);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [packId]);
+
   function endCall() {
     sessionRef.current?.stop();
     setState("ended");
@@ -406,12 +422,17 @@ function LiveCallView({
     if ((state !== "ended" && state !== "error") || rewarded.current || startedAt.current === null) return;
     rewarded.current = true;
     const secs = Math.round((Date.now() - startedAt.current) / 1000);
+    // Roleplay de una situación: con un minuto hablado y dos intervenciones, el paso queda hecho.
+    const spoke = logRef.current.filter((e) => e.who === "learner").length;
+    if (packId && choice?.kind === "situation" && choice.situation.id === packId && secs >= 60 && spoke >= 2) {
+      void saveStep(userId, packId, { roleplay: true });
+    }
     if (secs >= 60) {
       const amount = Math.min(20, Math.round(secs / 20));
       setXp(amount);
       void awardXp(userId, { source: "conversation", refKey: `live:${startedAt.current}`, amount, meta: { live: true, seconds: secs } });
     }
-  }, [state, userId]);
+  }, [state, userId, packId, choice]);
 
 
 

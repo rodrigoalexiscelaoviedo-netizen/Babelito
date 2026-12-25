@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { liveSupported } from "../../lib/liveSession";
 import { useNavigate } from "react-router-dom";
 import { Phone, PhoneOff, Volume2 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
@@ -39,7 +40,7 @@ export default function BossCall({ pack, done }: { pack: Situation; done: boolea
 
   const accept = () => {
     playSound("tap");
-    navigate("/conversation", { state: { scenario: toScenario(pack), packId: pack.id } });
+    navigate(liveSupported() ? "/live" : "/conversation", { state: { scenario: toScenario(pack), packId: pack.id } });
   };
   const decline = () => {
     playSound("tap");

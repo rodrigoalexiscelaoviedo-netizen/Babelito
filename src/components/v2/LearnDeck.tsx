@@ -60,6 +60,7 @@ export default function LearnDeck({
   const flip = () => {
     if (flipped || !card || checking) return;
     setFlipped(true);
+    setPractise(true);
     // Al dar vuelta, se escucha sola (dentro del toque, así suena también en iPhone).
     say(card.en);
   };

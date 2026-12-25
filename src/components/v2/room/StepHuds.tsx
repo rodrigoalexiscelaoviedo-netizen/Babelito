@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { liveSupported } from "../../../lib/liveSession";
 import { useNavigate } from "react-router-dom";
 import { Check, Phone, PhoneOff, Play, RotateCcw, Volume2 } from "lucide-react";
 import { QUIZ_PASS_PERCENT, buildQuiz, quizPercent, toScenario, type Situation } from "../../../lib/situations";
@@ -98,6 +99,8 @@ export function PhrasesHud({
   const flip = () => {
     if (flipped || !ph || checking) return;
     setFlipped(true);
+    // Hablar es lo principal: al dar vuelta la tarjeta ya queda abierto «Listen & repeat».
+    setPractise(true);
     say(ph.en);
   };
 
@@ -567,7 +570,7 @@ export function CallHud({ pack, t, say, onSpeaking, onReact, done, onExit }: { p
     say(pack.roleplay.opening, end, true);
     window.setTimeout(end, 1600 + pack.roleplay.opening.split(" ").length * 420);
   };
-  const go = () => navigate("/conversation", { state: { scenario: toScenario(pack), packId: pack.id } });
+  const go = () => navigate(liveSupported() ? "/live" : "/conversation", { state: { scenario: toScenario(pack), packId: pack.id } });
 
   return (
     <>

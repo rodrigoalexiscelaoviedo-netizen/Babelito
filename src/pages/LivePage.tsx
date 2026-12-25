@@ -12,7 +12,10 @@ export default function LivePage() {
   const { profile } = useAuth();
   const navigate = useNavigate();
   // Desde Inicio llega el tema del día para la llamada.
-  const topic = (useLocation().state as { topic?: string } | null)?.topic ?? null;
+  const routeState = useLocation().state as { topic?: string; packId?: string; scenario?: unknown } | null;
+  const topic = routeState?.topic ?? null;
+  // Desde una situación: la llamada es el roleplay de esa situación.
+  const packId = routeState?.packId ?? null;
   const lang: "en" | "ca" = profile?.learning_language === "ca" ? "ca" : "en";
   const t = tFor(lang);
   // Si el navegador no soporta Live, se sabe al iniciar: no hace falta esperar al servidor.
@@ -39,7 +42,7 @@ export default function LivePage() {
         <h1 className="page-title mb-3">{t("live.notAvailTitle")}</h1>
         <p className="text-paper-muted">{t("live.notAvailText")}</p>
         <div className="mt-6 flex flex-col justify-center gap-2 sm:flex-row">
-          <Link to="/conversation" className="btn-coral">{t("live.chatInstead")}</Link>
+          <Link to="/conversation" state={routeState?.scenario ? routeState : undefined} className="btn-coral">{t("live.chatInstead")}</Link>
           <button onClick={() => navigate("/speak")} className="btn-ghost">{t("live.backSpeak")}</button>
         </div>
       </div>
@@ -52,8 +55,9 @@ export default function LivePage() {
       level={profile.current_level ?? "A2"}
       name={profile.name ?? ""}
       topic={topic}
-      onClose={() => navigate("/speak")}
+      onClose={() => navigate(packId ? `/situations/${packId}` : "/speak")}
       lang={lang}
+      packId={packId}
     />
   );
 }
