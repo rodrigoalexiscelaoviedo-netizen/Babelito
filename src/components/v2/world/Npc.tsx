@@ -23,6 +23,7 @@ export default function Npc({
   faceTo,
   accent,
   boss = false,
+  seated = false,
   talking = false,
   reaction,
 }: {
@@ -32,6 +33,8 @@ export default function Npc({
   faceTo?: V3;
   accent?: string;
   boss?: boolean;
+  /** Sentado: muslos hacia delante (la silla la pone el decorado). */
+  seated?: boolean;
   talking?: boolean;
   reaction?: NpcReaction;
 }) {
@@ -75,7 +78,13 @@ export default function Npc({
     <group position={position} rotation={[0, rotY, 0]}>
       {/* Piernas y zapatos: quietos, el torso respira encima */}
       {[-0.085, 0.085].map((x) => (
-        <group key={x} position={[x, 0, 0]}>
+        <group key={x} position={[x, 0, seated ? 0.24 : 0]}>
+          {seated && (
+            <mesh position={[0, 0.38, -0.12]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+              <capsuleGeometry args={[0.072, 0.2, 4, 10]} />
+              <meshLambertMaterial color="#3b4060" />
+            </mesh>
+          )}
           <mesh position={[0, 0.2, 0]} castShadow>
             <cylinderGeometry args={[0.075, 0.065, 0.36, 12]} />
             <meshLambertMaterial color="#3b4060" />

@@ -14,7 +14,9 @@ export interface ObjectWord {
   es: string;
 }
 
-export const OBJECT_WORDS: Record<PropName | "Door" | "Window", ObjectWord> = {
+type SetWord = "Screen" | "Laptop" | "Clock" | "Chair" | "Lamp" | "Coffee";
+
+export const OBJECT_WORDS: Record<PropName | "Door" | "Window" | SetWord, ObjectWord> = {
   Counter: { en: "counter", ca: "taulell", es: "mostrador" },
   Board: { en: "board", ca: "pissarra", es: "pizarra" },
   Table: { en: "table", ca: "taula", es: "mesa" },
@@ -33,6 +35,12 @@ export const OBJECT_WORDS: Record<PropName | "Door" | "Window", ObjectWord> = {
   Bench: { en: "bench", ca: "banc", es: "banco" },
   Door: { en: "door", ca: "porta", es: "puerta" },
   Window: { en: "window", ca: "finestra", es: "ventana" },
+  Screen: { en: "screen", ca: "pantalla", es: "pantalla" },
+  Laptop: { en: "laptop", ca: "portàtil", es: "portátil" },
+  Clock: { en: "clock", ca: "rellotge", es: "reloj" },
+  Chair: { en: "chair", ca: "cadira", es: "silla" },
+  Lamp: { en: "lamp", ca: "làmpada", es: "lámpara" },
+  Coffee: { en: "coffee machine", ca: "cafetera", es: "cafetera" },
 };
 
 export interface RoomFind {
@@ -49,8 +57,27 @@ export interface RoomFind {
 
 const BIG: V3 = [1.1, 1.4, 1.1];
 
+/** Salas con decorado propio (components/v2/world/roomSets.ts): sus objetos, uno por uno. */
+const SET_FINDS: Record<string, RoomFind[]> = {
+  "work-meetings": [
+    { key: "screen", word: OBJECT_WORDS.Screen, at: [-0.15, 1.45, -2.85], size: [2.1, 1.2, 0.2], label: [-0.15, 2.2, -2.7] },
+    { key: "window", word: OBJECT_WORDS.Window, at: [2.15, 1.5, -2.95], size: [1.1, 0.6, 0.1], label: [2.2, 2.0, -2.8] },
+    { key: "coffee", word: OBJECT_WORDS.Coffee, at: [1.7, 1.02, -2.7], size: [0.5, 0.6, 0.45], label: [1.55, 1.5, -2.5] },
+    { key: "table", word: OBJECT_WORDS.Table, at: [1.3, 0.55, 0.35], size: [1.3, 0.35, 1.3], label: [0.9, 0.62, 0.75] },
+    { key: "laptop", word: OBJECT_WORDS.Laptop, at: [1.65, 0.86, 0.17], size: [0.45, 0.3, 0.45], label: [1.6, 1.28, 0.2] },
+    { key: "chair", word: OBJECT_WORDS.Chair, at: [0.72, 0.5, -0.82], size: [0.55, 0.95, 0.55], label: [0.62, 1.12, -0.82] },
+    { key: "desk", word: OBJECT_WORDS.Desk, at: [-1.6, 0.45, -1.7], size: [0.95, 0.75, 1.6], label: [-1.35, 0.55, -1.35] },
+    { key: "lamp", word: OBJECT_WORDS.Lamp, at: [-1.78, 1.0, -2.28], size: [0.4, 0.55, 0.4], label: [-1.75, 1.5, -2.25] },
+    { key: "clock", word: OBJECT_WORDS.Clock, at: [-2.95, 1.72, 0.25], size: [0.2, 0.6, 0.6], label: [-2.8, 2.18, 0.25] },
+    { key: "plant", word: OBJECT_WORDS.Plant, at: [-2.45, 0.6, -0.1], size: [0.65, 1.2, 0.65], label: [-2.4, 1.38, -0.1] },
+    { key: "door", word: OBJECT_WORDS.Door, at: [-2.95, 0.9, 1.35], size: [0.2, 1.8, 1.0], label: [-2.6, 2.05, 1.35] },
+  ],
+};
+
 /** Los objetos que se pueden descubrir en una sala, sin repetir palabra. */
 export function roomFinds(situationId: string): RoomFind[] {
+  const own = SET_FINDS[situationId];
+  if (own) return own;
   const kit: Kit = KITS[situationId] ?? FALLBACK;
   const q = furnitureAt(kit, "quiz").at;
   const d = furnitureAt(kit, "dialogue").at;

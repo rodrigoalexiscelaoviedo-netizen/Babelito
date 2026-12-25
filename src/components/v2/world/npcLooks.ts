@@ -22,6 +22,9 @@ const LOOKS: NpcLook[] = [
   { skin: "#b97a50", hair: "#2b1d19", style: "bun", glasses: false },
 ];
 
+/** Quien acompaña en un decorado sin tener un puesto propio. */
+export const LOOK_EXTRA: NpcLook = { skin: "#e8b48c", hair: "#5b3523", style: "long", glasses: false };
+
 const SLOT = { quiz: 0, dialogue: 3, roleplay: 6 } as const;
 
 export function npcLook(situationId: string, slot: keyof typeof SLOT): NpcLook {

@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { DragContext } from "./Stage";
@@ -7,6 +7,7 @@ import Burst from "./Burst";
 import Npc, { type NpcReaction } from "./Npc";
 import { npcLook } from "./npcLooks";
 import { furnitureAt } from "./roomKits";
+import { ROOM_SETS } from "./roomSets";
 import { PALETTES, type WorldPalette } from "./palette";
 import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
 import { PROPS } from "./props";
@@ -50,6 +51,14 @@ function tint(p: WorldPalette, amount: number): WorldPalette {
     out[k] = `#${c.getHexString()}`;
   }
   return out as unknown as WorldPalette;
+}
+
+/** Lo mismo para un color suelto (los que son propios de un decorado). */
+function toneHex(hex: string, amount: number): string {
+  const hsl = { h: 0, s: 0, l: 0 };
+  const c = new THREE.Color(hex);
+  c.getHSL(hsl);
+  return `#${c.setHSL(hsl.h, hsl.s * amount, hsl.l).getHexString()}`;
 }
 
 /** Cámara: vista general en diagonal o tus ojos en un puesto; vuela de una a otra. */
@@ -360,6 +369,8 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
   const color = 0.18 + (Math.min(4, progress) / 4) * 0.82;
   const p = useMemo(() => tint(base, color), [base, color]);
   const kit = KITS[situationId] ?? FALLBACK;
+  const set = ROOM_SETS[situationId];
+  const tone = useCallback((hex: string) => toneHex(hex, color), [color]);
   const accent = p[kit.accent];
   const Quiz = PROPS[kit.quiz];
   const Dialogue = PROPS[kit.dialogue];
@@ -460,23 +471,27 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
             </group>
           )}
 
-          <Station k="phrases" onSelect={pick}>
-            <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
-          </Station>
+          {set ? (
+            <set.Scene p={p} tone={tone} night={theme === "night"} fp={fp} exploring={exploring} pick={pick} />
+          ) : (
+            <Station k="phrases" onSelect={pick}>
+              <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
+            </Station>
+          )}
           <Station k="quiz" onSelect={pick}>
-            <Quiz p={p} position={quizAt.at} rotationY={quizAt.r} accent={accent} />
-            <Npc p={p} look={npcLook(situationId, "quiz")} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.mint} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
+            {!set && <Quiz p={p} position={quizAt.at} rotationY={quizAt.r} accent={accent} />}
+            <Npc p={p} seated={set?.seated} look={npcLook(situationId, "quiz")} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.mint} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
           </Station>
           <Station k="dialogue" onSelect={pick}>
-            <Dialogue p={p} position={talkAt.at} rotationY={talkAt.r} accent={accent} />
-            <Npc p={p} look={npcLook(situationId, "dialogue")} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
+            {!set && <Dialogue p={p} position={talkAt.at} rotationY={talkAt.r} accent={accent} />}
+            <Npc p={p} seated={set?.seated} look={npcLook(situationId, "dialogue")} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
           </Station>
           {!exploring && (
           <Station k="roleplay" onSelect={onSelect}>
             <Npc p={p} boss look={npcLook(situationId, "roleplay")} position={NPC_AT.roleplay} faceTo={eyeOf("roleplay")} accent={p.cobalt} talking={npcTalk("roleplay")} reaction={npcReact("roleplay")} />
           </Station>
           )}
-          {kit.decor.map((d, i) => {
+          {!set && kit.decor.map((d, i) => {
             const C = PROPS[d.k];
             return <C key={i} p={p} position={d.at} rotationY={d.r ?? 0} accent={accent} />;
           })}
