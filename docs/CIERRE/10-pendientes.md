@@ -15,7 +15,8 @@ Estas funciones se programaron y se probaron en lo posible, pero **nunca se prob
 ## B. Producto
 
 1. ~~Test de nivel más completo.~~ **Hecho (dic 2026):** adaptativo con escucha, visual y comprensión de lectura (10 ítems por nivel, en inglés y catalán). Falta validarlo contra niveles reales de alumnos.
-2. **Mismo cierre interactivo en Stories, Mis palabras y Biblioteca de frases.** Reading ya tiene comprensión + palabras + XP; el resto no.
+2. ~~Mismo cierre interactivo en Stories, Mis palabras y Biblioteca de frases.~~ **Hecho (dic 2026):** Stories guarda al repaso lo fallado; Mis palabras y Frases exigen demostrarlo (elegir el significado / escribir la frase) antes de marcar «sabida».
+   - **Roleplays de las salas por voz (dic 2026):** las situaciones llaman al coach en vivo (`/live`) y marcan el paso de roleplay al colgar (un minuto y dos intervenciones); el chat de texto queda de respaldo.
 3. ~~Objetivos por temática.~~ **Hecho (dic 2026):** `lib/journeys.ts` y sección «Journeys» en el camino (v2): trabajo, viaje, ciudad nueva, día a día.
 4. **Más variedad lúdica y multimedia:** juegos, videos, audios de nativos. Lo que existe es texto, voz y quizzes.
 5. **Ligas, desafío semanal y medallas por XP.** Decisión de producto.
