@@ -7,7 +7,8 @@ import Burst from "./Burst";
 import Npc, { type NpcReaction } from "./Npc";
 import { npcLook } from "./npcLooks";
 import { furnitureAt } from "./roomKits";
-import { ROOM_SETS } from "./roomSets";
+import RoomSet from "./RoomSet";
+import { ROOM_SPECS, SEATS } from "./roomSpecs";
 import { PALETTES, type WorldPalette } from "./palette";
 import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
 import { PROPS } from "./props";
@@ -369,7 +370,8 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
   const color = 0.18 + (Math.min(4, progress) / 4) * 0.82;
   const p = useMemo(() => tint(base, color), [base, color]);
   const kit = KITS[situationId] ?? FALLBACK;
-  const set = ROOM_SETS[situationId];
+  const set = situationId in ROOM_SPECS;
+  const seats = SEATS[situationId];
   const tone = useCallback((hex: string) => toneHex(hex, color), [color]);
   const accent = p[kit.accent];
   const Quiz = PROPS[kit.quiz];
@@ -454,7 +456,7 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
         <DragContext.Provider value={dragged}>
           <Shell p={p} accent={accent} />
           {/* En primera persona se cierra la sala: las dos paredes que faltan */}
-          {fp && (
+          {fp && !set && (
             <group>
               <mesh position={[3.06, 1.1, 0]}>
                 <boxGeometry args={[0.12, 2.2, 6.24]} />
@@ -472,7 +474,7 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
           )}
 
           {set ? (
-            <set.Scene p={p} tone={tone} night={theme === "night"} fp={fp} exploring={exploring} pick={pick} />
+            <RoomSet id={situationId} p={p} tone={tone} night={theme === "night"} fp={fp} exploring={exploring} pick={pick} />
           ) : (
             <Station k="phrases" onSelect={pick}>
               <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
@@ -480,11 +482,11 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
           )}
           <Station k="quiz" onSelect={pick}>
             {!set && <Quiz p={p} position={quizAt.at} rotationY={quizAt.r} accent={accent} />}
-            <Npc p={p} seated={set?.seated} look={npcLook(situationId, "quiz")} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.mint} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
+            <Npc p={p} seated={seats?.desk} look={npcLook(situationId, "quiz")} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.mint} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
           </Station>
           <Station k="dialogue" onSelect={pick}>
             {!set && <Dialogue p={p} position={talkAt.at} rotationY={talkAt.r} accent={accent} />}
-            <Npc p={p} seated={set?.seated} look={npcLook(situationId, "dialogue")} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
+            <Npc p={p} seated={seats?.talk} look={npcLook(situationId, "dialogue")} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
           </Station>
           {!exploring && (
           <Station k="roleplay" onSelect={onSelect}>

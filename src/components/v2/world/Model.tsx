@@ -17,6 +17,8 @@ export interface Part {
   at: V3;
   r?: V3;
   c: string;
+  /** Dónde se apoya el mueble al que pertenece: [x, y, z, giro], de adentro hacia afuera. */
+  xf?: [number, number, number, number][];
 }
 
 function build(parts: Part[]): THREE.BufferGeometry {
@@ -25,7 +27,7 @@ function build(parts: Part[]): THREE.BufferGeometry {
   const q = new THREE.Quaternion();
   const e = new THREE.Euler();
   const one = new THREE.Vector3(1, 1, 1);
-  const list = parts.map(({ g = "box", s, at, r = [0, 0, 0], c }) => {
+  const list = parts.map(({ g = "box", s, at, r = [0, 0, 0], c, xf }) => {
     const raw =
       g === "cyl"
         ? new THREE.CylinderGeometry(s[0], s[1], s[2], 20)
@@ -38,6 +40,7 @@ function build(parts: Part[]): THREE.BufferGeometry {
     if (geo !== raw) raw.dispose();
     geo.deleteAttribute("uv");
     geo.applyMatrix4(m.compose(new THREE.Vector3(...at), q.setFromEuler(e.set(...r)), one));
+    for (const [x, y, z, ry] of xf ?? []) geo.applyMatrix4(m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e.set(0, ry, 0)), one));
     color.set(c);
     const n = geo.getAttribute("position").count;
     const cols = new Float32Array(n * 3);
