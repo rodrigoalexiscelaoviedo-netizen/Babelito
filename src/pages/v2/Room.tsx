@@ -1,3 +1,4 @@
+import { saveRoomAudio } from "../../lib/roomVoiceClips";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, BookOpenText, Check, Headphones, ListChecks, Phone, ScanEye, Star } from "lucide-react";
@@ -70,6 +71,10 @@ export default function Room() {
     (text: string, onEnd?: () => void, alt = false) => speak(text, { voiceName: prefs.voiceName ?? undefined, rate: prefs.voiceRate, lang: prefs.voiceAccent || lang, alt, onEnd }),
     [prefs.voiceName, prefs.voiceRate, prefs.voiceAccent, lang]
   );
+  // El audio de la sala queda en el dispositivo: la próxima vez funciona sin conexión.
+  useEffect(() => {
+    if (pack) void saveRoomAudio(pack, prefs.voiceAccent || lang);
+  }, [pack, prefs.voiceAccent, lang]);
   // Palabras de esta sala que te toca repasar hoy: sus objetos brillan en rosa.
   const [dueWords, setDueWords] = useState<string[]>([]);
   useEffect(() => {

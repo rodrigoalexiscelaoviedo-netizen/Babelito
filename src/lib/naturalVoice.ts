@@ -1,12 +1,14 @@
 /**
  * Voz natural (Azure Neural TTS) para el inglés, con respaldo a la voz del navegador.
  *
+ * - Los textos fijos de las salas ya están grabados (roomVoice.ts): no pasan por Azure.
  * - Se consulta una vez si el servidor la tiene configurada (501 = no).
  * - El audio se cachea en memoria por texto+voz (los textos de la app se repiten mucho).
  * - Si algo falla (cuota, red), speech.ts cae sola a la voz del navegador.
  * - La persona puede apagarla en Perfil (preferencia local).
  */
 import { supabase } from "./supabaseClient";
+import { loadRecording, recordingUrl } from "./roomVoice";
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/speech-tts`;
 const PREF_KEY = "babelito:natural-voice";
@@ -81,26 +83,21 @@ export function naturalVoiceReady(): boolean {
   return available === true && naturalVoicePref();
 }
 
+/** ¿Hay voz natural para este texto? Grabada, o generada por el servidor. */
+export function canSpeakNatural(text: string, lang: string, alt = false): boolean {
+  return naturalVoiceReady() || (naturalVoicePref() && recordingUrl(text, lang, alt) !== null);
+}
+
 // ── Reproducción ─────────────────────────────────────────────────────────────────
 
 const cache = new Map<string, string>();
 let current: HTMLAudioElement | null = null;
+/** Un solo reproductor: en iPhone, el que ya sonó tras un toque puede volver a sonar solo. */
+let player: HTMLAudioElement | null = null;
 let token = 0;
 
-async function fetchAudioUrl(text: string, voice: string): Promise<string | null> {
-  const key = `${voice}|${text}`;
-  const hit = cache.get(key);
-  if (hit) return hit;
-  const headers = await authHeaders();
-  if (!headers) return null;
-  const res = await fetch(FUNCTIONS_URL, { method: "POST", headers, body: JSON.stringify({ text, voice }) });
-  if (!res.ok) {
-    // 501/404: no está configurado. 502: Azure rechaza la clave o no tiene cuota.
-    // En cualquiera de los tres, no se insiste en esta sesión: se usa la voz del navegador.
-    if (res.status === 501 || res.status === 404 || res.status === 502) available = false;
-    return null;
-  }
-  const url = URL.createObjectURL(await res.blob());
+function remember(key: string, blob: Blob): string {
+  const url = URL.createObjectURL(blob);
   if (cache.size >= CACHE_LIMIT) {
     const oldest = cache.keys().next().value;
     if (oldest) {
@@ -112,12 +109,34 @@ async function fetchAudioUrl(text: string, voice: string): Promise<string | null
   return url;
 }
 
+async function fetchAudioUrl(text: string, voice: string, lang: string, alt: boolean): Promise<string | null> {
+  const key = `${voice}|${text}`;
+  const hit = cache.get(key);
+  if (hit) return hit;
+  const recorded = recordingUrl(text, lang, alt);
+  if (recorded) {
+    const blob = await loadRecording(recorded).catch(() => null);
+    if (blob) return remember(key, blob);
+  }
+  if (!naturalVoiceReady()) return null;
+  const headers = await authHeaders();
+  if (!headers) return null;
+  const res = await fetch(FUNCTIONS_URL, { method: "POST", headers, body: JSON.stringify({ text, voice }) });
+  if (!res.ok) {
+    // 501/404: no está configurado. 502: Azure rechaza la clave o no tiene cuota.
+    // En cualquiera de los tres, no se insiste en esta sesión: se usa la voz del navegador.
+    if (res.status === 501 || res.status === 404 || res.status === 502) available = false;
+    return null;
+  }
+  return remember(key, await res.blob());
+}
+
 /** Baja el audio de antemano (queda en caché) para que la próxima línea salga sin pausa. */
 export function prefetchNatural(text: string, lang: string, alt = false): void {
-  if (!naturalVoiceReady()) return;
+  if (!canSpeakNatural(text, lang, alt)) return;
   const voice = neuralVoiceFor(lang, alt);
   if (!voice) return;
-  void fetchAudioUrl(text, voice).catch(() => null);
+  void fetchAudioUrl(text, voice, lang, alt).catch(() => null);
 }
 
 /**
@@ -137,10 +156,11 @@ export function playNatural(
   const mine = ++token;
   void (async () => {
     try {
-      const url = await fetchAudioUrl(text, voice);
+      const url = await fetchAudioUrl(text, voice, opts.lang, opts.alt === true);
       if (mine !== token) return; // otra lectura la reemplazó
       if (!url) throw new Error("no audio");
-      const audio = new Audio(url);
+      const audio = (player ??= new Audio());
+      audio.src = url;
       audio.playbackRate = clampRate(opts.rate);
       audio.onended = () => {
         if (current === audio) current = null;

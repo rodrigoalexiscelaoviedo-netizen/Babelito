@@ -4,7 +4,7 @@
 // soporte. El reconocimiento de voz (STT) vive exclusivamente en
 // useSpeechCapture.ts — no crear SpeechRecognition en ningún otro lado.
 
-import { naturalVoiceReady, pauseNatural, prefetchNatural, playNatural, resumeNatural, stopNatural } from "./naturalVoice";
+import { canSpeakNatural, pauseNatural, prefetchNatural, playNatural, resumeNatural, stopNatural } from "./naturalVoice";
 
 export function speechSupported(): boolean {
   return (
@@ -75,7 +75,7 @@ function browserSpeak(clean: string, lang: string, rate: number, voiceName: stri
  * Lee un texto en voz alta. Acepta un string de lang (backward compatible)
  * o un objeto SpeakOptions con voiceName, rate y lang opcionales.
  *
- * En inglés usa la voz natural de Azure si el servidor la tiene y la persona no
+ * En inglés usa la voz natural (grabada para las salas, o de Azure) si el servidor la tiene y la persona no
  * la apagó; ante cualquier fallo (cuota, red) cae a la voz del navegador.
  */
 export function speak(text: string, langOrOpts: string | SpeakOptions = "en-GB") {
@@ -102,7 +102,7 @@ export function speak(text: string, langOrOpts: string | SpeakOptions = "en-GB")
     alt = langOrOpts.alt === true;
   }
 
-  if (lang.startsWith("en") && naturalVoiceReady()) {
+  if (lang.startsWith("en") && canSpeakNatural(clean, lang, alt)) {
     // Se corta cualquier lectura del navegador pendiente y se intenta la natural.
     currentUtterance = null;
     try {
