@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { maicaEmit, useMaicaEvents, type MaicaEvent } from "../lib/maicaBus";
+import { MAICA_COLORS } from "../lib/maicaColors";
 import { haptic } from "./Confetti";
 
 /**
@@ -31,14 +32,7 @@ type Idle = "look" | "earL" | "earR" | "yawn" | "groom" | "flick" | "tilt";
 const SIZE = { sm: 64, md: 104, lg: 140, xl: 180 } as const;
 
 // ── Paleta: atigrada gris cálido, ojos verde oliva, nariz rosada ─────────────
-const FUR = "#a39888";
-const FUR_SHADE = "#8b8072";
-const STRIPE = "#5a4f45";
-const CREAM = "#efe4cf";
-const EYE = "#9fae5a";
-const PUPIL = "#1f1a17";
-const NOSE = "#d98b8b";
-const EAR_IN = "#f5b2c2";
+const { fur: FUR, furShade: FUR_SHADE, stripe: STRIPE, cream: CREAM, eye: EYE, pupil: PUPIL, nose: NOSE, ear: EAR_IN } = MAICA_COLORS;
 const MOUTH = "#7a2f35";
 const TONGUE = "#ee8a94";
 const BLUSH = "#f39aa8";

@@ -65,6 +65,11 @@ describe("applyDiagnosticLevel", () => {
     expect(h.inserts[0]).toMatchObject({ from_level: "A2", to_level: "A2", reason: "test de nivel: confirmó A2" });
   });
 
+  it("nivel elegido a mano: no se registra como test", async () => {
+    await applyDiagnosticLevel("u1", "B1", { chosen: true });
+    expect(h.inserts[0]).toMatchObject({ to_level: "B1", reason: "nivel elegido a mano: B1" });
+  });
+
   it("sin nivel previo, el origen queda igual al resultado", async () => {
     h.current = null;
     await applyDiagnosticLevel("u1", "A1");

@@ -570,6 +570,11 @@ export const en = {
     again: "Practise again",
   },
 
+  notFound: {
+    title: "This page doesn't exist",
+    text: "The link may be old or mistyped. Nothing is lost: your progress is safe.",
+    home: "Back to Home",
+  },
   mistakes: {
     eyebrow: "My mistakes",
     title: "What to work on",
@@ -805,7 +810,7 @@ export const en = {
     weekDaysAria: "Days this week",
     practisedAria: "{{d}}: practised",
     histTitle: "How your level moves",
-    histIntro: "Once a day we look at your reviews (60%), your conversations (30%) and your diagnostic (10%). Going up needs consistent results over several sessions; going down needs a clear gap.",
+    histIntro: "Once a day we look at the conversations you finish (50%), your listening rounds (35%) and your reviews (15%). Going up needs both speaking and listening, and at most one level above your last test; going down needs a clear gap.",
     histNone: "No level changes yet. Keep practising and you'll see them here.",
     levelUpdated: "Level updated",
     ladderTitle: "Your level ladder",

@@ -453,7 +453,7 @@ export default function Progress() {
             <Maica mood="curious" size="md" facing="right" interactive className="mb-1" />
             <p className="empty-state-title">{t("progress.noReports")}</p>
             <p className="empty-state-sub">{t("progress.noReportsSub")}</p>
-            <Link to="/conversation" className="btn-coral mt-1 text-sm px-4 py-2">
+            <Link to="/live" className="btn-coral mt-1 text-sm px-4 py-2">
               {t("progress.talkCoach")} <ArrowRight size={14} />
             </Link>
           </div>
@@ -535,7 +535,7 @@ export default function Progress() {
             <Maica mood="happy" size="md" interactive className="mb-1" />
             <p className="empty-state-title">{t("progress.allClear")}</p>
             <p className="empty-state-sub">{t("progress.allClearSub")}</p>
-            <Link to="/conversation" className="btn-ghost mt-1 text-sm px-4 py-2">
+            <Link to="/live" className="btn-ghost mt-1 text-sm px-4 py-2">
               {t("progress.talkNow")} <ArrowRight size={14} />
             </Link>
           </div>

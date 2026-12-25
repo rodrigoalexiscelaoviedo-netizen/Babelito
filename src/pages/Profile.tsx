@@ -92,6 +92,7 @@ export default function Profile() {
           {
             learning_language: profile.learning_language ?? null,
             current_level: profile.current_level ?? null,
+            diagnosed_level: profile.diagnosed_level ?? null,
             onboarding_complete: profile.onboarding_complete,
             profile_json: profile.profile_json,
           },

@@ -83,8 +83,10 @@ function ProgressRoute() {
   const { search } = useLocation();
   return v === "v2" && !search.includes("detail=1") ? <ProgressLite /> : <Progress />;
 }
+const NotFound = lazy(() => import("./pages/NotFound"));
 // Solo en desarrollo: en producción Vite elimina este import y la ruta.
 const DevGallery = import.meta.env.DEV ? lazy(() => import("./pages/DevGallery")) : null;
+const DevRoom = import.meta.env.DEV ? lazy(() => import("./pages/DevRoom")) : null;
 
 function Shell({ children }: { children: JSX.Element }) {
   return (
@@ -151,6 +153,8 @@ export default function App() {
         <Route path="/profile" element={<Shell><Profile /></Shell>} />
         {/* Galería visual: solo en desarrollo, nunca en producción */}
         {DevGallery && <Route path="/dev/ui" element={<Layout><DevGallery /></Layout>} />}
+        {DevRoom && <Route path="/dev/room/:id/:mode" element={<DevRoom />} />}
+        <Route path="*" element={<Shell><NotFound /></Shell>} />
       </Routes>
     </Suspense>
   );

@@ -238,7 +238,7 @@ export default function Diagnostic() {
   async function finishWithLevel(level: Level) {
     if (!session) return;
     setBusy(true);
-    await applyDiagnosticLevel(session.user.id, level);
+    await applyDiagnosticLevel(session.user.id, level, { chosen: true });
     await refreshProfile();
     setBusy(false);
     navigate("/", { replace: true });

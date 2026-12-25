@@ -71,7 +71,7 @@ export default function Mistakes() {
         <div className="card p-6 text-center">
           <p className="font-medium">{t("mistakes.nothingTitle")}</p>
           <p className="mt-1 text-sm text-paper-muted">{t("mistakes.nothingSub")}</p>
-          <Link to="/conversation" className="btn-coral mt-4 inline-block">
+          <Link to="/live" className="btn-coral mt-4 inline-block">
             {t("mistakes.startTalking")}
           </Link>
         </div>

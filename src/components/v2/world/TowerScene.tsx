@@ -461,7 +461,7 @@ export default function TowerScene({ level, percent, bricks, mood = "happy", hei
         </>
       )}
 
-      <Maica3D palette={p} mood={mood} position={[-1.1, 0, 2.45]} rotationY={Math.PI / 5} scale={1.45} hopSignal={hop} onTap={onMaicaTap} />
+      <Maica3D mood={mood} position={[-1.1, 0, 2.45]} rotationY={Math.PI / 5} scale={1.45} hopSignal={hop} onTap={onMaicaTap} />
 
       {bricks.slice(0, 3).map((b, j) => (
         <TodayBrick

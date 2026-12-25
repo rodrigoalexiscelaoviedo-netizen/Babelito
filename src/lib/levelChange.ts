@@ -16,8 +16,8 @@ export function diagnosticReason(from: string | null, to: Level): string {
   return `test de nivel: pasó de ${from} a ${to}`;
 }
 
-/** Guarda el resultado de un test de nivel en el perfil y en el historial. */
-export async function applyDiagnosticLevel(userId: string, level: Level): Promise<void> {
+/** Guarda el nivel de un test (o el que la persona eligió a mano, con `chosen`) en el perfil y en el historial. */
+export async function applyDiagnosticLevel(userId: string, level: Level, opts: { chosen?: boolean } = {}): Promise<void> {
   const { data } = await supabase.from("profiles").select("current_level").eq("id", userId).single();
   const from = ((data as { current_level: string | null } | null)?.current_level ?? null) as string | null;
 
@@ -32,6 +32,6 @@ export async function applyDiagnosticLevel(userId: string, level: Level): Promis
     from_level: from ?? level,
     to_level: level,
     score: null,
-    reason: diagnosticReason(from, level),
+    reason: opts.chosen ? `nivel elegido a mano: ${level}` : diagnosticReason(from, level),
   });
 }

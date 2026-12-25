@@ -147,9 +147,15 @@ export function Desk({ p, position = [0, 0, 0], rotationY = 0, accent }: P) {
       <Box size={[1.5, 0.07, 0.75]} pos={[0, 0.74, 0]} color={p.paper} />
       <Box size={[0.07, 0.72, 0.7]} pos={[-0.7, 0.36, 0]} color={p.ink} />
       <Box size={[0.07, 0.72, 0.7]} pos={[0.7, 0.36, 0]} color={p.ink} />
-      <Box size={[0.62, 0.38, 0.03]} pos={[0, 1.05, -0.12]} color={p.ink} />
-      <Box size={[0.56, 0.32, 0.02]} pos={[0, 1.05, -0.1]} color={accent ?? p.cobaltLight} cast={false} />
-      <Box size={[0.5, 0.02, 0.24]} pos={[0, 0.79, 0.15]} color={p.floorAlt} />
+      {/* Monitor a un lado: en el centro tapaba a quien está detrás del escritorio */}
+      <group position={[-0.47, 0, -0.08]} rotation={[0, 0.45, 0]}>
+        <Box size={[0.42, 0.28, 0.03]} pos={[0, 1.0, 0]} color={p.ink} />
+        <Box size={[0.38, 0.24, 0.02]} pos={[0, 1.0, 0.02]} color={accent ?? p.cobaltLight} cast={false} />
+        <Box size={[0.05, 0.12, 0.05]} pos={[0, 0.82, 0]} color={p.ink} />
+        <Box size={[0.2, 0.02, 0.14]} pos={[0, 0.785, 0]} color={p.ink} />
+      </group>
+      <Box size={[0.3, 0.015, 0.22]} pos={[0.12, 0.785, 0.12]} color={p.floorAlt} />
+      <Box size={[0.26, 0.015, 0.2]} pos={[0.16, 0.8, 0.1]} color={p.paper} />
       <Box size={[0.5, 0.5, 0.5]} pos={[0, 0.25, 0.65]} color={p.cobalt} />
     </group>
   );

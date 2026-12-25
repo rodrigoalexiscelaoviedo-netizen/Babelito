@@ -12,7 +12,7 @@ import { playSound } from "../../../lib/gameSound";
 import { haptic } from "../../Confetti";
 
 type V3 = [number, number, number];
-import { FALLBACK, KITS, STATIONS, type Kit } from "./roomKits";
+import { FALLBACK, KITS, STATIONS, furnitureAt, type Kit } from "./roomKits";
 export { FALLBACK, KITS, STATIONS, type Kit };
 
 
@@ -220,6 +220,8 @@ export default function RoomScene({ situationId, states, selected, onSelect, cel
   }, [cheer]);
   const Quiz = PROPS[kit.quiz];
   const Dialogue = PROPS[kit.dialogue];
+  const quizAt = furnitureAt(kit, "quiz");
+  const talkAt = furnitureAt(kit, "dialogue");
   const order: StepKey[] = ["phrases", "dialogue", "quiz", "roleplay"];
 
   const select = (k: StepKey) => {
@@ -237,11 +239,11 @@ export default function RoomScene({ situationId, states, selected, onSelect, cel
         <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
       </Station>
       <Station k="quiz" onSelect={select}>
-        <Quiz p={p} position={STATIONS.quiz.at} rotationY={STATIONS.quiz.r} accent={accent} />
+        <Quiz p={p} position={quizAt.at} rotationY={quizAt.r} accent={accent} />
         <Person p={p} position={[-2.45, 0, -1.7]} rotationY={Math.PI / 2} accent={p.cobaltDeep} />
       </Station>
       <Station k="dialogue" onSelect={select}>
-        <Dialogue p={p} position={STATIONS.dialogue.at} rotationY={STATIONS.dialogue.r} accent={accent} />
+        <Dialogue p={p} position={talkAt.at} rotationY={talkAt.r} accent={accent} />
         <Person p={p} position={[2.3, 0, 1.2]} rotationY={-Math.PI * 0.75} accent={p.rose} />
       </Station>
       <Station k="roleplay" onSelect={select}>
@@ -258,7 +260,7 @@ export default function RoomScene({ situationId, states, selected, onSelect, cel
         <Pin key={k} p={p} k={k} index={i} state={states[k]} selected={selected === k} onSelect={select} />
       ))}
 
-      <Maica3D palette={p} position={[0.4, 0, 2.2]} rotationY={-0.5} scale={1.2} hopSignal={hop} mood={celebrate ? "celebrating" : "happy"} />
+      <Maica3D position={[0.4, 0, 2.2]} rotationY={-0.5} scale={1.2} hopSignal={hop} mood={celebrate ? "celebrating" : "happy"} />
       {burst && <Burst at={[0.4, 1.2, 2.2]} colors={[p.gold, p.mint, p.cobaltLight, p.rose]} onDone={() => setBurst(false)} />}
     </Stage>
   );

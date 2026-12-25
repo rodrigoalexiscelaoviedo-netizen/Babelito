@@ -42,7 +42,7 @@ describe("LevelHistory", () => {
     expect(await screen.findByText("A1 → A2")).toBeInTheDocument();
     expect(screen.getByText("sube: buen desempeño sostenido")).toBeInTheDocument();
     expect(screen.getByText("A2 → B1")).toBeInTheDocument();
-    expect(screen.getByText(/Once a day we look at your reviews/)).toBeInTheDocument();
+    expect(screen.getByText(/Once a day we look at the conversations you finish/)).toBeInTheDocument();
   });
 
   it("sin cambios muestra el mensaje de estado vacío", async () => {

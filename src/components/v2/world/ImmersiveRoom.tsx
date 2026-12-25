@@ -5,6 +5,8 @@ import { DragContext } from "./Stage";
 import Maica3D from "./Maica3D";
 import Burst from "./Burst";
 import Npc, { type NpcReaction } from "./Npc";
+import { npcLook } from "./npcLooks";
+import { furnitureAt } from "./roomKits";
 import { PALETTES, type WorldPalette } from "./palette";
 import { prefersReducedMotion, useWorldTheme } from "./useWorldTheme";
 import { PROPS } from "./props";
@@ -361,6 +363,8 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
   const accent = p[kit.accent];
   const Quiz = PROPS[kit.quiz];
   const Dialogue = PROPS[kit.dialogue];
+  const quizAt = furnitureAt(kit, "quiz");
+  const talkAt = furnitureAt(kit, "dialogue");
   const yaw = useRef(0);
   const dragged = useRef(false);
   const start = useRef<{ x: number; yaw: number } | null>(null);
@@ -460,16 +464,16 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
             <PROPS.Board p={p} position={STATIONS.phrases.at} accent={accent} />
           </Station>
           <Station k="quiz" onSelect={pick}>
-            <Quiz p={p} position={STATIONS.quiz.at} rotationY={STATIONS.quiz.r} accent={accent} />
-            <Npc p={p} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.cobaltDeep} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
+            <Quiz p={p} position={quizAt.at} rotationY={quizAt.r} accent={accent} />
+            <Npc p={p} look={npcLook(situationId, "quiz")} position={NPC_AT.quiz} faceTo={eyeOf("quiz")} accent={p.mint} talking={npcTalk("quiz")} reaction={npcReact("quiz")} />
           </Station>
           <Station k="dialogue" onSelect={pick}>
-            <Dialogue p={p} position={STATIONS.dialogue.at} rotationY={STATIONS.dialogue.r} accent={accent} />
-            <Npc p={p} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
+            <Dialogue p={p} position={talkAt.at} rotationY={talkAt.r} accent={accent} />
+            <Npc p={p} look={npcLook(situationId, "dialogue")} position={NPC_AT.dialogue} faceTo={eyeOf("dialogue")} accent={p.rose} talking={npcTalk("dialogue")} reaction={npcReact("dialogue")} />
           </Station>
           {!exploring && (
           <Station k="roleplay" onSelect={onSelect}>
-            <Npc p={p} boss position={NPC_AT.roleplay} faceTo={eyeOf("roleplay")} accent={p.ink} talking={npcTalk("roleplay")} reaction={npcReact("roleplay")} />
+            <Npc p={p} boss look={npcLook(situationId, "roleplay")} position={NPC_AT.roleplay} faceTo={eyeOf("roleplay")} accent={p.cobalt} talking={npcTalk("roleplay")} reaction={npcReact("roleplay")} />
           </Station>
           )}
           {kit.decor.map((d, i) => {
@@ -503,7 +507,7 @@ export default function ImmersiveRoom({ explore = null, situationId, mode, state
 
           {mode === "phrases" && card && onCardTap && <Card3D p={base} card={card} flipped={cardFlipped} onTap={onCardTap} />}
 
-          <Maica3D palette={base} position={exploring ? [-1.1, 0, 0.6] : fp ? [0.9, 0, 2.3] : [0.4, 0, 2.2]} rotationY={exploring ? 0.69 : -0.5} scale={exploring ? 0.9 : 1.2} hopSignal={hop} mood={progress >= 4 ? "celebrating" : "happy"} />
+          <Maica3D position={exploring ? [-1.1, 0, 0.6] : fp ? [0.9, 0, 2.3] : [0.4, 0, 2.2]} rotationY={exploring ? 0.69 : -0.5} scale={exploring ? 0.9 : 1.2} hopSignal={hop} mood={progress >= 4 ? "celebrating" : "happy"} />
           {burst && <Burst at={[0.4, 1.2, 2.2]} colors={[base.gold, base.mint, base.cobaltLight, base.rose]} onDone={() => setBurst(false)} />}
         </DragContext.Provider>
       </Canvas>

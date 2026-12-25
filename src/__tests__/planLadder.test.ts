@@ -81,7 +81,7 @@ describe("buildPlan", () => {
 });
 
 describe("buildLadder", () => {
-  const evidence = { sessions7d: 0, errors7d: 0, avgEase: null, diagnosed: null, situationsDone: 0, grammarPassed: 0 };
+  const evidence = { sessions7d: 0, errors7d: 0, avgEase: null, listening14d: 0, listeningAccuracy: null, diagnosed: null, situationsDone: 0, grammarPassed: 0 };
 
   it("marks rungs and points to the next level", () => {
     const l = buildLadder("B1", evidence);
@@ -98,19 +98,30 @@ describe("buildLadder", () => {
   });
 
   it("reports readiness and flags goals that are met", () => {
-    const l = buildLadder("A2", { sessions7d: 4, errors7d: 2, avgEase: 2.5, diagnosed: "A2", situationsDone: 2, grammarPassed: 1 });
+    const l = buildLadder("A2", { sessions7d: 4, errors7d: 2, avgEase: 2.75, listening14d: 4, listeningAccuracy: 0.9, diagnosed: "A2", situationsDone: 2, grammarPassed: 1 });
     expect(l.readiness).toBeGreaterThanOrEqual(75);
     expect(l.message).toContain("ready for B1");
     const g = (id: string) => l.goals.find((x) => x.id === id)!;
     expect(g("sessions").met).toBe(true);
     expect(g("review").met).toBe(true);
+    expect(g("listening").met).toBe(true);
     expect(g("situations").met).toBe(true);
     expect(g("grammar").met).toBe(false);
     expect(g("grammar").counts).toBe(false);
   });
 
   it("is not ready with too few sessions even with a high score", () => {
-    const l = buildLadder("A2", { sessions7d: 1, errors7d: 0, avgEase: 2.5, diagnosed: "A2", situationsDone: 0, grammarPassed: 0 });
+    const l = buildLadder("A2", { sessions7d: 1, errors7d: 0, avgEase: 2.8, listening14d: 4, listeningAccuracy: 1, diagnosed: "A2", situationsDone: 0, grammarPassed: 0 });
     expect(l.message).not.toContain("ready for");
+  });
+
+  it("is not ready without listening, even if speaking and review are strong", () => {
+    const l = buildLadder("A2", { sessions7d: 5, errors7d: 0, avgEase: 2.8, listening14d: 0, listeningAccuracy: null, diagnosed: "A2", situationsDone: 0, grammarPassed: 0 });
+    expect(l.message).not.toContain("ready for");
+  });
+
+  it("asks to retake the test when practice has reached its ceiling", () => {
+    const l = buildLadder("B2", { sessions7d: 5, errors7d: 0, avgEase: 2.8, listening14d: 5, listeningAccuracy: 1, diagnosed: "A2", situationsDone: 0, grammarPassed: 0 });
+    expect(l.message).toContain("take the level test again");
   });
 });

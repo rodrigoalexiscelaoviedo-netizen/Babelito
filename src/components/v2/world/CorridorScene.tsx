@@ -234,7 +234,7 @@ export default function CorridorScene({ total, pos, results, retries, answered, 
         ))}
 
         {/* Al final del pasillo te espera Maica */}
-        {pos >= total - 2 && <Maica3D palette={p} position={[0, 0, endZ]} rotationY={0} scale={1.4} mood={pos >= total ? "celebrating" : "happy"} hopSignal={burst} />}
+        {pos >= total - 2 && <Maica3D position={[0, 0, endZ]} rotationY={0} scale={1.4} mood={pos >= total ? "celebrating" : "happy"} hopSignal={burst} />}
         {burst > 0 && <Burst key={burst} at={[0, 1.4, doorZ(Math.max(0, pos)) + 0.4]} colors={[p.gold, p.mint, p.cobaltLight, p.rose]} onDone={() => undefined} />}
       </Canvas>
     </div>

@@ -51,3 +51,19 @@ export const STATIONS: Record<StepKey, { at: V3; pin: V3; ring: V3; r: number }>
   dialogue: { at: [1.3, 0, 0.35], pin: [1.3, 1.95, 0.35], ring: [1.3, 0.02, 0.35], r: -Math.PI / 4 },
   roleplay: { at: [-2.3, 0, 1.35], pin: [-2.3, 2.3, 1.35], ring: [-2.2, 0.02, 1.35], r: Math.PI / 2 },
 };
+
+/**
+ * Dónde va el mueble de un puesto. Por defecto, entre tú y el personaje; los
+ * altos o los que quedarían de canto se corren o se giran, porque en primera
+ * persona le tapaban la cara a quien te habla.
+ */
+const QUIZ_ASIDE: V3 = [-2.5, 0, -2.5];
+const PLACE: Partial<Record<"quiz" | "dialogue", Partial<Record<PropName, { at?: V3; r?: number }>>>> = {
+  quiz: { Machine: { at: QUIZ_ASIDE }, Sign: { at: QUIZ_ASIDE }, Treadmill: { at: [-2.1, 0, -2.55] } },
+  dialogue: { Table: { r: Math.PI / 4 }, QueuePosts: { r: Math.PI / 4 }, Shelf: { at: [2.65, 0, -0.1], r: -Math.PI / 2 } },
+};
+
+export function furnitureAt(kit: Kit, k: "quiz" | "dialogue"): { at: V3; r: number } {
+  const own = PLACE[k]?.[kit[k]];
+  return { at: own?.at ?? STATIONS[k].at, r: own?.r ?? STATIONS[k].r };
+}

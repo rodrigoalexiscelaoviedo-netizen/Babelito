@@ -3,7 +3,7 @@
  * nombre en inglés y en catalán (lo que se aprende) y en castellano (la
  * ayuda). Lo usa el modo «Mirar alrededor», donde se tocan los objetos.
  */
-import { KITS, FALLBACK, STATIONS, type Kit } from "../components/v2/world/roomKits";
+import { KITS, FALLBACK, furnitureAt, type Kit } from "../components/v2/world/roomKits";
 import type { PropName } from "../components/v2/world/props";
 
 type V3 = [number, number, number];
@@ -52,8 +52,8 @@ const BIG: V3 = [1.1, 1.4, 1.1];
 /** Los objetos que se pueden descubrir en una sala, sin repetir palabra. */
 export function roomFinds(situationId: string): RoomFind[] {
   const kit: Kit = KITS[situationId] ?? FALLBACK;
-  const q = STATIONS.quiz.at;
-  const d = STATIONS.dialogue.at;
+  const q = furnitureAt(kit, "quiz").at;
+  const d = furnitureAt(kit, "dialogue").at;
   const list: RoomFind[] = [
     { key: "board", word: OBJECT_WORDS.Board, at: [-0.15, 1.45, -2.85], size: [1.8, 1.1, 0.3], label: [-0.15, 2.25, -2.6] },
     { key: "quiz", word: OBJECT_WORDS[kit.quiz], at: [q[0], 0.6, q[2]], size: BIG, label: [q[0], 1.75, q[2]] },

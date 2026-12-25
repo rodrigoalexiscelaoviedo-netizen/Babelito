@@ -1,12 +1,12 @@
 /**
  * Nivel por habilidad: lectura, escucha y conversación.
  *
- * Usa la misma regla que el nivel general (decideLevel): un puntaje 0–1 por
+ * Usa la misma regla que el nivel general (stepFor): un puntaje 0–1 por
  * habilidad, con evidencia reciente (14 días), que mueve como máximo un escalón
  * desde el nivel general. Sin suficientes intentos, no se muestra un nivel.
  */
 import { supabase } from "./supabaseClient";
-import { decideLevel, levelIndex } from "./leveling";
+import { LEVELS, levelIndex, stepFor } from "./leveling";
 import type { Level } from "./types";
 
 export const SKILLS = ["reading", "listening", "conversation"] as const;
@@ -37,7 +37,7 @@ export function accuracyOf(rows: Array<{ correct: number; total: number }>): num
 /**
  * Nivel estimado para una habilidad a partir de su puntaje y su cantidad de intentos.
  * Se mueve como máximo un escalón desde el nivel general, con las mismas
- * cotas que el nivel general (decideLevel).
+ * cotas que el nivel general (stepFor).
  */
 export function estimateSkill(input: {
   skill: Skill;
@@ -50,14 +50,8 @@ export function estimateSkill(input: {
   if (attempts < MIN_SKILL_ATTEMPTS || accuracy === null) {
     return { skill, attempts, accuracy, level: null, step: 0 };
   }
-  const decision = decideLevel({
-    current: general,
-    diagnosed,
-    sessions7d: attempts,
-    parts: { review: accuracy, conversation: null, diagnostic: null },
-  });
-  const step = levelIndex(decision.level) - levelIndex(general);
-  return { skill, attempts, accuracy, level: decision.level, step };
+  const step = stepFor(general, diagnosed, accuracy);
+  return { skill, attempts, accuracy, level: LEVELS[levelIndex(general) + step], step };
 }
 
 /** Guarda un intento de lectura o escucha. Si falla, no interrumpe la pantalla. */

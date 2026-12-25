@@ -1,32 +1,29 @@
 /**
  * Escalera de nivel: qué te falta para pasar al siguiente nivel.
  *
- * Usa los MISMOS criterios que la consolidación diaria (leveling.ts): fuerza de
- * repaso, precisión en conversación y diagnóstico, con el umbral de subida. Así
+ * Usa los MISMOS criterios que la consolidación diaria (leveling.ts): precisión al
+ * hablar, escucha y repaso, con el umbral de subida. Así
  * lo que se muestra es lo que realmente decide el nivel, no una promesa aparte.
  * Se suman metas de apoyo (situaciones y gramática) que ayudan a lograrlo.
  */
-import { supabase } from "./supabaseClient";
 import {
   LEVELS,
+  MAX_ABOVE_DIAGNOSED,
+  MIN_LISTENING_14D,
   MIN_SESSIONS_7D,
   THRESHOLDS,
   combinedScore,
-  conversationScore,
-  diagnosticScore,
   levelIndex,
-  reviewScore,
+  loadLevelEvidence,
+  partsOf,
+  type LevelEvidence,
 } from "./leveling";
 import { loadProgress, isComplete, SITUATIONS } from "./situations";
 import { loadGrammarScores } from "./grammarProgress";
 import { QUIZ_PASS_PERCENT } from "./situations";
 import type { Level } from "./types";
 
-export interface LadderEvidence {
-  sessions7d: number;
-  errors7d: number;
-  /** Ease promedio de los ítems de repaso ya practicados (null si no hay). */
-  avgEase: number | null;
+export interface LadderEvidence extends LevelEvidence {
   diagnosed: Level | null;
   situationsDone: number;
   grammarPassed: number;
@@ -61,8 +58,10 @@ type Lang = "en" | "ca";
 
 const COPY = {
   en: {
-    sessions: (n: number) => `Practise ${n}+ times this week`,
-    sessionsHint: "Your level only moves with recent evidence.",
+    sessions: (n: number) => `Have ${n} conversations this week`,
+    sessionsHint: "Calls, chats and roleplays you finish. Your level only moves with recent evidence.",
+    listening: "Understand what you hear",
+    listeningHint: (n: number) => `Do at least ${n} listening rounds every two weeks.`,
     review: "Strengthen your review",
     reviewHint: "Review items regularly so words stay in memory.",
     convo: "Make fewer slips when you talk",
@@ -71,6 +70,7 @@ const COPY = {
     situationsHint: "Real-life practice that builds confidence.",
     grammar: "Pass 2 grammar lessons",
     grammarHint: "Fix the habits your coach keeps noticing.",
+    retest: (l: string) => `To move up to ${l}, take the level test again: this is as far as daily practice can take you.`,
     noData: "no data yet",
     top: "You are at the top level. Keep your skills sharp with situations and conversation.",
     noEvidence: "Practise a few times and your progress toward the next level will appear here.",
@@ -78,8 +78,10 @@ const COPY = {
     keepGoing: (n: number, l: string) => `Keep going — you need about ${n}% overall to reach ${l}.`,
   },
   ca: {
-    sessions: (n: number) => `Practica ${n}+ vegades aquesta setmana`,
-    sessionsHint: "El teu nivell només es mou amb evidència recent.",
+    sessions: (n: number) => `Fes ${n} converses aquesta setmana`,
+    sessionsHint: "Trucades, xats i roleplays acabats. El teu nivell només es mou amb evidència recent.",
+    listening: "Entén el que escoltes",
+    listeningHint: (n: number) => `Fes com a mínim ${n} rondes d'escolta cada dues setmanes.`,
     review: "Reforça el repàs",
     reviewHint: "Repassa els elements sovint perquè les paraules es quedin a la memòria.",
     convo: "Fes menys errors quan parles",
@@ -88,6 +90,7 @@ const COPY = {
     situationsHint: "Pràctica de la vida real que dona confiança.",
     grammar: "Aprova 2 lliçons de gramàtica",
     grammarHint: "Corregeix els hàbits que el coach segueix detectant.",
+    retest: (l: string) => `Per pujar a ${l}, repeteix la prova de nivell: fins aquí arriba la pràctica diària.`,
     noData: "encara sense dades",
     top: "Estàs al nivell més alt. Mantén les habilitats amb situacions i converses.",
     noEvidence: "Practica unes quantes vegades i el progrés cap al següent nivell apareixerà aquí.",
@@ -103,10 +106,11 @@ export function buildLadder(current: Level, e: LadderEvidence, lang: Lang = "en"
   const idx = Math.max(0, levelIndex(current));
   const next = idx < LEVELS.length - 1 ? LEVELS[idx + 1] : null;
 
-  const review = reviewScore(e.avgEase);
-  const convo = conversationScore(e.errors7d, e.sessions7d);
-  const diag = diagnosticScore(current, e.diagnosed);
-  const combined = combinedScore({ review, conversation: convo, diagnostic: diag });
+  const parts = partsOf(e);
+  const { review, conversation: convo, listening } = parts;
+  const combined = combinedScore(parts);
+  const enough = e.sessions7d >= MIN_SESSIONS_7D && e.listening14d >= MIN_LISTENING_14D;
+  const capped = !!e.diagnosed && idx >= levelIndex(e.diagnosed) + MAX_ABOVE_DIAGNOSED;
   const needed = Math.round(THRESHOLDS.up * 100);
 
   const rungs = LEVELS.map((level, i) => ({
@@ -124,6 +128,15 @@ export function buildLadder(current: Level, e: LadderEvidence, lang: Lang = "en"
         percent: pct(e.sessions7d / MIN_SESSIONS_7D),
         value: `${Math.min(e.sessions7d, MIN_SESSIONS_7D)}/${MIN_SESSIONS_7D}`,
         met: e.sessions7d >= MIN_SESSIONS_7D,
+        counts: true,
+      },
+      {
+        id: "listening",
+        label: C.listening,
+        hint: C.listeningHint(MIN_LISTENING_14D),
+        percent: Math.min(pct(e.listening14d / MIN_LISTENING_14D), listening === null ? 0 : pct(listening / THRESHOLDS.up)),
+        value: listening === null ? C.noData : e.listening14d < MIN_LISTENING_14D ? `${e.listening14d}/${MIN_LISTENING_14D}` : `${pct(listening)}%`,
+        met: listening !== null && listening >= THRESHOLDS.up && e.listening14d >= MIN_LISTENING_14D,
         counts: true,
       },
       {
@@ -168,7 +181,8 @@ export function buildLadder(current: Level, e: LadderEvidence, lang: Lang = "en"
   let message: string;
   if (!next) message = C.top;
   else if (combined === null) message = C.noEvidence;
-  else if (combined * 100 >= needed && e.sessions7d >= MIN_SESSIONS_7D) message = C.ready(next);
+  else if (capped) message = C.retest(next);
+  else if (combined * 100 >= needed && enough) message = C.ready(next);
   else message = C.keepGoing(needed, next);
 
   return { current, next, rungs, readiness: combined === null ? null : pct(combined), needed, goals, message };
@@ -176,19 +190,9 @@ export function buildLadder(current: Level, e: LadderEvidence, lang: Lang = "en"
 
 /** Reúne la evidencia (mismas consultas que la consolidación diaria + progreso de situaciones y gramática). */
 export async function loadLadderEvidence(userId: string, diagnosed: string | null): Promise<LadderEvidence> {
-  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
-  const [{ data: sessions }, { data: errors }, { data: items }, progress, grammar] = await Promise.all([
-    supabase.from("sessions").select("id").eq("user_id", userId).gte("created_at", since),
-    supabase.from("errors").select("id").eq("user_id", userId).gte("created_at", since),
-    supabase.from("review_items").select("ease").eq("user_id", userId).gt("reps", 0).limit(300),
-    loadProgress(userId),
-    loadGrammarScores(userId),
-  ]);
-  const eases = (items ?? []).map((r: { ease: number }) => r.ease);
+  const [evidence, progress, grammar] = await Promise.all([loadLevelEvidence(userId), loadProgress(userId), loadGrammarScores(userId)]);
   return {
-    sessions7d: sessions?.length ?? 0,
-    errors7d: errors?.length ?? 0,
-    avgEase: eases.length ? eases.reduce((a, b) => a + b, 0) / eases.length : null,
+    ...evidence,
     diagnosed: (LEVELS as string[]).includes(diagnosed ?? "") ? (diagnosed as Level) : null,
     situationsDone: SITUATIONS.filter((s) => isComplete(progress[s.id]?.steps)).length,
     grammarPassed: Object.values(grammar).filter((v) => v >= QUIZ_PASS_PERCENT).length,

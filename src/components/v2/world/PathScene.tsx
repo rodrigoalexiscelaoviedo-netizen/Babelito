@@ -240,7 +240,7 @@ export default function PathScene({ floors, myFloor, floor, rooms, selected, onS
       {rec && <Marker p={p} at={[rec.at[0], rec.at[1] + 1.3, rec.at[2]]} />}
 
       {/* Maica espera en el hueco libre del piso (ningún piso tiene ocho salas) */}
-      {current && <Maica3D palette={p} position={[-W / 2 + 0.25 + STEP / 2 + 3 * STEP, below + 0.12, -D / 2 + 0.25 + STEP / 2 + STEP]} rotationY={0.4} scale={0.85} />}
+      {current && <Maica3D position={[-W / 2 + 0.25 + STEP / 2 + 3 * STEP, below + 0.12, -D / 2 + 0.25 + STEP / 2 + STEP]} rotationY={0.4} scale={0.85} />}
     </Stage>
   );
 }

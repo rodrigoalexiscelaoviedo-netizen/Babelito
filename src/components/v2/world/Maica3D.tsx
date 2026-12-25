@@ -1,12 +1,11 @@
 import { useMemo, useRef } from "react";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import * as THREE from "three";
-import type { WorldPalette } from "./palette";
+import { MAICA_COLORS } from "../../../lib/maicaColors";
 
 export type Maica3DMood = "happy" | "sleeping" | "celebrating";
 
 interface Props {
-  palette: WorldPalette;
   mood?: Maica3DMood;
   position?: [number, number, number];
   rotationY?: number;
@@ -21,7 +20,7 @@ interface Props {
  * Maica en 3D, hecha con formas simples para que pese poco: respira, parpadea,
  * mueve la cola y salta cuando algo sale bien. Tocarla la hace girar.
  */
-export default function Maica3D({ palette, mood = "happy", position = [0, 0, 0], rotationY = 0, scale = 1, hopSignal = 0, onTap, still }: Props) {
+export default function Maica3D({ mood = "happy", position = [0, 0, 0], rotationY = 0, scale = 1, hopSignal = 0, onTap, still }: Props) {
   const root = useRef<THREE.Group>(null);
   const body = useRef<THREE.Group>(null);
   const head = useRef<THREE.Group>(null);
@@ -31,13 +30,15 @@ export default function Maica3D({ palette, mood = "happy", position = [0, 0, 0],
 
   const mats = useMemo(
     () => ({
-      fur: new THREE.MeshLambertMaterial({ color: palette.ink, flatShading: true }),
-      belly: new THREE.MeshLambertMaterial({ color: new THREE.Color(palette.ink).lerp(new THREE.Color("#8a90c8"), 0.35), flatShading: true }),
-      eye: new THREE.MeshBasicMaterial({ color: palette.gold }),
-      pupil: new THREE.MeshBasicMaterial({ color: "#0b0d24" }),
-      pink: new THREE.MeshBasicMaterial({ color: "#ff8fab" }),
+      fur: new THREE.MeshLambertMaterial({ color: MAICA_COLORS.fur, flatShading: true }),
+      stripe: new THREE.MeshLambertMaterial({ color: MAICA_COLORS.stripe, flatShading: true }),
+      belly: new THREE.MeshLambertMaterial({ color: MAICA_COLORS.cream, flatShading: true }),
+      eye: new THREE.MeshBasicMaterial({ color: MAICA_COLORS.eye }),
+      pupil: new THREE.MeshBasicMaterial({ color: MAICA_COLORS.pupil }),
+      pink: new THREE.MeshBasicMaterial({ color: MAICA_COLORS.nose }),
+      ear: new THREE.MeshBasicMaterial({ color: MAICA_COLORS.ear }),
     }),
-    [palette.ink, palette.gold]
+    []
   );
 
   const tailGeo = useMemo(() => {
@@ -100,30 +101,48 @@ export default function Maica3D({ palette, mood = "happy", position = [0, 0, 0],
         <mesh material={mats.belly} position={[0, 0.28, 0.18]} scale={[0.7, 0.75, 0.5]}>
           <icosahedronGeometry args={[0.24, 1]} />
         </mesh>
-        <mesh material={mats.fur} position={[-0.13, 0.06, 0.2]} castShadow>
+        {/* Rayas del lomo */}
+        {[-0.16, 0, 0.16].map((z) => (
+          <mesh key={z} material={mats.stripe} position={[0, 0.31, z - 0.05]} rotation={[0, 0, 0.35]} scale={[1, 0.97, 1]}>
+            <torusGeometry args={[Math.sqrt(0.0885 - z * z * 0.75), 0.018, 5, 18, Math.PI * 0.78]} />
+          </mesh>
+        ))}
+        <mesh material={mats.belly} position={[-0.13, 0.06, 0.2]} castShadow>
           <icosahedronGeometry args={[0.09, 0]} />
         </mesh>
-        <mesh material={mats.fur} position={[0.13, 0.06, 0.2]} castShadow>
+        <mesh material={mats.belly} position={[0.13, 0.06, 0.2]} castShadow>
           <icosahedronGeometry args={[0.09, 0]} />
         </mesh>
       </group>
       <group ref={tail}>
         <mesh geometry={tailGeo} material={mats.fur} castShadow />
+        <mesh material={mats.stripe} position={[0.18, 0.7, -0.4]}>
+          <icosahedronGeometry args={[0.065, 1]} />
+        </mesh>
       </group>
       <group ref={head} position={[0, 0.7, 0.04]}>
         <mesh material={mats.fur} castShadow>
           <icosahedronGeometry args={[0.25, 1]} />
         </mesh>
+        {/* Hocico claro y las tres rayas de la frente */}
+        <mesh material={mats.belly} position={[0, -0.075, 0.17]} scale={[1.15, 0.75, 0.75]}>
+          <icosahedronGeometry args={[0.1, 1]} />
+        </mesh>
+        {[-0.07, 0, 0.07].map((x) => (
+          <mesh key={x} material={mats.stripe} position={[x, 0.175, 0.165]} rotation={[-0.75, 0, x * 2]}>
+            <boxGeometry args={[0.024, x === 0 ? 0.11 : 0.08, 0.02]} />
+          </mesh>
+        ))}
         <mesh material={mats.fur} position={[-0.14, 0.22, 0]} rotation={[0, 0, 0.35]} castShadow>
           <coneGeometry args={[0.085, 0.2, 4]} />
         </mesh>
         <mesh material={mats.fur} position={[0.14, 0.22, 0]} rotation={[0, 0, -0.35]} castShadow>
           <coneGeometry args={[0.085, 0.2, 4]} />
         </mesh>
-        <mesh material={mats.pink} position={[-0.135, 0.2, 0.035]} rotation={[0, 0, 0.35]} scale={[0.55, 0.6, 0.4]}>
+        <mesh material={mats.ear} position={[-0.135, 0.2, 0.035]} rotation={[0, 0, 0.35]} scale={[0.55, 0.6, 0.4]}>
           <coneGeometry args={[0.085, 0.2, 4]} />
         </mesh>
-        <mesh material={mats.pink} position={[0.135, 0.2, 0.035]} rotation={[0, 0, -0.35]} scale={[0.55, 0.6, 0.4]}>
+        <mesh material={mats.ear} position={[0.135, 0.2, 0.035]} rotation={[0, 0, -0.35]} scale={[0.55, 0.6, 0.4]}>
           <coneGeometry args={[0.085, 0.2, 4]} />
         </mesh>
         <group ref={eyes} position={[0, 0.02, 0.2]}>

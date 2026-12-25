@@ -575,6 +575,11 @@ export const ca: Shape<typeof en> = {
     again: "Torna a practicar",
   },
 
+  notFound: {
+    title: "Aquesta pàgina no existeix",
+    text: "Potser l'enllaç és antic o està mal escrit. No has perdut res: el teu progrés està desat.",
+    home: "Torna a l'inici",
+  },
   mistakes: {
     eyebrow: "Els meus errors",
     title: "En què treballar",
@@ -810,7 +815,7 @@ export const ca: Shape<typeof en> = {
     weekDaysAria: "Dies d'aquesta setmana",
     practisedAria: "{{d}}: practicat",
     histTitle: "Com es mou el teu nivell",
-    histIntro: "Un cop al dia mirem els teus repassos (60%), les teves converses (30%) i la teva prova de nivell (10%). Pujar necessita resultats constants en diverses sessions; baixar necessita una diferència clara.",
+    histIntro: "Un cop al dia mirem les converses que acabes (50%), les rondes d'escolta (35%) i els repassos (15%). Per pujar cal parlar i escoltar, i com a màxim un nivell per sobre de l'última prova; baixar necessita una diferència clara.",
     histNone: "Encara no hi ha canvis de nivell. Continua practicant i els veuràs aquí.",
     levelUpdated: "Nivell actualitzat",
     ladderTitle: "La teva escala de nivell",

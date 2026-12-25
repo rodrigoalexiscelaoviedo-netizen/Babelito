@@ -159,7 +159,7 @@ export function ArcadeScene({ games, onOpen, height = 320, label }: { games: str
       ))}
       <Plant p={p} position={[-2.2, 0, -1.4]} />
       <Bench p={p} position={[1.4, 0, 1.8]} rotationY={-Math.PI / 4} accent={p.rose} />
-      <Maica3D palette={p} position={[0.2, 0, 2.2]} rotationY={0.7} scale={1.05} mood="celebrating" />
+      <Maica3D position={[0.2, 0, 2.2]} rotationY={0.7} scale={1.05} mood="celebrating" />
     </Stage>
   );
 }
@@ -176,7 +176,7 @@ export function LibraryScene({ height = 260, label }: { height?: number; label: 
       <Shelf p={p} position={[-2.2, 0, 0.1]} rotationY={Math.PI / 4} accent={p.rose} />
       <Table p={p} position={[0.9, 0, 0.6]} rotationY={Math.PI / 4} accent={p.gold} />
       <Plant p={p} position={[2.2, 0, -1.2]} />
-      <Maica3D palette={p} position={[-0.4, 0, 1.4]} rotationY={0.6} scale={1.05} />
+      <Maica3D position={[-0.4, 0, 1.4]} rotationY={0.6} scale={1.05} />
     </Stage>
   );
 }
@@ -241,7 +241,7 @@ export function MeScene({ level, height = 260, label, onMaicaTap }: { level: str
           <spriteMaterial map={tex} depthTest={false} transparent />
         </sprite>
       </group>
-      <Maica3D palette={p} position={[0, 0, 1.0]} rotationY={0.5} scale={1.35} onTap={onMaicaTap} />
+      <Maica3D position={[0, 0, 1.0]} rotationY={0.5} scale={1.35} onTap={onMaicaTap} />
     </Stage>
   );
 }

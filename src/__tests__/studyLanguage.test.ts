@@ -36,6 +36,29 @@ describe("cambio de idioma: nivel, objetivo y alta por idioma", () => {
     expect(pj.levels.ca).toBe("A2");
   });
 
+  it("el último test es de cada idioma: el de catalán no pisa al de inglés", () => {
+    const toCa = buildSwitchUpdate({ ...base, diagnosed_level: "B2" }, "ca", "C1", "music");
+    expect(toCa.diagnosed_level).toBeNull();
+    const back = buildSwitchUpdate(
+      { learning_language: "ca", current_level: "A2", diagnosed_level: "A2", onboarding_complete: true, profile_json: toCa.profile_json },
+      "en",
+      "C1",
+      "music"
+    );
+    expect(back.diagnosed_level).toBe("B2");
+    expect((back.profile_json as { diagnosed: Record<string, string> }).diagnosed.ca).toBe("A2");
+  });
+
+  it("perfil viejo sin test guardado por idioma: usa el nivel de ese idioma, no el test del otro", () => {
+    const back = buildSwitchUpdate(
+      { learning_language: "ca", current_level: "A2", diagnosed_level: "A2", onboarding_complete: true, profile_json: { levels: { en: "B2" } } },
+      "en",
+      "C1",
+      "music"
+    );
+    expect(back.diagnosed_level).toBe("B2");
+  });
+
   it("un idioma sin alta previa manda al alta", () => {
     const u = buildSwitchUpdate(base, "ca", "B2", "music");
     expect(u.onboarding_complete).toBe(false);
